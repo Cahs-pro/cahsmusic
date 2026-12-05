@@ -1,151 +1,135 @@
-/* ═══════════════════════════════════════════════════════════
-   Music Universe — Profil statistikası (stats.js)
-   Dostun profilində "Oynatma / Dəqiqə / Endirilmiş" 0 görünürdü, çünki:
-     • "Oynatma" yalnız ən çox dinlənən 5 mahnının cəmi idi
-     • "Endirilmiş" yalnız öz profilində hesablanırdı (başqası üçün həmişə 0)
-     • stats/{uid} oxunmasa xəta səssizcə uddurulurdu
-   Həll: hər istifadəçi öz xülasəsini users/{uid}/stats düyününə yazır
-   (dostlar ad, e-poçt, VIP, "indi çalınır" kimi onu da oxuya bilir).
-   index.html-də features.js-dən SONRA yüklənir.
-═══════════════════════════════════════════════════════════ */
-(function () {
-  "use strict";
+/**
+ * Music Universe — server-side YouTube music search
+ * GET /api/search?q=...&region=AZ&order=relevance&pageToken=...
+ * A server-side YT_API_KEY enables the official Data API path. Without it,
+ * the endpoint attempts a conservative YouTube results-page parser; it never
+ * returns fabricated tracks when the page format cannot be understood.
+ */
+const ID = /^[A-Za-z0-9_-]{11}$/;
+const TIMEOUT = 4500;
+const MAX_RESULTS = 20;
+const MUSIC_SIGNAL = /official\s+(music\s+)?(video|audio)|\b(lyric|lyrics|visualizer|audio|music\s+video|full\s+song)\b|provided\s+to\s+youtube\s+by/i;
+const MUSIC_CHANNEL = /(^|\s)(vevo|music|records|recordings|official|topic)(\s|$)|-\s*topic$/i;
 
-  try {
-    if (typeof S === "undefined" || typeof FB === "undefined" || typeof fbD === "undefined") return;
-  } catch (e) { return; }
-
-  const VID = /^[A-Za-z0-9_-]{11}$/;
-  const num = v => { v = Number(v); return Number.isFinite(v) && v >= 0 ? Math.min(Math.round(v), 1e9) : null; };
-  const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
-  const code = e => (e && (e.code || e.message)) ? String(e.code || e.message).slice(0, 80) : "xəta";
-  const ready = () => !!(FB && fbD && S.user && S.user.uid);
-
-  /* ══ DİLLƏR ══ */
-  const I18N = {
-    az: { plays: "Oynatma", mins: "Dəqiqə", dl: "Endirilmiş", top: "Top Mahnılar", times: "oynatma",
-          noSum: "ℹ Bu dostun statistikası hələ paylaşılmayıb. O, tətbiqi yeniləyib bir mahnı çaldıqdan sonra görünəcək",
-          noTop: "ℹ Top mahnılar göstərilmir (Firebase oxuma icazəsi yoxdur)" },
-    en: { plays: "Plays", mins: "Minutes", dl: "Downloaded", top: "Top songs", times: "plays",
-          noSum: "ℹ This friend hasn't shared stats yet. They appear after they update the app and play a song",
-          noTop: "ℹ Top songs are hidden (no Firebase read permission)" },
-    ru: { plays: "Прослушиваний", mins: "Минут", dl: "Загружено", top: "Топ песни", times: "раз",
-          noSum: "ℹ Этот друг ещё не поделился статистикой. Она появится после обновления приложения и первой песни",
-          noTop: "ℹ Топ песен скрыт (нет разрешения на чтение в Firebase)" }
-  };
-  const L = k => { let l = "az"; try { if (I18N[LANG]) l = LANG; } catch (_) {} return (I18N[l] && I18N[l][k]) || I18N.az[k] || k; };
-
-  /* ════════════════════════════════════════════
-     1) ÖZ XÜLASƏNİ DÖVRİ OLARAQ YAZ
-  ════════════════════════════════════════════ */
-  const RESEED_MS = 10 * 60 * 1000;                             // başqa cihazlarda dinlənənləri tutmaq üçün
-  let totalPlays = null, seededAt = 0, seeding = null, lastSig = "", lastUid = "", tmr = 0;
-
-  async function seed() {                       // bütün zamanların cəmi: stats/{uid}/songs-un hamısı
-    if (!ready()) return;
-    if (totalPlays != null) return;
-    if (seeding) return seeding;
-    seeding = (async () => {
-      try {
-        const snap = await fbD.ref(`stats/${S.user.uid}/songs`).get();
-        let n = 0; snap.forEach(ch => { n += num((ch.val() || {}).count) || 0; });
-        totalPlays = n; seededAt = Date.now();
-      } catch (e) {
-        console.warn("[stats] öz statistikanı oxuya bilmədim:", code(e));
-        totalPlays = num(localStorage.getItem("mu_plays_total")) || 0; seededAt = Date.now();
-      }
-    })();
-    try { await seeding; } finally { seeding = null; }
-  }
-
-  async function publish(force) {
-    if (!ready() || !navigator.onLine) return;
-    if (S.user.uid !== lastUid) { lastUid = S.user.uid; lastSig = ""; totalPlays = null; }
-    if (totalPlays != null && Date.now() - seededAt > RESEED_MS) totalPlays = null;   // buluddakı real cəmi yenidən oxu
-    await seed();
-    const plays = totalPlays || 0, dl = S.downloads ? S.downloads.size : 0;
-    const sig = plays + "|" + dl;
-    if (!force && sig === lastSig) return;                       // dəyişməyibsə yazma
-    try {
-      await fbD.ref(`users/${S.user.uid}/stats`).set({ plays, mins: Math.round(plays * 3.5), dl, t: Date.now() });
-      lastSig = sig;
-      try { localStorage.setItem("mu_plays_total", String(plays)); } catch (_) {}
-    } catch (e) { console.warn("[stats] xülasəni yaza bilmədim (Firebase qaydaları?):", code(e)); }
-  }
-  const schedule = ms => { clearTimeout(tmr); tmr = setTimeout(() => { publish(); }, ms); };
-
-  if (typeof window.addToHistory === "function") {               // hər çalmada say artır
-    const _add = window.addToHistory;
-    window.addToHistory = function () {
-      const r = _add.apply(this, arguments);
-      try { if (totalPlays != null) totalPlays++; schedule(4000); } catch (_) {}
-      return r;
-    };
-  }
-  setInterval(() => { publish(); }, 8000);                       // yüklənmə sayı dəyişsə də tutur; dəyişməyibsə yazmır
-  document.addEventListener("visibilitychange", () => { if (document.hidden) publish(); });
-  setTimeout(() => { publish(); }, 3500);
-
-  /* ════════════════════════════════════════════
-     2) PROFİL STATİSTİKASI (köhnə funksiyanı əvəz edir)
-  ════════════════════════════════════════════ */
-  const e2 = s => X(String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/[\r\n]+/g, " "));
-  const safeThumb = (t, id) => /^https:\/\//i.test(String(t || "")) ? clip(t, 300) : TH(id);
-
-  async function renderStatsInProfile(uid, container) {
-    if (!FB || !fbD || !container) return;
-    const self = !!(S.user && uid === S.user.uid);
-
-    const [sRes, tRes] = await Promise.allSettled([
-      fbD.ref(`users/${uid}/stats`).get(),                       // dostun paylaşdığı xülasə
-      fbD.ref(`stats/${uid}/songs`).get()                        // mahnı-mahnı say (qaydalar icazə verməyə bilər)
-    ]);
-
-    let sum = null;
-    if (sRes.status === "fulfilled" && sRes.value.exists()) sum = sRes.value.val() || {};
-    else if (sRes.status === "rejected") console.warn("[stats] users/" + uid + "/stats oxunmadı:", code(sRes.reason));
-
-    let songs = [], total = null, topBlocked = false;
-    if (tRes.status === "fulfilled") {
-      const arr = []; let n = 0;
-      tRes.value.forEach(ch => {
-        const v = ch.val() || {}, c = num(v.count) || 0; n += c;
-        if (VID.test(ch.key || "")) arr.push({ videoId: ch.key, title: clip(v.title, 200), artist: clip(v.artist, 120), thumb: v.thumb, count: c });
-      });
-      arr.sort((a, b) => b.count - a.count);
-      songs = arr.slice(0, 5); total = n;
-    } else { topBlocked = true; console.warn("[stats] stats/" + uid + "/songs oxunmadı:", code(tRes.reason)); }
-
-    // rəqəmlər: dəqiq mənbə varsa onu, yoxsa dostun xülasəsini götür; bilinmirsə "—"
-    let plays = total != null && total > 0 ? total : (sum ? num(sum.plays) : (total != null ? total : null));
-    if (self && plays == null && totalPlays != null) plays = totalPlays;
-    const mins = plays == null ? null : Math.round(plays * 3.5);
-    const dl = self ? (S.downloads ? S.downloads.size : 0) : (sum ? num(sum.dl) : null);
-    const show = v => v == null ? "—" : String(v);
-
-    let html = `<div class="stats-grid">` +
-      `<div class="stat-card"><div class="stat-num">${show(plays)}</div><div class="stat-lbl">${X(L("plays"))}</div></div>` +
-      `<div class="stat-card"><div class="stat-num">${show(mins)}</div><div class="stat-lbl">${X(L("mins"))}</div></div>` +
-      `<div class="stat-card"><div class="stat-num">${show(dl)}</div><div class="stat-lbl">${X(L("dl"))}</div></div></div>`;
-
-    if (!self && !sum && plays == null) html += `<div class="settings-sub" style="margin:6px 2px 10px">${X(L("noSum"))}</div>`;
-
-    if (songs.length) {
-      html += `<div class="sh" style="margin:6px 0 8px"><span class="dot"></span>${X(L("top"))}</div><div class="top-songs">`;
-      songs.forEach((s, i) => {
-        const th = safeThumb(s.thumb, s.videoId);
-        html += `<div class="top-song-row" onclick="playSong({videoId:'${e2(s.videoId)}',title:'${e2(s.title)}',artist:'${e2(s.artist)}',thumb:'${e2(th)}'})">` +
-          `<span class="top-rank${i === 0 ? " gold" : ""}">${i + 1}</span>` +
-          `<div class="top-thumb"><img src="${X(th)}" onerror="this.onerror=null;this.src='${PHO}'" alt=""/></div>` +
-          `<div class="top-info"><div class="top-tit">${X(s.title)}</div><div class="top-cnt">${s.count} ${X(L("times"))}</div></div></div>`;
-      });
-      html += `</div>`;
-    } else if (topBlocked && !self) {
-      html += `<div class="settings-sub" style="margin:6px 2px 10px">${X(L("noTop"))}</div>`;
+function textOf(v) {
+  if (!v) return "";
+  if (typeof v === "string") return v;
+  if (v.simpleText) return String(v.simpleText);
+  if (Array.isArray(v.runs)) return v.runs.map(x => x.text || "").join("");
+  return "";
+}
+function durationSec(v) {
+  const m = String(v || "").match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);
+  return m ? Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) : 0;
+}
+function extractJson(html, marker) {
+  const at = html.indexOf(marker);
+  if (at < 0) return null;
+  const start = html.indexOf("{", at + marker.length);
+  if (start < 0) return null;
+  let depth = 0, quoted = false, escaped = false;
+  for (let i = start; i < html.length; i++) {
+    const c = html[i];
+    if (quoted) {
+      if (escaped) escaped = false;
+      else if (c === "\\") escaped = true;
+      else if (c === '"') quoted = false;
+      continue;
     }
-    container.insertAdjacentHTML("beforeend", html);
+    if (c === '"') quoted = true;
+    else if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) {
+      try { return JSON.parse(html.slice(start, i + 1)); } catch (_) { return null; }
+    }
   }
-  window.renderStatsInProfile = renderStatsInProfile;
-
-  window.MU_PSTATS = { publish, seed, reset() { totalPlays = null; seededAt = 0; lastSig = ""; }, _state: () => ({ totalPlays, lastSig }) };   // sınaq üçün
-})();
+  return null;
+}
+function collectRenderers(root) {
+  const out = [], seen = new Set();
+  const walk = (node, depth) => {
+    if (!node || typeof node !== "object" || depth > 45) return;
+    if (Array.isArray(node)) { for (const x of node) walk(x, depth + 1); return; }
+    const r = node.videoRenderer || node.compactVideoRenderer || node.gridVideoRenderer;
+    if (r && ID.test(String(r.videoId || "")) && !seen.has(r.videoId)) {
+      seen.add(r.videoId);
+      const title = textOf(r.title);
+      const owner = textOf(r.ownerText || r.shortBylineText || r.longBylineText || r.channelName);
+      const len = textOf(r.lengthText || r.thumbnailOverlays?.[0]?.thumbnailOverlayTimeStatusRenderer?.text);
+      const badgeText = JSON.stringify(r.badges || []) + " " + JSON.stringify(r.ownerBadges || []);
+      const duration = durationSec(len);
+      const musicCue = MUSIC_SIGNAL.test(title) || MUSIC_CHANNEL.test(owner) || /official artist channel|verified/i.test(badgeText);
+      const artist = owner.replace(/\s*-\s*Topic$/i, "").trim();
+      if (title && musicCue && duration >= 60 && duration <= 1200) {
+        const thumbs = r.thumbnail?.thumbnails || [];
+        const thumb = thumbs.length ? thumbs[thumbs.length - 1].url : "https://img.youtube.com/vi/" + r.videoId + "/mqdefault.jpg";
+        out.push({ videoId: r.videoId, title: title.slice(0, 200), artist: (artist || "YouTube Music").slice(0, 120), thumb, durationSec: duration, verifiedMusicCategory: false, source: "youtube-results-filter" });
+      }
+    }
+    for (const [k, v] of Object.entries(node)) if (k !== "videoRenderer" && k !== "compactVideoRenderer" && k !== "gridVideoRenderer") walk(v, depth + 1);
+  };
+  walk(root, 0);
+  return out.slice(0, MAX_RESULTS);
+}
+async function officialSearch(q, region, order, pageToken, key) {
+  const params = new URLSearchParams({
+    part: "snippet", type: "video", videoCategoryId: "10", maxResults: String(MAX_RESULTS),
+    q, regionCode: region, order, key
+  });
+  if (pageToken) params.set("pageToken", pageToken);
+  const r = await fetch("https://www.googleapis.com/youtube/v3/search?" + params, { signal: AbortSignal.timeout(TIMEOUT) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j?.error?.message || "YouTube Data API error " + r.status);
+  const ids = [...new Set((j.items || []).map(x => x?.id?.videoId).filter(x => ID.test(String(x || ""))))];
+  if (!ids.length) return { results: [], nextPageToken: j.nextPageToken || null, source: "youtube-data-api" };
+  const vparams = new URLSearchParams({ part: "snippet,contentDetails,statistics", id: ids.join(","), key });
+  const vr = await fetch("https://www.googleapis.com/youtube/v3/videos?" + vparams, { signal: AbortSignal.timeout(TIMEOUT) });
+  const vj = await vr.json().catch(() => ({}));
+  if (!vr.ok) throw new Error(vj?.error?.message || "YouTube metadata error " + vr.status);
+  const duration = iso => {
+    const m = String(iso || "").match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+    return m ? Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0) : 0;
+  };
+  const results = (vj.items || []).filter(x => x?.snippet?.categoryId === "10").map(x => ({
+    videoId: x.id, title: String(x.snippet.title || "").slice(0, 200),
+    artist: String(x.snippet.channelTitle || "").slice(0, 120),
+    thumb: x.snippet.thumbnails?.high?.url || x.snippet.thumbnails?.medium?.url || "https://img.youtube.com/vi/" + x.id + "/mqdefault.jpg",
+    durationSec: duration(x.contentDetails?.duration), viewCount: Number(x.statistics?.viewCount || 0),
+    verifiedMusicCategory: true, source: "youtube-data-api"
+  })).filter(x => x.durationSec >= 30 && x.durationSec <= 3600);
+  return { results, nextPageToken: j.nextPageToken || null, source: "youtube-data-api" };
+}
+async function scrapedSearch(q, region, order) {
+  const query = order === "viewCount" ? q + " popular music" : q;
+  const url = "https://www.youtube.com/results?search_query=" + encodeURIComponent(query) + "&gl=" + encodeURIComponent(region) + "&hl=en";
+  const r = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" },
+    signal: AbortSignal.timeout(TIMEOUT)
+  });
+  if (!r.ok) throw new Error("YouTube results page returned " + r.status);
+  const html = await r.text();
+  const data = extractJson(html, "ytInitialData");
+  if (!data) throw new Error("YouTube results could not be parsed");
+  return { results: collectRenderers(data), nextPageToken: null, source: "youtube-results-filter" };
+}
+module.exports = async function handler(req, res) {
+  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
+  const q = String(req.query.q || "").trim().slice(0, 120);
+  if (q.length < 2) { res.status(400).json({ error: "Axtarış üçün ən azı 2 simvol daxil edin." }); return; }
+  const region = /^[A-Z]{2}$/.test(String(req.query.region || "AZ")) ? String(req.query.region || "AZ") : "AZ";
+  const order = req.query.order === "viewCount" ? "viewCount" : "relevance";
+  const pageToken = String(req.query.pageToken || "").slice(0, 500);
+  try {
+    let data;
+    if (process.env.YT_API_KEY) data = await officialSearch(q, region, order, pageToken, process.env.YT_API_KEY);
+    else {
+      if (pageToken) { res.status(200).json({ results: [], nextPageToken: null, source: "youtube-results-filter", notice: "API açarı olmadan əlavə səhifələr mövcud deyil." }); return; }
+      data = await scrapedSearch(q, region, order);
+    }
+    const maxAge = process.env.YT_API_KEY ? 21600 : 3600;
+    res.setHeader("Cache-Control", "public, s-maxage=" + maxAge + ", stale-while-revalidate=86400");
+    res.status(200).json({ ...data, query: q, region, cachedFor: maxAge, needsApiKey: !process.env.YT_API_KEY });
+  } catch (e) {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(503).json({ error: "YouTube axtarışı hazırda əlçatan deyil.", detail: String(e.message || e).slice(0, 220), needsApiKey: !process.env.YT_API_KEY });
+  }
+};

@@ -1,324 +1,1072 @@
-/* Shared legal-page translations. Language is shared with the app via mu_lang. */
-(function(){
-"use strict";
-const TEXT = {
-  "common": {
-    "az": {
-      "language": "Dil",
-      "updated": "Son yeniləmə: Oktyabr 2026",
-      "terms": "İstifadə Şərtləri",
-      "privacy": "Məxfilik Siyasəti",
-      "copyright": "Müəllif Hüquqları"
+/* ═══════════════════════════════════════════════════════════
+   Music Universe — extras.js
+   1) Mahnı sözləri (LRCLIB, /api/lyrics)
+   2) Radio / ağıllı mix (/api/related)
+   3) Otaq reaksiyaları (Firebase, üzən emoji)
+   4) Dostlarla həftəlik liderlik tablosu
+   5) Ortaq playlistlər (Firebase, link ilə qoşulma)
+   6) Seriya və dinləmə nişanları (profil)
+   plus.js-dən SONRA yüklənir.
+═══════════════════════════════════════════════════════════ */
+(function () {
+  "use strict";
+
+  try {
+    if (typeof S === "undefined" || typeof ldb === "undefined") return;
+  } catch (e) { return; }
+
+  /* ══ KÖMƏKÇİLƏR ══ */
+  const $ = id => document.getElementById(id);
+  const say = (m, d) => { try { toast(m, d); } catch (_) { console.log(m); } };
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const VID = /^[A-Za-z0-9_-]{11}$/;
+  const clip = (v, max) => String(v == null ? "" : v).slice(0, max);
+  const hasFB = () => (typeof FB !== "undefined") && FB && typeof fbD !== "undefined" && !!fbD;
+  const me = () => (S.user || null);
+  const thumbOf = v => { try { return TH(v); } catch (_) { return "https://img.youtube.com/vi/" + v + "/mqdefault.jpg"; } };
+  const curSong = () => (S.idx >= 0 && S.list[S.idx]) ? S.list[S.idx] : null;
+  const privStats = () => { try { return window.MU_PRIV_ON("stats"); } catch (_) { return true; } };
+
+  /* ══ DİLLƏR ══ */
+  const I18N = {
+    az: {
+      actionFailed: "❌ Əməliyyat alınmadı. Yenidən cəhd edin.", anonymous: "Anonim", playlist: "Playlist", close: "Bağla", delete: "Sil",
+      lyrics: "Sözlər", lyLoading: "Sözlər axtarılır…", lyNone: "Bu mahnının sözləri tapılmadı 😔",
+      lyNoSong: "⚠ Əvvəlcə mahnı seçin", lySrc: "Mənbə: LRCLIB",
+      radio: "Radio", radioOn: "📻 Radio aktiv — oxşar mahnılar avtomatik çalınacaq", radioOff: "📻 Radio söndürüldü",
+      radioLoad: "📻 Oxşar mahnılar axtarılır…", radioFail: "Oxşar mahnı tapılmadı — növbəti çalınır",
+      reactT: "Reaksiya göndər",
+      board: "Liderlik", boardSub: "Bu həftə dostlar arasında", boardEmpty: "Bu həftə hələ heç kim dinləməyib — ilk sən ol! 🎧",
+      you: "sən", plays: "dinləmə", mins: "dəq",
+      collab: "Ortaq playlistlər", collabSub: "Dostlarla birlikdə doldurun",
+      collabNew: "Yeni ortaq playlist", collabNamePh: "Playlist adı…", collabCreate: "Yarat",
+      collabJoinPh: "Qoşulma kodu", collabJoin: "Qoşul",
+      collabEmpty: "Hələ ortaq playlist yoxdur", collabNoSongs: "Playlist boşdur — ilk mahnını əlavə et!",
+      collabCopied: "🔗 Playlist linki kopyalandı — dostlara göndər",
+      collabAddCur: "＋ Cari mahnını əlavə et", collabAdded: "✅ Mahnı əlavə edildi",
+      collabDel: "Playlisti sil", collabLeave: "Playlistdən çıx", collabDeleted: "Playlist silindi",
+      collabLeft: "Playlistdən çıxdın", collabPlay: "▶ Hamısını çal", collabMembers: "üzv",
+      addedBy: "əlavə etdi:", needLogin: "Bunun üçün Google ilə daxil ol",
+      collabBad: "⚠ Kod düzgün deyil", collab404: "❌ Playlist tapılmadı",
+      badges: "Nişanlar", badgeNew: "🏅 Yeni nişan qazandın: ",
+      streakB: "günlük seriya", playsB: "dinləmə", locked: "açılmayıb",
     },
-    "en": {
-      "language": "Language",
-      "updated": "Last updated: October 2026",
-      "terms": "Terms of Use",
-      "privacy": "Privacy Policy",
-      "copyright": "Copyright"
+    en: {
+      actionFailed: "❌ Something went wrong. Please try again.", anonymous: "Anonymous", playlist: "Playlist", close: "Close", delete: "Delete",
+      lyrics: "Lyrics", lyLoading: "Looking for lyrics…", lyNone: "No lyrics found for this song 😔",
+      lyNoSong: "⚠ Pick a song first", lySrc: "Source: LRCLIB",
+      radio: "Radio", radioOn: "📻 Radio on — similar songs will play automatically", radioOff: "📻 Radio off",
+      radioLoad: "📻 Finding similar songs…", radioFail: "No similar song found — playing next",
+      reactT: "Send a reaction",
+      board: "Leaderboard", boardSub: "This week among friends", boardEmpty: "Nobody listened this week yet — be the first! 🎧",
+      you: "you", plays: "plays", mins: "min",
+      collab: "Shared playlists", collabSub: "Fill them together with friends",
+      collabNew: "New shared playlist", collabNamePh: "Playlist name…", collabCreate: "Create",
+      collabJoinPh: "Join code", collabJoin: "Join",
+      collabEmpty: "No shared playlists yet", collabNoSongs: "Playlist is empty — add the first song!",
+      collabCopied: "🔗 Playlist link copied — send it to friends",
+      collabAddCur: "＋ Add current song", collabAdded: "✅ Song added",
+      collabDel: "Delete playlist", collabLeave: "Leave playlist", collabDeleted: "Playlist deleted",
+      collabLeft: "Left the playlist", collabPlay: "▶ Play all", collabMembers: "members",
+      addedBy: "added by", needLogin: "Sign in with Google for this",
+      collabBad: "⚠ Invalid code", collab404: "❌ Playlist not found",
+      badges: "Badges", badgeNew: "🏅 New badge earned: ",
+      streakB: "day streak", playsB: "plays", locked: "locked",
     },
-    "ru": {
-      "language": "Язык",
-      "updated": "Последнее обновление: октябрь 2026",
-      "terms": "Условия использования",
-      "privacy": "Политика конфиденциальности",
-      "copyright": "Авторские права"
+    ru: {
+      actionFailed: "❌ Не удалось выполнить действие. Попробуйте ещё раз.", anonymous: "Аноним", playlist: "Плейлист", close: "Закрыть", delete: "Удалить",
+      lyrics: "Текст", lyLoading: "Ищу текст…", lyNone: "Текст этой песни не найден 😔",
+      lyNoSong: "⚠ Сначала выбери песню", lySrc: "Источник: LRCLIB",
+      radio: "Радио", radioOn: "📻 Радио включено — похожие песни будут играть автоматически", radioOff: "📻 Радио выключено",
+      radioLoad: "📻 Ищу похожие песни…", radioFail: "Похожие песни не найдены — играю следующую",
+      reactT: "Отправить реакцию",
+      board: "Лидеры", boardSub: "На этой неделе среди друзей", boardEmpty: "На этой неделе ещё никто не слушал — будь первым! 🎧",
+      you: "ты", plays: "прослушиваний", mins: "мин",
+      collab: "Общие плейлисты", collabSub: "Наполняйте вместе с друзьями",
+      collabNew: "Новый общий плейлист", collabNamePh: "Название плейлиста…", collabCreate: "Создать",
+      collabJoinPh: "Код доступа", collabJoin: "Войти",
+      collabEmpty: "Общих плейлистов пока нет", collabNoSongs: "Плейлист пуст — добавь первую песню!",
+      collabCopied: "🔗 Ссылка скопирована — отправь друзьям",
+      collabAddCur: "＋ Добавить текущую песню", collabAdded: "✅ Песня добавлена",
+      collabDel: "Удалить плейлист", collabLeave: "Выйти из плейлиста", collabDeleted: "Плейлист удалён",
+      collabLeft: "Ты вышел из плейлиста", collabPlay: "▶ Играть все", collabMembers: "участников",
+      addedBy: "добавил(а)", needLogin: "Для этого войди через Google",
+      collabBad: "⚠ Неверный код", collab404: "❌ Плейлист не найден",
+      badges: "Значки", badgeNew: "🏅 Новый значок: ",
+      streakB: "дней подряд", playsB: "прослушиваний", locked: "закрыт",
     }
-  },
-  "terms": {
-    "az": {
-      "title": "İstifadə Şərtləri",
-      "intro": "Music Universe-dən istifadə edərək bu şərtləri qəbul etmiş olursunuz. Zəhmət olmasa diqqətlə oxuyun.",
-      "h1": "1. Xidmətin Təsviri",
-      "p1": "Music Universe musiqi dinləmək, playlist yaratmaq, sevimli mahnıları saxlamaq və dostlarla paylaşmaq üçün nəzərdə tutulmuş pulsuz, qeyri-kommersiya veb tətbiqidir. Musiqi YouTube-un yerləşdirilmiş (embed) pleyeri vasitəsilə göstərilir. Music Universe musiqi fayllarını öz serverlərində saxlamır və yaymır.",
-      "h2": "2. Məzmun və Müəllif Hüquqları",
-      "p2": "Bütün musiqi və video məzmunu müvafiq müəllif və hüquq sahiblərinə məxsusdur. Music Universe-dən istifadə etməklə <a href=\"https://www.youtube.com/t/terms\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube Xidmət Şərtlərini</a> də qəbul etmiş olursunuz.",
-      "p2b": "İstifadəçi məzmunu yalnız şəxsi və qeyri-kommersiya məqsədilə dinləməyi və müəllif hüquqları haqqında qanunvericiliyi pozmamağı öhdəsinə götürür. Hüquqlarınızın pozulduğunu düşünürsünüzsə, <a href=\"/copyright\">Müəllif Hüquqları</a> səhifəsinə baxın.",
-      "h3": "3. Hesab",
-      "p3": "Giriş Google hesabı ilə edilir. Hesabınızın təhlükəsizliyini qorumaq sizin məsuliyyətinizdir. Xidmət 13 yaşdan kiçik uşaqlar üçün nəzərdə tutulmayıb.",
-      "h4": "4. Sosial Funksiyalar və Davranış Qaydaları",
-      "p4": "Dostlar və söhbət funksiyalarından istifadə edərkən aşağıdakılar qadağandır:",
-      "li41": "Təhqir, hədə, təzyiq və spam",
-      "li42": "Qanunsuz və ya zərərli məzmun paylaşmaq",
-      "li43": "Başqasının adından çıxış etmək",
-      "li44": "Xidməti avtomatik sorğularla yükləmək və ya təhlükəsizlik mexanizmlərini keçməyə çalışmaq",
-      "p4b": "Qaydaları pozan hesabın imkanları məhdudlaşdırıla və ya hesab silinə bilər. Dostlarınız adınızı, şəklinizi, e-poçtunuzu, dinlədiyiniz mahnını və statistikanızı görə bilər, ətraflı məlumat üçün <a href=\"/privacy\">Məxfilik Siyasətinə</a> baxın.",
-      "h5": "5. Pulsuz İstifadə və VIP Status",
-      "p5": "Xidmət pulsuzdur. Heç bir ödəniş qəbul edilmir və reklam göstərilmir.",
-      "li51": "Pulsuz planda: cihazda saxlanan maksimum 20 oflayn mahnı və maksimum 3 playlist",
-      "li52": "VIP status: limitsiz oflayn mahnı və playlist, crossfade, ekvalayzer və VIP nişanı",
-      "li53": "VIP statusu administrator tərəfindən ödənişsiz verilə bilər (əlaqə: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>) və istənilən vaxt dəyişdirilə və ya geri alına bilər",
-      "h6": "6. Cihazda Saxlanan Nüsxələr",
-      "p6": "Cihazda saxlanan oflayn nüsxələr yalnız sizin şəxsi və qeyri-kommersiya istifadəniz üçündür. Onları paylaşmaq, satmaq və ya yaymaq qadağandır.",
-      "h7": "7. Üçüncü Tərəf Xidmətləri",
-      "p7": "Music Universe YouTube, Google Firebase və Vercel kimi üçüncü tərəf xidmətlərə əsaslanır. Onların mövcudluğuna və qaydalarına nəzarət etmirik; bu xidmətlərdəki dəyişikliklər tətbiqin işləməsinə təsir edə bilər.",
-      "h8": "8. Əqli Mülkiyyət",
-      "p8": "Tətbiqin proqram kodu, dizaynı və “Music Universe” adı müəllifə məxsusdur. Musiqi və video məzmunu isə yuxarıda göstərildiyi kimi hüquq sahiblərinə məxsusdur.",
-      "h9": "9. Xidmətin Dəyişdirilməsi",
-      "p9": "Music Universe xidməti istənilən vaxt dəyişdirmək, məhdudlaşdırmaq və ya dayandırmaq hüququnu özündə saxlayır.",
-      "h10": "10. Məsuliyyətin Məhdudlaşdırılması",
-      "p10": "Xidmət “olduğu kimi” təqdim edilir. Fasiləsiz və xətasız işləməyə, hər mahnının əlçatan olacağına zəmanət verilmir. İstifadədən yaranan dolayı zərərlərə görə məsuliyyət daşınmır.",
-      "h11": "11. Tətbiq Edilən Qanun",
-      "p11": "Bu şərtlər Azərbaycan Respublikasının qanunvericiliyinə uyğun olaraq tənzimlənir.",
-      "h12": "12. Əlaqə",
-      "contact": "Suallarınız üçün: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>"
-    },
-    "en": {
-      "title": "Terms of Use",
-      "intro": "By using Music Universe, you agree to these terms. Please read them carefully.",
-      "h1": "1. Description of the Service",
-      "p1": "Music Universe is a free, non-commercial web app for listening to music, creating playlists, saving favorite songs and sharing with friends. Music is provided through the embedded YouTube player. Music Universe does not store or distribute music files on its servers.",
-      "h2": "2. Content and Copyright",
-      "p2": "All music and video content belongs to the respective authors and rights holders. By using Music Universe, you also agree to the <a href=\"https://www.youtube.com/t/terms\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube Terms of Service</a>.",
-      "p2b": "You agree to listen to content only for personal, non-commercial purposes and not to violate copyright law. If you believe your rights have been infringed, see the <a href=\"/copyright\">Copyright</a> page.",
-      "h3": "3. Account",
-      "p3": "Sign-in uses a Google account. You are responsible for keeping your account secure. The service is not intended for children under 13.",
-      "h4": "4. Social Features and Rules of Conduct",
-      "p4": "When using friend and chat features, the following are prohibited:",
-      "li41": "Insults, threats, harassment and spam",
-      "li42": "Sharing illegal or harmful content",
-      "li43": "Impersonating another person",
-      "li44": "Overloading the service with automated requests or attempting to bypass security mechanisms",
-      "p4b": "Accounts that violate the rules may be restricted or deleted. Friends can see your name, photo, email, current song and statistics; see the <a href=\"/privacy\">Privacy Policy</a> for details.",
-      "h5": "5. Free Use and VIP Status",
-      "p5": "The service is free. No payments are accepted and no advertising is displayed.",
-      "li51": "Free plan: up to 20 offline songs stored on the device and up to 3 playlists",
-      "li52": "VIP status: unlimited offline songs and playlists, crossfade, equalizer and a VIP badge",
-      "li53": "VIP status may be granted by the administrator free of charge (contact: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>) and may be changed or revoked at any time",
-      "h6": "6. Copies Stored on Your Device",
-      "p6": "Offline copies stored on your device are for your personal, non-commercial use only. Sharing, selling or distributing them is prohibited.",
-      "h7": "7. Third-Party Services",
-      "p7": "Music Universe relies on third-party services such as YouTube, Google Firebase and Vercel. We do not control their availability or rules; changes to these services may affect the app.",
-      "h8": "8. Intellectual Property",
-      "p8": "The application code, design and “Music Universe” name belong to the author. Music and video content belongs to the rights holders as described above.",
-      "h9": "9. Changes to the Service",
-      "p9": "Music Universe reserves the right to change, restrict or discontinue the service at any time.",
-      "h10": "10. Limitation of Liability",
-      "p10": "The service is provided “as is.” Uninterrupted or error-free operation and the availability of every song are not guaranteed. We are not liable for indirect damages arising from use.",
-      "h11": "11. Governing Law",
-      "p11": "These terms are governed by the laws of the Republic of Azerbaijan.",
-      "h12": "12. Contact",
-      "contact": "For questions: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>"
-    },
-    "ru": {
-      "title": "Условия использования",
-      "intro": "Используя Music Universe, вы принимаете эти условия. Пожалуйста, внимательно прочитайте их.",
-      "h1": "1. Описание сервиса",
-      "p1": "Music Universe — бесплатное некоммерческое веб-приложение для прослушивания музыки, создания плейлистов, сохранения любимых песен и обмена с друзьями. Музыка воспроизводится через встроенный плеер YouTube. Music Universe не хранит и не распространяет музыкальные файлы на своих серверах.",
-      "h2": "2. Контент и авторские права",
-      "p2": "Весь музыкальный и видеоконтент принадлежит соответствующим авторам и правообладателям. Используя Music Universe, вы также принимаете <a href=\"https://www.youtube.com/t/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Условия использования YouTube</a>.",
-      "p2b": "Вы обязуетесь слушать контент только в личных некоммерческих целях и не нарушать законодательство об авторском праве. Если считаете, что ваши права нарушены, см. страницу <a href=\"/copyright\">«Авторские права»</a>.",
-      "h3": "3. Аккаунт",
-      "p3": "Вход выполняется через аккаунт Google. Вы несёте ответственность за безопасность своего аккаунта. Сервис не предназначен для детей младше 13 лет.",
-      "h4": "4. Социальные функции и правила поведения",
-      "p4": "При использовании функций друзей и чата запрещены:",
-      "li41": "Оскорбления, угрозы, преследование и спам",
-      "li42": "Публикация незаконного или вредного контента",
-      "li43": "Выдача себя за другого человека",
-      "li44": "Перегрузка сервиса автоматическими запросами или попытки обойти механизмы безопасности",
-      "p4b": "Возможности нарушающего правила аккаунта могут быть ограничены или аккаунт удалён. Друзья могут видеть ваше имя, фото, e-mail, текущую песню и статистику; подробности — в <a href=\"/privacy\">Политике конфиденциальности</a>.",
-      "h5": "5. Бесплатное использование и VIP-статус",
-      "p5": "Сервис бесплатен. Платежи не принимаются и реклама не показывается.",
-      "li51": "Бесплатный план: до 20 офлайн-песен на устройстве и до 3 плейлистов",
-      "li52": "VIP-статус: неограниченные офлайн-песни и плейлисты, кроссфейд, эквалайзер и VIP-значок",
-      "li53": "VIP-статус может быть бесплатно предоставлен администратором (контакт: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>), изменён или отозван в любое время",
-      "h6": "6. Копии, хранящиеся на устройстве",
-      "p6": "Офлайн-копии на устройстве предназначены только для личного некоммерческого использования. Делиться ими, продавать или распространять их запрещено.",
-      "h7": "7. Сторонние сервисы",
-      "p7": "Music Universe использует сторонние сервисы, включая YouTube, Google Firebase и Vercel. Мы не контролируем их доступность и правила; изменения в этих сервисах могут повлиять на работу приложения.",
-      "h8": "8. Интеллектуальная собственность",
-      "p8": "Код, дизайн приложения и название «Music Universe» принадлежат автору. Музыкальный и видеоконтент принадлежит правообладателям, как указано выше.",
-      "h9": "9. Изменение сервиса",
-      "p9": "Music Universe оставляет за собой право изменять, ограничивать или прекращать работу сервиса в любое время.",
-      "h10": "10. Ограничение ответственности",
-      "p10": "Сервис предоставляется «как есть». Бесперебойная и безошибочная работа и доступность каждой песни не гарантируются. Мы не несём ответственности за косвенные убытки, возникшие при использовании.",
-      "h11": "11. Применимое право",
-      "p11": "Эти условия регулируются законодательством Азербайджанской Республики.",
-      "h12": "12. Контакты",
-      "contact": "По вопросам: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>"
-    }
-  },
-  "privacy": {
-    "az": {
-      "title": "Məxfilik Siyasəti",
-      "intro": "<strong>Qısaca:</strong> reklam göstərmirik, məlumatlarınızı satmırıq və ödəniş məlumatı toplamırıq. Playlistləriniz, sevimliləriniz və oflayn nüsxələriniz yalnız cihazınızda qalır.",
-      "h1": "1. Topladığımız Məlumatlar",
-      "p1": "Google hesabı ilə daxil olduqda Firebase Authentication vasitəsilə aşağıdakılar alınır: ad, e-poçt ünvanı, profil şəkli və unikal istifadəçi identifikatoru. Sosial funksiyalar üçün Firebase Realtime Database-də bunlar saxlanır:",
-      "li11": "Profil: ad, şəkil, e-poçt, VIP statusu, onlayn olma və sonuncu görünmə vaxtı",
-      "li12": "“İndi çalınır”: dinlədiyiniz mahnının adı, ifaçısı və şəkli",
-      "li13": "Dostlar və dost sorğuları, söhbət mesajları, bildiriş seçimi",
-      "li14": "Statistika: oynatma sayı, dəqiqə, cihazda saxlanan mahnı sayı və ən çox dinlədiyiniz mahnılar",
-      "h2": "2. Dostlara Nələr Görünür",
-      "p2": "Dostlarınız profilinizdə adınızı, şəklinizi, e-poçtunuzu, “indi çalınır” mahnını və statistikanızı görə bilər.",
-      "h3": "3. Yalnız Cihazınızda Saxlananlar",
-      "li31": "Playlistlər, sevimlilər, dinləmə tarixçəsi və oflayn nüsxələr (brauzerin IndexedDB yaddaşı)",
-      "li32": "Parametrlər: dil, tema, ekvalayzer, crossfade, tempo, fon rejimi (localStorage)",
-      "li33": "Səhifə faylları və şəkillərin keşi (service worker)",
-      "p3": "Bunlar serverlərimizə göndərilmir.",
-      "h4": "4. Üçüncü Tərəflər",
-      "li41": "<strong>YouTube / Google:</strong> musiqi YouTube-un yerləşdirilmiş pleyeri ilə göstərilir. Pleyer öz kukilərini qoya və IP ünvanınızı Google ilə bölüşə bilər. Bax: <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Google Məxfilik Siyasəti</a> və <a href=\"https://www.youtube.com/t/terms\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube Xidmət Şərtləri</a>.",
-      "li42": "<strong>Firebase (Google):</strong> giriş və sosial məlumatların saxlanması.",
-      "li43": "<strong>Vercel:</strong> saytın yerləşdirilməsi; standart server qeydlərində IP ünvanı ola bilər.",
-      "li44": "Mahnı adlarını göstərmək üçün serverimiz YouTube-dan açıq video məlumatını (ad, kanal) alır; şəxsi məlumat göndərilmir.",
-      "p4": "Oflayn saxlama və fonda axın üçün videonun identifikatoru audio çevirmə xidmətinə (RapidAPI üzərindən) göndərilir. Bu zaman şəxsi məlumatlarınız göndərilmir.",
-      "h5": "5. Kukilər və İzləmə",
-      "p5": "Reklam və izləmə kukiləri istifadə etmirik. YouTube pleyeri və Google ilə giriş öz kukilərini qoya bilər.",
-      "h6": "6. Saxlama və Silmə",
-      "p6": "Hesab məlumatları hesabınız mövcud olduğu müddətdə saxlanır. Silinməsini istəsəniz, <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a> ünvanına yazın. Cihazdakı məlumatları brauzerin “sayt məlumatlarını sil” seçimi ilə silə bilərsiniz.",
-      "h7": "7. Təhlükəsizlik",
-      "p7": "Əlaqə HTTPS ilə qorunur, verilənlər bazası giriş qaydaları ilə məhdudlaşdırılır. Heç bir sistem tam təhlükəsiz deyil, ona görə mütləq təhlükəsizliyə zəmanət verə bilmərik.",
-      "h8": "8. Uşaqlar",
-      "p8": "Xidmət 13 yaşdan kiçik uşaqlar üçün nəzərdə tutulmayıb. Belə istifadəçi aşkar etsək, məlumatlarını sileriz.",
-      "h9": "9. Hüquqlarınız",
-      "p9": "Azərbaycan Respublikasının şəxsi məlumatlar haqqında qanunvericiliyinə uyğun olaraq məlumatlarınıza baxmaq, düzəltdirmək və silinməsini tələb etmək hüququnuz var. Müraciət üçün aşağıdakı e-poçtdan istifadə edin.",
-      "h10": "10. Dəyişikliklər",
-      "p10": "Bu siyasət yenilənə bilər. Əhəmiyyətli dəyişikliklər bu səhifədə “Son yeniləmə” tarixi ilə göstərilir.",
-      "h11": "11. Əlaqə",
-      "contact": "Suallarınız üçün: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>"
-    },
-    "en": {
-      "title": "Privacy Policy",
-      "intro": "<strong>In short:</strong> we do not show ads, sell your data or collect payment information. Your playlists, likes and offline copies remain only on your device.",
-      "h1": "1. Information We Collect",
-      "p1": "When you sign in with a Google account, Firebase Authentication provides your name, email address, profile photo and unique user identifier. For social features, Firebase Realtime Database stores:",
-      "li11": "Profile: name, photo, email, VIP status, online status and last seen time",
-      "li12": "“Now playing”: the title, artist and artwork of the song you are listening to",
-      "li13": "Friends and friend requests, chat messages and notification preference",
-      "li14": "Statistics: play count, minutes, number of downloaded songs and your most played songs",
-      "h2": "2. What Friends Can See",
-      "p2": "Friends can see your name, photo, email, current song and statistics on your profile.",
-      "h3": "3. Data Stored Only on Your Device",
-      "li31": "Playlists, likes, listening history and offline copies (browser IndexedDB storage)",
-      "li32": "Settings: language, theme, equalizer, crossfade, tempo and background mode (localStorage)",
-      "li33": "Cached page files and images (service worker)",
-      "p3": "These are not sent to our servers.",
-      "h4": "4. Third Parties",
-      "li41": "<strong>YouTube / Google:</strong> music is provided through the embedded YouTube player. The player may set its own cookies and share your IP address with Google. See the <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Google Privacy Policy</a> and <a href=\"https://www.youtube.com/t/terms\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube Terms of Service</a>.",
-      "li42": "<strong>Firebase (Google):</strong> authentication and storage of social data.",
-      "li43": "<strong>Vercel:</strong> website hosting; standard server logs may contain IP addresses.",
-      "li44": "To display song titles, our server obtains public video metadata (title and channel) from YouTube; no personal information is sent.",
-      "p4": "For offline downloads and background streaming, the video identifier is sent to an audio conversion service (via RapidAPI). Your personal information is not sent.",
-      "h5": "5. Cookies and Tracking",
-      "p5": "We do not use advertising or tracking cookies. The YouTube player and Google sign-in may set their own cookies.",
-      "h6": "6. Retention and Deletion",
-      "p6": "Account data is retained while your account exists. To request deletion, email <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>. You can delete device data using your browser’s “clear site data” option.",
-      "h7": "7. Security",
-      "p7": "Connections are protected with HTTPS and database access is restricted by access rules. No system is completely secure, so we cannot guarantee absolute security.",
-      "h8": "8. Children",
-      "p8": "The service is not intended for children under 13. If we identify such a user, we will delete their data.",
-      "h9": "9. Your Rights",
-      "p9": "Under the personal data laws of the Republic of Azerbaijan, you have the right to access, correct and request deletion of your data. Use the email below to make a request.",
-      "h10": "10. Changes",
-      "p10": "This policy may be updated. Significant changes are shown on this page with the “Last updated” date.",
-      "h11": "11. Contact",
-      "contact": "For questions: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>"
-    },
-    "ru": {
-      "title": "Политика конфиденциальности",
-      "intro": "<strong>Коротко:</strong> мы не показываем рекламу, не продаём ваши данные и не собираем платёжную информацию. Плейлисты, лайки и офлайн-копии остаются только на вашем устройстве.",
-      "h1": "1. Какие данные мы собираем",
-      "p1": "При входе через аккаунт Google Firebase Authentication предоставляет имя, адрес электронной почты, фото профиля и уникальный идентификатор пользователя. Для социальных функций в Firebase Realtime Database хранятся:",
-      "li11": "Профиль: имя, фото, e-mail, VIP-статус, статус онлайн и время последнего посещения",
-      "li12": "«Сейчас играет»: название, исполнитель и обложка прослушиваемой песни",
-      "li13": "Друзья и запросы в друзья, сообщения чата, настройка уведомлений",
-      "li14": "Статистика: число прослушиваний, минуты, количество загруженных песен и самые прослушиваемые песни",
-      "h2": "2. Что видят друзья",
-      "p2": "Друзья могут видеть в вашем профиле имя, фото, e-mail, текущую песню и статистику.",
-      "h3": "3. Данные, хранящиеся только на устройстве",
-      "li31": "Плейлисты, лайки, история прослушиваний и офлайн-копии (IndexedDB браузера)",
-      "li32": "Настройки: язык, тема, эквалайзер, кроссфейд, темп и фоновый режим (localStorage)",
-      "li33": "Кэш файлов страниц и изображений (service worker)",
-      "p3": "Они не отправляются на наши серверы.",
-      "h4": "4. Третьи стороны",
-      "li41": "<strong>YouTube / Google:</strong> музыка воспроизводится через встроенный плеер YouTube. Плеер может устанавливать собственные cookie и передавать Google ваш IP-адрес. См. <a href=\"https://policies.google.com/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Политику конфиденциальности Google</a> и <a href=\"https://www.youtube.com/t/terms\" target=\"_blank\" rel=\"noopener noreferrer\">Условия использования YouTube</a>.",
-      "li42": "<strong>Firebase (Google):</strong> вход и хранение социальных данных.",
-      "li43": "<strong>Vercel:</strong> хостинг сайта; стандартные серверные журналы могут содержать IP-адрес.",
-      "li44": "Для отображения названий песен наш сервер получает из YouTube общедоступные метаданные видео (название и канал); личные данные не отправляются.",
-      "p4": "Для офлайн-загрузки и фонового потока идентификатор видео отправляется в сервис аудиоконвертации (через RapidAPI). Личные данные при этом не отправляются.",
-      "h5": "5. Cookie и отслеживание",
-      "p5": "Мы не используем рекламные или отслеживающие cookie. Плеер YouTube и вход через Google могут устанавливать собственные cookie.",
-      "h6": "6. Хранение и удаление",
-      "p6": "Данные аккаунта хранятся, пока существует аккаунт. Для удаления напишите на <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>. Данные на устройстве можно удалить через функцию браузера «Удалить данные сайта».",
-      "h7": "7. Безопасность",
-      "p7": "Соединение защищено HTTPS, а доступ к базе данных ограничен правилами. Ни одна система не является полностью безопасной, поэтому мы не можем гарантировать абсолютную безопасность.",
-      "h8": "8. Дети",
-      "p8": "Сервис не предназначен для детей младше 13 лет. Если мы обнаружим такого пользователя, его данные будут удалены.",
-      "h9": "9. Ваши права",
-      "p9": "В соответствии с законодательством Азербайджанской Республики о персональных данных вы имеете право просматривать, исправлять и требовать удаления своих данных. Для обращения используйте указанную ниже почту.",
-      "h10": "10. Изменения",
-      "p10": "Эта политика может обновляться. Существенные изменения отображаются на этой странице с датой «Последнее обновление».",
-      "h11": "11. Контакты",
-      "contact": "По вопросам: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>"
-    }
-  },
-  "copyright": {
-    "az": {
-      "title": "Müəllif Hüquqları",
-      "intro": "Music Universe musiqi fayllarını öz serverlərində saxlamır və yaymır. Musiqi YouTube-un yerləşdirilmiş pleyeri ilə göstərilir və hüquqlar müvafiq sahiblərinə məxsusdur.",
-      "h1": "1. Hüquq Sahibləri Üçün",
-      "p1": "Əsərinizin və ya ifanızın hüquqlarınızı pozaraq göstərildiyini düşünürsünüzsə, bizə yazın: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>. Müraciətdə bunlar olmalıdır:",
-      "li11": "Adınız və əlaqə məlumatınız",
-      "li12": "Hüququnuzun pozulduğunu düşündüyünüz əsərin təsviri",
-      "li13": "Music Universe-də həmin mahnının adı və ya YouTube video linki",
-      "li14": "Hüquq sahibi olduğunuzu və ya onun adından çıxış etməyə səlahiyyətli olduğunuzu təsdiq edən bəyanat",
-      "h2": "2. Biz Nə Edirik",
-      "li21": "Müraciəti ən qısa müddətdə nəzərdən keçiririk",
-      "li22": "Əsaslı müraciət olarsa, mahnını tətbiqin siyahısından çıxarırıq",
-      "li23": "Təkrar pozuntu edən hesabların imkanlarını məhdudlaşdırırıq",
-      "h3": "3. YouTube-da Məzmuna Etiraz",
-      "p3": "Videonun özünün YouTube-dan silinməsini istəyirsinizsə, YouTube-un öz prosesindən istifadə edin: <a href=\"https://support.google.com/youtube/answer/2807622\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube müəllif hüquqları şikayəti</a>. YouTube-dan silinən video bizdə də oynamır.",
-      "h4": "4. İstifadəçilər Üçün",
-      "p4": "Müəllif hüquqlu məzmunu yalnız şəxsi və qeyri-kommersiya məqsədilə dinləyin. Daha ətraflı: <a href=\"/terms\">İstifadə Şərtləri</a>."
-    },
-    "en": {
-      "title": "Copyright",
-      "intro": "Music Universe does not store or distribute music files on its servers. Music is provided through the embedded YouTube player and rights belong to the respective owners.",
-      "h1": "1. For Rights Holders",
-      "p1": "If you believe your work or performance is displayed in violation of your rights, contact us at <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>. Your request should include:",
-      "li11": "Your name and contact information",
-      "li12": "A description of the work you believe infringes your rights",
-      "li13": "The song title in Music Universe or the YouTube video link",
-      "li14": "A statement confirming that you own the rights or are authorized to act on the owner’s behalf",
-      "h2": "2. What We Do",
-      "li21": "We review requests as soon as possible",
-      "li22": "If a request is substantiated, we remove the song from the app’s list",
-      "li23": "We restrict accounts that repeatedly infringe rights",
-      "h3": "3. Reporting Content on YouTube",
-      "p3": "If you want the video itself removed from YouTube, use YouTube’s own process: <a href=\"https://support.google.com/youtube/answer/2807622\" target=\"_blank\" rel=\"noopener noreferrer\">YouTube copyright complaint</a>. A video removed from YouTube will not play here either.",
-      "h4": "4. For Users",
-      "p4": "Listen to copyrighted content only for personal, non-commercial purposes. More details: <a href=\"/terms\">Terms of Use</a>."
-    },
-    "ru": {
-      "title": "Авторские права",
-      "intro": "Music Universe не хранит и не распространяет музыкальные файлы на своих серверах. Музыка воспроизводится через встроенный плеер YouTube, а права принадлежат соответствующим владельцам.",
-      "h1": "1. Для правообладателей",
-      "p1": "Если вы считаете, что ваше произведение или исполнение показано с нарушением ваших прав, напишите нам: <a href=\"mailto:alahsukur120@gmail.com\">alahsukur120@gmail.com</a>. В обращении укажите:",
-      "li11": "Ваше имя и контактную информацию",
-      "li12": "Описание произведения, права на которое, по вашему мнению, нарушены",
-      "li13": "Название песни в Music Universe или ссылку на видео YouTube",
-      "li14": "Заявление, подтверждающее, что вы являетесь правообладателем или уполномочены действовать от его имени",
-      "h2": "2. Наши действия",
-      "li21": "Мы рассматриваем обращение в кратчайшие сроки",
-      "li22": "При обоснованном обращении удаляем песню из списка приложения",
-      "li23": "Ограничиваем возможности аккаунтов, повторно нарушающих права",
-      "h3": "3. Жалоба на контент на YouTube",
-      "p3": "Если вы хотите удалить само видео с YouTube, используйте процедуру YouTube: <a href=\"https://support.google.com/youtube/answer/2807622\" target=\"_blank\" rel=\"noopener noreferrer\">жалоба на нарушение авторских прав</a>. Видео, удалённое с YouTube, не будет воспроизводиться и у нас.",
-      "h4": "4. Для пользователей",
-      "p4": "Слушайте защищённый авторским правом контент только в личных некоммерческих целях. Подробнее: <a href=\"/terms\">Условия использования</a>."
+  };
+  const curLang = () => { try { return I18N[LANG] ? LANG : "az"; } catch (_) { return "az"; } };
+  const L = k => (I18N[curLang()] || I18N.az)[k] ?? I18N.az[k] ?? k;
+
+  /* ══ CSS ══ */
+  const css = document.createElement("style");
+  css.id = "mu-extras-css";
+  css.textContent = `
+.mu-xbtn.on{color:var(--g)!important;background:var(--gd)}
+.mu-ly-box{max-height:52vh;overflow-y:auto;padding:6px 4px;font-size:.88rem;line-height:1.85;color:var(--tx);white-space:pre-wrap}
+.mu-ly-src{margin-top:10px;font-size:.66rem;color:var(--t3);text-align:right}
+.mu-float-wrap{position:fixed;right:16px;bottom:calc(var(--pl) + 26px);z-index:1500;pointer-events:none;width:70px;height:230px;overflow:hidden}
+.mu-float{position:absolute;bottom:0;left:50%;font-size:25px;transform:translateX(-50%);animation:muFloatUp 2.7s ease-out forwards;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+@keyframes muFloatUp{0%{transform:translateX(-50%) translateY(0) scale(.5);opacity:0}12%{opacity:1;transform:translateX(-50%) translateY(-20px) scale(1)}100%{transform:translateX(-50%) translateY(-200px) scale(1.15);opacity:0}}
+.mu-react-bar{display:flex;gap:6px;margin:8px 0}
+.mu-react-bar button{flex:1;font-size:19px;padding:8px 0;border-radius:10px;background:var(--c3);border:1.5px solid var(--bd2);cursor:pointer;transition:transform .12s}
+.mu-react-bar button:hover{transform:scale(1.12);background:var(--c4)}
+.mu-react-lbl{font-size:.7rem;color:var(--t3);margin-top:2px}
+.mu-board-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--bd2)}
+.mu-board-row:last-child{border-bottom:none}
+.mu-board-row.me{background:var(--gd);border-radius:10px;border-bottom-color:transparent}
+.mu-brank{width:26px;text-align:center;font:800 .95rem var(--fh);color:var(--t3)}
+.mu-bav{width:32px;height:32px;border-radius:50%;object-fit:cover}
+.mu-bname{flex:1;font-weight:700;font-size:.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-bval{font-size:.73rem;color:var(--t2);font-weight:700;white-space:nowrap}
+.mu-badges{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 4px}
+.mu-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:var(--gd);border:1.5px solid rgba(30,215,96,.3);font:700 .72rem var(--fb);color:var(--tx)}
+.mu-badge.off{background:var(--c3);border-color:var(--bd2);color:var(--t3);filter:grayscale(1);opacity:.55}
+.mu-colab-row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--c2);border:1.5px solid var(--bd2);margin-bottom:7px;cursor:pointer}
+.mu-colab-row:hover{border-color:var(--g)}
+.mu-clist{margin-top:10px}
+.mu-csong{display:flex;align-items:center;gap:9px;padding:7px 4px;border-bottom:1px solid var(--bd2);cursor:pointer}
+.mu-csong:last-child{border-bottom:none}
+.mu-csong img{width:38px;height:38px;border-radius:7px;object-fit:cover}
+.mu-csong .t{flex:1;min-width:0}
+.mu-csong .tt{font-weight:700;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-csong .ta{font-size:.68rem;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mu-cdel{background:none;border:none;color:var(--t3);cursor:pointer;font-size:14px;padding:6px}
+.mu-cdel:hover{color:var(--red)}
+`;
+  document.head.appendChild(css);
+
+  /* ── Dinamik modal (overlay) ── */
+  function ensureOverlay(id, maxW) {
+    let ov = $(id);
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.className = "moverlay"; ov.id = id;
+    ov.innerHTML = `<div class="mbox" role="dialog" aria-modal="true" style="max-width:${maxW || 420}px">
+      <button class="mcls" aria-label="${esc(L("close"))}">✕</button>
+      <div id="${id}-b"></div></div>`;
+    ov.querySelector(".mcls").addEventListener("click", () => closeM(id));
+    ov.addEventListener("click", e => { if (e.target === ov) closeM(id); });
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  /* ════════════════════════════════════════════
+     1) MAHNI SÖZLƏRİ
+  ════════════════════════════════════════════ */
+  const stripNoise = t => String(t || "")
+    .replace(/[\(\[][^\)\]]*(official|video|lyric|lyrics|audio|hd|4k|mv|clip|visualizer|remastered)[^\)\]]*[\)\]]/gi, "")
+    .replace(/\s{2,}/g, " ").trim();
+
+  async function openLyrics() {
+    const s = curSong();
+    if (!s) { say(L("lyNoSong")); return; }
+    cntInc("lyrics");
+    ensureOverlay("m-lyrics", 430);
+    const b = $("m-lyrics-b");
+    b.innerHTML = `<div class="mtit">📝 ${esc(L("lyrics"))}</div>
+      <div style="font-weight:800;font-size:.9rem">${esc(s.title)}</div>
+      <div style="font-size:.75rem;color:var(--t3);margin-bottom:8px">${esc(s.artist)}</div>
+      <div class="mu-ly-box" style="color:var(--t3)">⏳ ${esc(L("lyLoading"))}</div>`;
+    openM("m-lyrics");
+
+    let dur = 0;
+    try {
+      if (S.ytOk && S.ytp && S.ytp.getDuration) dur = S.ytp.getDuration() || 0;
+      else if (S.offAudio) dur = S.offAudio.duration || 0;
+      else if (S.streamAudio) dur = S.streamAudio.duration || 0;
+    } catch (_) {}
+
+    const artist = (s.artist && s.artist !== "YouTube") ? s.artist : "";
+    const track = stripNoise(s.title) || s.title;
+    try {
+      const r = await fetch("/api/lyrics?track=" + encodeURIComponent(track) +
+        (artist ? "&artist=" + encodeURIComponent(artist) : "") +
+        (dur ? "&dur=" + Math.round(dur) : ""));
+      const j = await r.json();
+      const box = b.querySelector(".mu-ly-box");
+      if (!box) return;
+      if (j && j.found && j.lyrics) {
+        box.style.color = "";
+        box.textContent = j.lyrics;
+        box.insertAdjacentHTML("afterend", `<div class="mu-ly-src">${esc(L("lySrc"))}</div>`);
+      } else {
+        box.innerHTML = `<div style="text-align:center;padding:26px 10px">${esc(L("lyNone"))}</div>`;
+      }
+    } catch (e) {
+      const box = b.querySelector(".mu-ly-box");
+      if (box) box.innerHTML = `<div style="text-align:center;padding:26px 10px">${esc(L("lyNone"))}</div>`;
     }
   }
-};
-let lang=localStorage.getItem("mu_lang")||"az";
-if(!["az","en","ru"].includes(lang))lang="az";
-const page=document.body.dataset.page;
-function t(key){return (TEXT[page]?.[lang]?.[key]??TEXT.common?.[lang]?.[key]??TEXT[page]?.az?.[key]??TEXT.common?.az?.[key]??key);}
-function apply(){
- document.documentElement.lang=lang;
- document.title=t("title")+" — Music Universe";
- document.querySelectorAll("[data-i18n]").forEach(el=>{el.innerHTML=t(el.dataset.i18n);});
- const sel=document.getElementById("legal-lang");if(sel){sel.value=lang;sel.setAttribute("aria-label",TEXT.common[lang].language);}
- localStorage.setItem("mu_lang",lang);
-}
-document.getElementById("legal-lang")?.addEventListener("change",e=>{lang=e.target.value;apply();});
-apply();
+
+  /* ════════════════════════════════════════════
+     2) RADİO / AĞILLI MİX
+     Mahnı bitəndə /api/related ilə oxşar mahnı seçilir.
+  ════════════════════════════════════════════ */
+  let radioOn = false;
+  try { radioOn = localStorage.getItem("mu_radio") === "1"; } catch (_) {}
+  const relCache = {};   // videoId -> [id...]
+
+  function setRadio(on) {
+    if (on && !radioOn) cntInc("radio");
+    radioOn = !!on;
+    try { localStorage.setItem("mu_radio", on ? "1" : "0"); } catch (_) {}
+    document.querySelectorAll(".mu-radio-btn").forEach(b => b.classList.toggle("on", radioOn));
+    say(radioOn ? L("radioOn") : L("radioOff"));
+  }
+
+  // index.html-dəki 3 "mahnı bitdi" yeri bunu çağırır; true qaytarırsa nextSong ləğv olunur
+  window.MU_SONG_ENDED = function () {
+    if (!radioOn) return false;
+    radioNext().catch(e => { console.warn("[radio]", e); say(L("radioFail")); });
+    return true;
+  };
+
+  async function radioNext() {
+    const cur = curSong();
+    if (!cur) { say(L("radioFail")); return; }
+    say(L("radioLoad"), 1800);
+
+    let tracks = relCache[cur.videoId];
+    if (!tracks) {
+      try {
+        const r = await fetch("/api/related?v=" + encodeURIComponent(cur.videoId), { headers: { "Accept": "application/json" } });
+        if (!r.ok) throw new Error("Radio API: " + r.status);
+        const j = await r.json().catch(() => ({}));
+        // Server yalnız güclü musiqi siqnalları olan nəticələri qaytarır.
+        tracks = Array.isArray(j.tracks) ? j.tracks.filter(x => x && VID.test(x.id || "") &&
+          typeof x.title === "string" && x.title.trim() && typeof x.artist === "string" &&
+          Number(x.duration) >= 60 && Number(x.duration) <= 1200) : [];
+      } catch (e) {
+        // Şəbəkə/API xətası olduqda da yalnız əvvəlcədən seçilmiş musiqi kataloqundan davam et.
+        console.warn("[radio] related unavailable; using curated fallback", e);
+        tracks = [];
+      }
+      relCache[cur.videoId] = tracks;
+    }
+
+    // Son dinlənilənləri mümkün qədər təkrarlama.
+    const hist = await ldb.history.orderBy("playedAt").reverse().limit(20).toArray().catch(() => []);
+    const recent = new Set(hist.map(h => h.videoId));
+    const available = tracks.filter(x => x.id !== cur.videoId && !recent.has(x.id));
+    let selected = available[0] || null;
+
+    // Təhlükəsiz fallback: yalnız tətbiqin əvvəlcədən yoxlanmış statik musiqi kataloqu.
+    if (!selected) {
+      const safe = (typeof SONGS !== "undefined" ? SONGS : []).filter(x => x.v !== cur.videoId);
+      const safePick = safe.find(x => !recent.has(x.v)) || safe[0];
+      if (safePick) selected = { id: safePick.v, title: safePick.t, artist: safePick.a, duration: 0 };
+    }
+    if (!selected) { say(L("radioFail")); return; }
+    playSong({ videoId: selected.id, title: selected.title, artist: selected.artist || "", thumb: thumbOf(selected.id) });
+  }
+
+  /* ════════════════════════════════════════════
+     3) OTAQ REAKSİYALARI (üzən emojilər)
+  ════════════════════════════════════════════ */
+  const EMOJIS = ["❤️", "🔥", "👏", "😂", "🎉"];
+  let reactRef = null, reactRoom = null, reactSince = 0;
+
+  function floatWrap() {
+    let w = $("mu-float-wrap");
+    if (!w) {
+      w = document.createElement("div");
+      w.id = "mu-float-wrap"; w.className = "mu-float-wrap"; w.setAttribute("aria-hidden", "true");
+      document.body.appendChild(w);
+    }
+    return w;
+  }
+
+  function spawnFloat(emoji) {
+    const w = floatWrap();
+    const d = document.createElement("div");
+    d.className = "mu-float";
+    d.textContent = emoji;
+    d.style.left = (20 + Math.random() * 60) + "%";
+    w.appendChild(d);
+    setTimeout(() => d.remove(), 2800);
+  }
+
+  function watchReactions() {
+    const rid = (window.MU_PLUS && MU_PLUS.roomId) ? MU_PLUS.roomId() : null;
+    if (rid === reactRoom) return;
+    try { if (reactRef) reactRef.off(); } catch (_) {}
+    reactRef = null; reactRoom = rid;
+    if (!rid || !hasFB()) return;
+    reactSince = Date.now();
+    reactRef = fbD.ref(`rooms/${rid}/reactions`).limitToLast(25);
+    reactRef.on("child_added", snap => {
+      const v = snap.val() || {};
+      if (!v.at || v.at < reactSince - 10000) return;   // köhnə reaksiyaları təkrar göstərmə
+      spawnFloat(v.emoji || "❤️");
+    });
+  }
+  setInterval(watchReactions, 2000);
+
+  function sendReaction(emoji) {
+    const rid = (window.MU_PLUS && MU_PLUS.roomId) ? MU_PLUS.roomId() : null;
+    if (!rid || !hasFB() || !me()) return;
+    cntInc("react");
+    fbD.ref(`rooms/${rid}/reactions`).push({
+      emoji, by: me().uid, name: me().displayName || L("anonymous"), at: Date.now()
+    }).catch(() => {});
+  }
+
+  // plus.js otaq modalını açanda reaksiya panelini qoşur
+  window.MU_ROOM_EXTRA = [function injectReactionBar(boxEl) {
+    if (!boxEl || $("mu-react-bar")) return;
+    const wrap = document.createElement("div");
+    wrap.innerHTML = `<div class="mu-react-bar" id="mu-react-bar" role="group" aria-label="${esc(L("reactT"))}">` +
+      EMOJIS.map(e => `<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join("") +
+      `</div><div class="mu-react-lbl">${esc(L("reactT"))}</div>`;
+    const leave = boxEl.querySelector("#mu-room-leave");
+    boxEl.insertBefore(wrap, leave || null);
+    wrap.querySelectorAll("[data-e]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        sendReaction(btn.dataset.e);
+        spawnFloat(btn.dataset.e);
+      }));
+    watchReactions();
+  }];
+
+  /* ════════════════════════════════════════════
+     4) HƏFTƏLİK LİDERLİK (dostlarla müqayisə)
+     Hər çalma users/{uid}/weekPlays-ə yazılır (məxfilik açıqdırsa).
+  ════════════════════════════════════════════ */
+  function weekKey() {
+    const d = new Date();
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = (t.getUTCDay() + 6) % 7;
+    t.setUTCDate(t.getUTCDate() - dayNum + 3);
+    const firstThu = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+    const week = 1 + Math.round(((t - firstThu) / 86400000 - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
+    return t.getUTCFullYear() + "-W" + String(week).padStart(2, "0");
+  }
+
+  function bumpWeek() {
+    const wk = weekKey();
+    let st;
+    try { st = JSON.parse(localStorage.getItem("mu_week") || "{}"); } catch (_) { st = {}; }
+    if (st.k !== wk) st = { k: wk, n: 0 };
+    st.n++;
+    try { localStorage.setItem("mu_week", JSON.stringify(st)); } catch (_) {}
+    if (hasFB() && me() && privStats() && navigator.onLine) {
+      clearTimeout(bumpWeek._t);
+      bumpWeek._t = setTimeout(() => {
+        fbD.ref(`users/${me().uid}/weekPlays`).set({ week: wk, plays: st.n, at: Date.now() }).catch(() => {});
+      }, 3000);
+    }
+  }
+
+  async function openBoard() {
+    if (!hasFB() || !me()) { say("⚠ " + L("needLogin")); return; }
+    ensureOverlay("m-board", 400);
+    const b = $("m-board-b");
+    b.innerHTML = `<div class="mtit">🏆 ${esc(L("board"))}</div><div class="mu-note">${esc(L("boardSub"))}</div><div class="mu-note">…</div>`;
+    openM("m-board");
+
+    const wk = weekKey();
+    const entries = [];
+    // özüm
+    let mine = 0;
+    try { const st = JSON.parse(localStorage.getItem("mu_week") || "{}"); if (st.k === wk) mine = st.n | 0; } catch (_) {}
+    entries.push({ uid: me().uid, name: (me().displayName || "?") + " (" + L("you") + ")", photo: me().photoURL || "", plays: mine, me: true });
+    // dostlar
+    const fuids = Object.keys(S.friends || {});
+    const snaps = await Promise.all(fuids.map(f => fbD.ref(`users/${f}/weekPlays`).get().catch(() => null)));
+    fuids.forEach((f, i) => {
+      const v = snaps[i] && snaps[i].exists() ? snaps[i].val() : null;
+      entries.push({
+        uid: f, name: (S.friends[f] && (S.friends[f].name || S.friends[f].displayName)) || L("anonymous"),
+        photo: (S.friends[f] && S.friends[f].photo) || "",
+        plays: (v && v.week === wk) ? (v.plays | 0) : 0, me: false
+      });
+    });
+    entries.sort((a, c) => c.plays - a.plays);
+
+    const medals = ["🥇", "🥈", "🥉"];
+    b.innerHTML = `<div class="mtit">🏆 ${esc(L("board"))}</div><div class="mu-note">${esc(L("boardSub"))}</div>` +
+      (entries.every(e => !e.plays)
+        ? `<div class="mu-note" style="text-align:center;padding:16px 6px">${esc(L("boardEmpty"))}</div>`
+        : "") +
+      entries.map((e, i) => `<div class="mu-board-row${e.me ? " me" : ""}">
+        <span class="mu-brank">${medals[i] || (i + 1)}</span>
+        ${e.photo ? `<img class="mu-bav" src="${esc(e.photo)}" alt=""/>` : `<span class="mu-bav" style="display:inline-flex;align-items:center;justify-content:center;background:var(--c3);font-weight:800">${esc((e.name || "?")[0].toUpperCase())}</span>`}
+        <span class="mu-bname">${esc(e.name)}</span>
+        <span class="mu-bval">${e.plays} ${esc(L("plays"))} · ${Math.round(e.plays * 3.5)} ${esc(L("mins"))}</span>
+      </div>`).join("");
+  }
+
+  /* ════════════════════════════════════════════
+     5) ORTAQ PLAYLISTLƏR (collab/{id})
+  ════════════════════════════════════════════ */
+  function myCollabs() {
+    try { return JSON.parse(localStorage.getItem("mu_collabs") || "[]"); } catch (_) { return []; }
+  }
+  function rememberCollab(id, name) {
+    const arr = myCollabs().filter(x => x.id !== id);
+    arr.unshift({ id, name });
+    try { localStorage.setItem("mu_collabs", JSON.stringify(arr.slice(0, 20))); } catch (_) {}
+  }
+  function forgetCollab(id) {
+    try { localStorage.setItem("mu_collabs", JSON.stringify(myCollabs().filter(x => x.id !== id))); } catch (_) {}
+  }
+
+  let collabRef = null, collabId = null;
+
+  async function createCollab(name) {
+    if (!hasFB() || !me()) { say("⚠ " + L("needLogin")); return; }
+    name = clip(name, 60).trim();
+    if (!name) { say(L("collabBad")); return; }
+    const ref = fbD.ref("collab").push();
+    try {
+      await ref.set({ name, owner: me().uid, ownerName: me().displayName || L("anonymous"), createdAt: Date.now() });
+      await ref.child(`members/${me().uid}`).set({ name: me().displayName || L("anonymous"), photo: me().photoURL || "", at: Date.now() });
+      rememberCollab(ref.key, name);
+      renderCollabSection();
+      openCollab(ref.key);
+      copyText(location.origin + "/collab/" + ref.key, L("collabCopied"));
+    } catch (e) { console.warn("[collab] yaratma:", e); say(L("actionFailed")); }
+  }
+
+  async function joinCollab(id) {
+    if (!hasFB() || !me()) { say("⚠ " + L("needLogin")); return; }
+    id = String(id || "").trim();
+    if (!/^[A-Za-z0-9_-]{6,40}$/.test(id)) { say(L("collabBad")); return; }
+    const snap = await fbD.ref(`collab/${id}`).get().catch(() => null);
+    if (!snap || !snap.exists()) { say(L("collab404")); return; }
+    const v = snap.val() || {};
+    await fbD.ref(`collab/${id}/members/${me().uid}`).set({ name: me().displayName || L("anonymous"), photo: me().photoURL || "", at: Date.now() }).catch(() => {});
+    rememberCollab(id, v.name || L("playlist"));
+    renderCollabSection();
+    openCollab(id);
+  }
+
+  function copyText(txt, msg) {
+    if (navigator.share) { navigator.share({ title: "Music Universe", url: txt }).catch(() => {}); return; }
+    try { navigator.clipboard.writeText(txt); say(msg); } catch (_) { prompt(msg, txt); }
+  }
+
+  async function openCollab(id) {
+    if (!hasFB()) return;
+    ensureOverlay("m-collab", 430);
+    collabId = id;
+    try { if (collabRef) collabRef.off(); } catch (_) {}
+    collabRef = fbD.ref(`collab/${id}`);
+    collabRef.on("value", snap => {
+      if (collabId !== id) return;
+      if (!snap.exists()) { forgetCollab(id); closeM("m-collab"); renderCollabSection(); say(L("collabDeleted")); return; }
+      renderCollab(id, snap.val() || {});
+    });
+    openM("m-collab");
+  }
+
+  function renderCollab(id, v) {
+    const b = $("m-collab-b"); if (!b) return;
+    const isOwner = me() && v.owner === me().uid;
+    const members = v.members || {};
+    const songs = Object.entries(v.songs || {}).map(([vid, s]) => ({ videoId: vid, ...s }))
+      .filter(s => VID.test(s.videoId)).sort((a, c) => (a.at || 0) - (c.at || 0));
+
+    b.innerHTML = `<div class="mtit">🤝 ${esc(v.name || L("playlist"))}</div>
+<div class="mu-note">${Object.keys(members).length} ${esc(L("collabMembers"))} · ${songs.length} 🎵</div>
+<div style="display:flex;gap:7px;margin-bottom:8px">
+  <button class="mu-btn" id="mu-c-share" style="flex:1">🔗 ${esc(L("collabCopied").replace("🔗 ", "").split(" — ")[0])}</button>
+  <button class="mu-btn" id="mu-c-play" style="flex:1">${esc(L("collabPlay"))}</button>
+</div>
+<button class="mu-ghost-btn" id="mu-c-add" style="margin-top:0">${esc(L("collabAddCur"))}</button>
+<div class="mu-clist" id="mu-c-list">
+  ${songs.length ? "" : `<div class="mu-note" style="text-align:center;padding:14px 4px">${esc(L("collabNoSongs"))}</div>`}
+  ${songs.map(s => `<div class="mu-csong" data-v="${esc(s.videoId)}">
+    <img src="${esc(s.thumb || thumbOf(s.videoId))}" alt="" onerror="this.style.visibility='hidden'"/>
+    <div class="t"><div class="tt">${esc(s.title)}</div><div class="ta">${esc(s.artist || "")} · ${esc(L("addedBy"))} ${esc(s.byName || "?")}</div></div>
+    ${(isOwner || (me() && s.by === me().uid)) ? `<button class="mu-cdel" data-del="${esc(s.videoId)}" aria-label="${esc(L("delete"))}">✕</button>` : ""}
+  </div>`).join("")}
+</div>
+<button class="${isOwner ? "mu-danger-btn" : "mu-ghost-btn"}" id="mu-c-exit" style="margin-top:10px">${esc(isOwner ? L("collabDel") : L("collabLeave"))}</button>`;
+
+    $("mu-c-share").addEventListener("click", () => copyText(location.origin + "/collab/" + id, L("collabCopied")));
+    $("mu-c-play").addEventListener("click", () => {
+      if (!songs.length) return;
+      songs.forEach(s => { if (!S.list.find(p => p.videoId === s.videoId)) S.list.push({ videoId: s.videoId, title: s.title, artist: s.artist, thumb: s.thumb || thumbOf(s.videoId) }); });
+      try { playSong(songs[0]); } catch (_) {}
+      closeM("m-collab");
+    });
+    $("mu-c-add").addEventListener("click", async () => {
+      const s = curSong();
+      if (!s) { say(L("lyNoSong")); return; }
+      if (!me()) { say("⚠ " + L("needLogin")); return; }
+      await fbD.ref(`collab/${id}/songs/${s.videoId}`).set({
+        title: clip(s.title, 200), artist: clip(s.artist, 120), thumb: s.thumb || thumbOf(s.videoId),
+        by: me().uid, byName: me().displayName || L("anonymous"), at: Date.now()
+      }).catch(() => {});
+      cntInc("collabAdd");
+      say(L("collabAdded"));
+    });
+    b.querySelectorAll(".mu-csong").forEach(row => {
+      row.addEventListener("click", e => {
+        if (e.target.closest("[data-del]")) return;
+        const vid = row.dataset.v;
+        const s = songs.find(x => x.videoId === vid);
+        if (s) { try { playSong({ videoId: s.videoId, title: s.title, artist: s.artist, thumb: s.thumb || thumbOf(s.videoId) }); } catch (_) {} }
+      });
+    });
+    b.querySelectorAll("[data-del]").forEach(btn =>
+      btn.addEventListener("click", () => fbD.ref(`collab/${id}/songs/${btn.dataset.del}`).remove().catch(() => {})));
+    $("mu-c-exit").addEventListener("click", async () => {
+      if (isOwner) {
+        await fbD.ref(`collab/${id}`).remove().catch(() => {});
+        forgetCollab(id); say(L("collabDeleted"));
+      } else {
+        await fbD.ref(`collab/${id}/members/${me().uid}`).remove().catch(() => {});
+        forgetCollab(id); say(L("collabLeft"));
+      }
+      try { if (collabRef) collabRef.off(); } catch (_) {}
+      collabRef = null; collabId = null;
+      closeM("m-collab");
+      renderCollabSection();
+    });
+  }
+
+  /* ── Playlist səhifəsində bölmə ── */
+  async function renderCollabSection() {
+    const page = $("page-playlists");
+    if (!page) return;
+    let sec = $("mu-collab-sec");
+    if (!sec) {
+      sec = document.createElement("div");
+      sec.id = "mu-collab-sec";
+      const list = $("pl-list");
+      list ? list.after(sec) : page.appendChild(sec);
+    }
+    const mine = myCollabs();
+    // Firebase-dən adları təzələ (oflayndırsa köhnə adlar qalır)
+    let items = mine;
+    if (hasFB() && me() && navigator.onLine && mine.length) {
+      const snaps = await Promise.all(mine.map(c => fbD.ref(`collab/${c.id}/name`).get().catch(() => null)));
+      items = [];
+      mine.forEach((c, i) => {
+        const nm = snaps[i] && snaps[i].exists() ? snaps[i].val() : null;
+        if (nm) items.push({ id: c.id, name: nm });
+        else if (!snaps[i]) items.push(c);   // şəbəkə xətası — saxla
+      });
+      if (items.length !== mine.length) {
+        try { localStorage.setItem("mu_collabs", JSON.stringify(items)); } catch (_) {}
+      }
+    }
+
+    sec.innerHTML = `<div class="sh" style="margin-top:18px"><span class="dot"></span><span>🤝 ${esc(L("collab"))}</span></div>
+<div class="mu-note">${esc(L("collabSub"))}</div>
+<div style="display:flex;gap:7px;margin-bottom:8px">
+  <input id="mu-collab-name" placeholder="${esc(L("collabNamePh"))}" maxlength="60" style="flex:1;padding:9px 11px;border-radius:10px;background:var(--c2);border:1.5px solid var(--bd2);color:var(--tx);font:600 .8rem var(--fb);outline:none"/>
+  <button class="mu-btn mu-pri" id="mu-collab-create">${esc(L("collabCreate"))}</button>
+</div>
+<div style="display:flex;gap:7px;margin-bottom:10px">
+  <input id="mu-collab-join" placeholder="${esc(L("collabJoinPh"))}" maxlength="40" style="flex:1;padding:9px 11px;border-radius:10px;background:var(--c2);border:1.5px solid var(--bd2);color:var(--tx);font:600 .8rem var(--fb);outline:none"/>
+  <button class="mu-btn" id="mu-collab-join-btn">${esc(L("collabJoin"))}</button>
+</div>
+<div id="mu-collab-list">
+  ${items.length ? "" : `<div class="mu-note" style="text-align:center;padding:10px">${esc(L("collabEmpty"))}</div>`}
+  ${items.map(c => `<div class="mu-colab-row" data-id="${esc(c.id)}" role="button" tabindex="0">
+    <span style="font-size:18px">🤝</span>
+    <span style="flex:1;font-weight:700;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span>
+    <span style="color:var(--t3);font-size:.75rem">›</span>
+  </div>`).join("")}
+</div>`;
+
+    $("mu-collab-create").addEventListener("click", () => {
+      const v = $("mu-collab-name").value; $("mu-collab-name").value = "";
+      createCollab(v);
+    });
+    $("mu-collab-join-btn").addEventListener("click", () => {
+      const v = $("mu-collab-join").value; $("mu-collab-join").value = "";
+      joinCollab(v);
+    });
+    sec.querySelectorAll(".mu-colab-row").forEach(row => {
+      row.addEventListener("click", () => { me() ? openCollab(row.dataset.id) : say("⚠ " + L("needLogin")); });
+    });
+  }
+
+  /* ════════════════════════════════════════════
+     6) NİŞANLAR — 21 kateqoriya, 100+ nişan
+     Mənbələr: MUreport hadisələri, IndexedDB sayları,
+     Firebase sosial məlumatlar, lokal fəaliyyət sayğacları.
+  ════════════════════════════════════════════ */
+  const I18NX = {
+    az: { cats: { streak: "Seriya", plays: "Dinləmə", week: "Həftəlik", day: "Gündəlik", artists: "İfaçılar",
+        songs: "Mahnılar", night: "Gecə quşu", early: "Səhər quşu", friends: "Dostlar", msg: "Söhbət",
+        rooms: "Otaq", react: "Reaksiya", pl: "Playlist", likes: "Sevimli", dl: "Endirmə",
+        plsongs: "Playlist mahnıları", share: "Paylaşım", age: "Veteran", radio: "Radio", lyrics: "Sözlər", collab: "Ortaq" },
+      units: { streak: "gün seriya", plays: "dinləmə", week: "həftəlik", day: "gündəlik", artists: "ifaçı",
+        songs: "mahnı", night: "gecə", early: "səhər", friends: "dost", msg: "mesaj", rooms: "otaq",
+        react: "reaksiya", pl: "playlist", likes: "sevimli", dl: "endirmə", plsongs: "mahnı",
+        share: "paylaşım", age: "gün", radio: "radio", lyrics: "sözlər", collab: "mahnı" },
+      earned: "qazanıldı", lockedB: "açılmayıb", allBadges: "🏅 Bütün nişanlar",
+      compat: "Zövq uyğunluğu", commonSongs: "ortaq mahnı", hiddenSt: "gizlədilib",
+      stDays: "gün", since: "İlk dinləmə", topHour: "Ən aktiv saat", topDay: "Ən aktiv gün",
+      totPlays: "Ümumi dinləmə", totMins: "Dəqiqə", uArtists: "İfaçı", uSongs: "Mahnı",
+      curStreak: "Cari seriya", badgeCnt: "Nişan" },
+    en: { cats: { streak: "Streak", plays: "Listening", week: "Weekly", day: "Daily", artists: "Artists",
+        songs: "Songs", night: "Night owl", early: "Early bird", friends: "Friends", msg: "Chat",
+        rooms: "Rooms", react: "Reactions", pl: "Playlists", likes: "Likes", dl: "Downloads",
+        plsongs: "Playlist songs", share: "Shares", age: "Veteran", radio: "Radio", lyrics: "Lyrics", collab: "Collab" },
+      units: { streak: "day streak", plays: "plays", week: "weekly", day: "daily", artists: "artists",
+        songs: "songs", night: "nights", early: "mornings", friends: "friends", msg: "messages", rooms: "rooms",
+        react: "reactions", pl: "playlists", likes: "likes", dl: "downloads", plsongs: "songs",
+        share: "shares", age: "days", radio: "radio", lyrics: "lyrics", collab: "songs" },
+      earned: "earned", lockedB: "locked", allBadges: "🏅 All badges",
+      compat: "Taste match", commonSongs: "songs in common", hiddenSt: "hidden",
+      stDays: "days", since: "Listening since", topHour: "Most active hour", topDay: "Most active day",
+      totPlays: "Total plays", totMins: "Minutes", uArtists: "Artists", uSongs: "Songs",
+      curStreak: "Current streak", badgeCnt: "Badges" },
+    ru: { cats: { streak: "Серия", plays: "Прослушивания", week: "За неделю", day: "За день", artists: "Исполнители",
+        songs: "Песни", night: "Ночной слушатель", early: "Ранняя пташка", friends: "Друзья", msg: "Чат",
+        rooms: "Комнаты", react: "Реакции", pl: "Плейлисты", likes: "Лайки", dl: "Загрузки",
+        plsongs: "Песни в плейлистах", share: "Репосты", age: "Ветеран", radio: "Радио", lyrics: "Тексты", collab: "Вместе" },
+      units: { streak: "дней подряд", plays: "прослушиваний", week: "за неделю", day: "за день", artists: "исполнителей",
+        songs: "песен", night: "ночей", early: "утра", friends: "друзей", msg: "сообщений", rooms: "комнат",
+        react: "реакций", pl: "плейлистов", likes: "лайков", dl: "загрузок", plsongs: "песен",
+        share: "репостов", age: "дней", radio: "радио", lyrics: "текстов", collab: "песен" },
+      earned: "получен", lockedB: "закрыт", allBadges: "🏅 Все значки",
+      compat: "Совпадение вкуса", commonSongs: "общих песен", hiddenSt: "скрыто",
+      stDays: "дней", since: "Слушает с", topHour: "Самый активный час", topDay: "Самый активный день",
+      totPlays: "Всего прослушиваний", totMins: "Минут", uArtists: "Исполнителей", uSongs: "Песен",
+      curStreak: "Текущая серия", badgeCnt: "Значков" }
+  };
+  const LX = (g, k) => (I18NX[curLang()] || I18NX.az)[g][k] ?? I18NX.az[g][k] ?? k;
+
+  /* [tip, emoji, [eşiklər]] — cəmi 103 nişan */
+  const BADGE_CATS = [
+    ["streak",  "🔥", [2, 3, 5, 7, 10, 14, 21, 30, 45, 60, 75, 100, 150, 200, 365]],
+    ["plays",   "🎧", [10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500, 2500, 5000, 10000]],
+    ["week",    "📅", [10, 25, 50, 100, 200]],
+    ["day",     "☀️", [10, 20, 30, 50, 100]],
+    ["artists", "🎤", [5, 10, 25, 50, 100, 200]],
+    ["songs",   "🎵", [10, 25, 50, 100, 250, 500]],
+    ["night",   "🌙", [1, 10, 50]],
+    ["early",   "🌅", [1, 10, 50]],
+    ["friends", "👥", [1, 3, 5, 10, 25]],
+    ["msg",     "💬", [1, 10, 50, 100, 500]],
+    ["rooms",   "🪩", [1, 5, 10, 25]],
+    ["react",   "❤️", [1, 10, 50, 100]],
+    ["pl",      "📂", [1, 3, 5, 10]],
+    ["likes",   "💖", [1, 10, 25, 50, 100]],
+    ["dl",      "⬇️", [1, 10, 25, 50]],
+    ["plsongs", "📜", [10, 50, 100]],
+    ["share",   "🔗", [1, 5, 10, 25]],
+    ["age",     "🗓️", [7, 30, 100, 365]],
+    ["radio",   "📻", [1, 10, 50]],
+    ["lyrics",  "📝", [1, 10, 50]],
+    ["collab",  "🤝", [1, 5, 10]]
+  ];
+  const ALL_BADGES = [];
+  BADGE_CATS.forEach(([type, icon, needs]) =>
+    needs.forEach(need => ALL_BADGES.push({ id: type + need, type, icon, need })));
+
+  const badgeLabel = bd => bd.icon + " " + bd.need + " " + LX("units", bd.type);
+
+  /* ── Fəaliyyət sayğacları (lokal) ── */
+  function cntGet() { try { return JSON.parse(localStorage.getItem("mu_counts") || "{}"); } catch (_) { return {}; } }
+  function cntInc(k) {
+    try { const c = cntGet(); c[k] = (c[k] | 0) + 1; localStorage.setItem("mu_counts", JSON.stringify(c)); } catch (_) {}
+    scheduleBadgeCheck();
+  }
+  let _badgeT = 0;
+  function scheduleBadgeCheck() {
+    clearTimeout(_badgeT);
+    _badgeT = setTimeout(() => { checkNewBadges().catch(() => {}); }, 4000);
+  }
+
+  const repDb2 = (typeof Dexie !== "undefined") ? new Dexie("MUreport") : null;
+  if (repDb2) repDb2.version(1).stores({ events: "++id, ts, videoId" });
+
+  const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
+  /* ── Bütün statistik göstəricilər ── */
+  async function computeBadgeStats() {
+    const out = { streak: 0, plays: 0, week: 0, day: 0, artists: 0, songs: 0, night: 0, early: 0,
+      friends: 0, msg: 0, rooms: 0, react: 0, pl: 0, likes: 0, dl: 0, plsongs: 0, share: 0,
+      age: 0, radio: 0, lyrics: 0, collab: 0 };
+
+    const ev = repDb2 ? await repDb2.events.toArray().catch(() => []) : [];
+    out.plays = ev.length;
+    if (ev.length) {
+      const days = new Set(ev.map(e => dayKey(e.ts)));
+      const DAY = 86400000, now = Date.now();
+      let cursor = days.has(dayKey(now)) ? now : now - DAY;
+      while (days.has(dayKey(cursor))) { out.streak++; cursor -= DAY; }
+      const artists = new Set(), songs = new Set(), byDay = {};
+      const wk = weekKey();
+      ev.forEach(e => {
+        const a = (e.artist || "").trim(); if (a) artists.add(a);
+        songs.add(e.videoId);
+        const h = new Date(e.ts).getHours();
+        if (h >= 0 && h < 5) out.night++;
+        if (h >= 5 && h < 9) out.early++;
+        const dk = dayKey(e.ts);
+        byDay[dk] = (byDay[dk] || 0) + 1;
+        if (isoWeekOf(new Date(e.ts)) === wk) out.week++;
+      });
+      out.artists = artists.size;
+      out.songs = songs.size;
+      out.day = Math.max(0, ...Object.values(byDay));
+      out.age = Math.max(0, Math.floor((now - Math.min(...ev.map(e => e.ts))) / DAY));
+    }
+
+    const c = cntGet();
+    out.msg = c.msg | 0; out.rooms = c.rooms | 0; out.react = c.react | 0;
+    out.share = c.share | 0; out.radio = c.radio | 0; out.lyrics = c.lyrics | 0; out.collab = c.collab | 0;
+    out.friends = Object.keys(S.friends || {}).length;
+    out.dl = S.downloads ? S.downloads.size : 0;
+    try { out.pl = await ldb.playlists.count(); } catch (_) {}
+    try { out.likes = await ldb.likes.count(); } catch (_) {}
+    try { out.plsongs = await ldb.pl_songs.count(); } catch (_) {}
+    return out;
+  }
+  function isoWeekOf(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = (t.getUTCDay() + 6) % 7;
+    t.setUTCDate(t.getUTCDate() - dayNum + 3);
+    const firstThu = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
+    const week = 1 + Math.round(((t - firstThu) / 86400000 - 3 + ((firstThu.getUTCDay() + 6) % 7)) / 7);
+    return t.getUTCFullYear() + "-W" + String(week).padStart(2, "0");
+  }
+
+  const earnedBadgeList = st => ALL_BADGES.filter(b => (st[b.type] | 0) >= b.need);
+
+  /* ── Yeni nişan bildirişi (toast + sistem bildirişi) ── */
+  function notifyBadge(text) {
+    say("🏅 " + L("badgeNew") + text, 5000);
+    try {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("Music Universe — 🏅", { body: text, icon: "/icon-192.png" });
+      }
+    } catch (_) {}
+  }
+
+  async function checkNewBadges() {
+    if (!repDb2) return;
+    const st = await computeBadgeStats();
+    const earned = earnedBadgeList(st);
+    let known;
+    try { known = JSON.parse(localStorage.getItem("mu_badges") || "[]"); } catch (_) { known = []; }
+    const fresh = earned.filter(b => !known.includes(b.id));
+    if (!fresh.length) return;
+    try { localStorage.setItem("mu_badges", JSON.stringify([...new Set([...known, ...earned.map(b => b.id)])])); } catch (_) {}
+    fresh.forEach(bd => {
+      notifyBadge(badgeLabel(bd));
+      if (hasFB() && me() && privStats()) {
+        fbD.ref(`users/${me().uid}/badges/${bd.id}`).set(Date.now()).catch(() => {});
+      }
+    });
+  }
+
+  /* ── Nişanlar modalı (hamısı + progress) ── */
+  async function openBadges() {
+    ensureOverlay("m-badges", 430);
+    const b = $("m-badges-b");
+    b.innerHTML = `<div class="mtit">🏅 ${esc(L("badges"))}</div><div class="mu-note">…</div>`;
+    openM("m-badges");
+    const st = await computeBadgeStats();
+    const earned = new Set(earnedBadgeList(st).map(x => x.id));
+    b.innerHTML = `<div class="mtit">🏅 ${esc(L("badges"))} <span style="color:var(--g)">${earned.size}/${ALL_BADGES.length}</span></div>` +
+      BADGE_CATS.map(([type, icon]) => {
+        const items = ALL_BADGES.filter(x => x.type === type);
+        const val = st[type] | 0;
+        return `<div class="mu-sect">${icon} ${esc(LX("cats", type))} <span style="color:var(--t3);font-weight:600">(${val})</span></div>
+        <div class="mu-badges">` + items.map(bd => {
+          const has = earned.has(bd.id);
+          return `<span class="mu-badge${has ? "" : " off"}" title="${has ? esc(LX("cats", type)) : esc(LX("units", bd.type))}: ${Math.min(val, bd.need)}/${bd.need}">${esc(badgeLabel(bd))}${has ? "" : ` <small style="opacity:.8">${Math.min(val, bd.need)}/${bd.need}</small>`}</span>`;
+        }).join("") + `</div>`;
+      }).join("");
+  }
+
+  /* ── Profilə əlavə məlumatlar ── */
+  if (typeof window.renderStatsInProfile === "function") {
+    const _rs = window.renderStatsInProfile;
+    window.renderStatsInProfile = function (uid, container) {
+      const r = _rs.apply(this, arguments);
+      try { renderProfileExtras(uid, container); } catch (_) {}
+      return r;
+    };
+  }
+
+  async function renderProfileExtras(uid, container) {
+    if (!container) return;
+    await Promise.resolve();
+    const isSelf = me() && uid === me().uid;
+
+    if (isSelf) {
+      const st = await computeBadgeStats();
+      const earned = earnedBadgeList(st);
+      const ev = repDb2 ? await repDb2.events.toArray().catch(() => []) : [];
+      let extra = "";
+      if (ev.length) {
+        const hours = new Array(24).fill(0), byDay = {};
+        ev.forEach(e => { const d = new Date(e.ts); hours[d.getHours()]++; const k = dayKey(e.ts); byDay[k] = (byDay[k] || 0) + 1; });
+        const bestHour = hours.indexOf(Math.max(...hours));
+        const bestDay = Object.entries(byDay).sort((a, c) => c[1] - a[1])[0][0];
+        const first = new Date(Math.min(...ev.map(e => e.ts)));
+        const cell = (n, l) => `<div class="stat-card"><div class="stat-num">${n}</div><div class="stat-lbl">${esc(l)}</div></div>`;
+        extra = `<div class="stats-grid" style="margin-top:7px">` +
+          cell(st.songs, "🎵 " + LX("cats", "songs")) +
+          cell(st.artists, "🎤 " + LX("cats", "artists")) +
+          cell(st.streak + " 🔥", LX("cats", "streak")) +
+          `</div>
+          <div class="mu-note" style="margin-top:6px">🕐 ${esc(bestHour + ":00")} · 📅 ${esc(bestDay)} · 🗓 ${esc(first.toLocaleDateString(curLang()))}</div>`;
+      }
+      const badgeHtml = earned.length
+        ? `<div class="sh" style="margin:10px 0 6px"><span class="dot"></span>🏅 ${esc(L("badges"))} (${earned.length}/${ALL_BADGES.length})</div>
+           <div class="mu-badges">${earned.slice(0, 14).map(bd => `<span class="mu-badge">${esc(badgeLabel(bd))}</span>`).join("")}</div>
+           ${earned.length > 14 ? `<button class="mu-ghost-btn" onclick="MU_EXTRAS.openBadges()">🏅 ${esc(L("badges"))} →</button>` : ""}`
+        : "";
+      container.insertAdjacentHTML("beforeend", extra + badgeHtml);
+    } else if (hasFB()) {
+      // Dostun profili: nişanlar + zövq uyğunluğu
+      const [snap, compat] = await Promise.all([
+        fbD.ref(`users/${uid}/badges`).get().catch(() => null),
+        compatWith(uid).catch(() => null)
+      ]);
+      let html = "";
+      if (compat && compat.pct != null) {
+        html += `<div class="mu-note" style="margin-top:8px">🎧 ${esc(compatText())}: <strong style="color:var(--g)">${compat.pct}%</strong> · ${compat.common} ${esc(LX("cats","songs").toLowerCase())}</div>`;
+      }
+      if (snap && snap.exists()) {
+        const ids = Object.keys(snap.val() || {});
+        const list = ALL_BADGES.filter(b => ids.includes(b.id));
+        if (list.length) {
+          html += `<div class="sh" style="margin:10px 0 6px"><span class="dot"></span>🏅 ${esc(L("badges"))} (${list.length})</div>
+          <div class="mu-badges">${list.map(bd => `<span class="mu-badge">${esc(badgeLabel(bd))}</span>`).join("")}</div>`;
+        }
+      }
+      if (html) container.insertAdjacentHTML("beforeend", html);
+    }
+  }
+  function compatText() { return (I18NX[curLang()] || I18NX.az).compat; }
+
+  /* ════════════════════════════════════════════
+     7) DOST SERİYASI + ZÖVQ UYĞUNLUĞU
+     Dost sətrində: 🔥N (ardıcıl DM günləri) · 🎧N% (ortaq mahnılar)
+  ════════════════════════════════════════════ */
+  const frCache = {};   // uid -> {at, streak, pct, common, hidden}
+  const FR_TTL = 5 * 60 * 1000;
+
+  async function friendStreak(uid) {
+    if (!me()) return 0;
+    const room = [me().uid, uid].sort().join("_");
+    const snap = await fbD.ref("dms/" + room).orderByChild("ts").limitToLast(400).get().catch(() => null);
+    if (!snap || !snap.exists()) return 0;
+    const days = new Set();
+    snap.forEach(ch => { const ts = (ch.val() || {}).ts; if (ts) days.add(dayKey(ts)); });
+    const DAY = 86400000, now = Date.now();
+    let streak = 0;
+    let cursor = days.has(dayKey(now)) ? now : now - DAY;
+    while (days.has(dayKey(cursor))) { streak++; cursor -= DAY; }
+    return streak;
+  }
+
+  let _mySongsCache = null;
+  async function mySongSet() {
+    if (_mySongsCache && Date.now() - _mySongsCache.at < FR_TTL) return _mySongsCache.set;
+    const ev = repDb2 ? await repDb2.events.toArray().catch(() => []) : [];
+    const set = new Set(ev.map(e => e.videoId));
+    _mySongsCache = { at: Date.now(), set };
+    return set;
+  }
+
+  async function compatWith(uid) {
+    if (!hasFB() || !me()) return null;
+    // Dostun məxfilik seçiminə hörmət et
+    const pv = await fbD.ref(`users/${uid}/privacy`).get().catch(() => null);
+    if (pv && pv.exists() && pv.val() && pv.val().stats === false) return { hidden: true };
+    const snap = await fbD.ref(`stats/${uid}/songs`).orderByChild("count").limitToLast(200).get().catch(() => null);
+    if (!snap || !snap.exists()) return null;
+    const friendSet = new Set();
+    snap.forEach(ch => { if (VID.test(ch.key || "")) friendSet.add(ch.key); });
+    if (!friendSet.size) return null;
+    const mine = await mySongSet();
+    if (!mine.size) return null;
+    let common = 0;
+    friendSet.forEach(v => { if (mine.has(v)) common++; });
+    const pct = Math.round(common / Math.min(mine.size, friendSet.size) * 100);
+    return { pct, common };
+  }
+
+  async function friendExtras(uid) {
+    const c = frCache[uid];
+    if (c && Date.now() - c.at < FR_TTL) return c;
+    const out = { at: Date.now(), streak: 0, pct: null, common: 0 };
+    try { out.streak = await friendStreak(uid); } catch (_) {}
+    try { const cp = await compatWith(uid); if (cp) { out.pct = cp.hidden ? null : cp.pct; out.common = cp.common || 0; } } catch (_) {}
+    frCache[uid] = out;
+    return out;
+  }
+
+  function decorateFriendRows() {
+    const list = $("fr-list");
+    if (!list || !me()) return;
+    list.querySelectorAll(".frrow").forEach(row => {
+      const uid = row.dataset.uid;
+      if (!uid) return;
+      const cached = frCache[uid];
+      const render = d => {
+        const inf = row.querySelector(".frinf");
+        if (!inf || !row.isConnected) return;
+        inf.querySelector(".mu-frx") && inf.querySelector(".mu-frx").remove();
+        const parts = [];
+        if (d.streak >= 2) parts.push(`🔥${d.streak}`);
+        if (d.pct != null && d.pct >= 5) parts.push(`🎧${d.pct}%`);
+        if (!parts.length) return;
+        const span = document.createElement("div");
+        span.className = "mu-frx";
+        span.style.cssText = "font-size:.66rem;color:var(--g);font-weight:800;margin-top:1px";
+        span.textContent = parts.join(" · ");
+        inf.appendChild(span);
+      };
+      if (cached && Date.now() - cached.at < FR_TTL) render(cached);
+      else friendExtras(uid).then(render).catch(() => {});
+    });
+  }
+
+  if (typeof window.renderFrList === "function") {
+    const _rfl = window.renderFrList;
+    window.renderFrList = function () {
+      const r = _rfl.apply(this, arguments);
+      try { decorateFriendRows(); } catch (_) {}
+      return r;
+    };
+  }
+
+  /* ── Sosial fəaliyyət sayğacları (hook-lar) ── */
+  if (typeof window.sendMsg === "function") {
+    const _sm = window.sendMsg;
+    window.sendMsg = function () { cntInc("msg"); return _sm.apply(this, arguments); };
+  }
+  if (typeof window.shareSong === "function") {
+    const _sh = window.shareSong;
+    window.shareSong = function () { cntInc("share"); return _sh.apply(this, arguments); };
+  }
+  if (window.MU_PLUS && typeof MU_PLUS.joinRoom === "function") {
+    const _jr = MU_PLUS.joinRoom;
+    MU_PLUS.joinRoom = function () { cntInc("rooms"); return _jr.apply(this, arguments); };
+  }
+
+  /* ════════════════════════════════════════════
+     DÜYMƏLƏRİN YERLƏŞDİRİLMƏSİ + BAŞLATMA
+  ════════════════════════════════════════════ */
+  function mkPBtn(id, emoji, label, cls) {
+    const b = document.createElement("button");
+    b.className = "pbtn mu-xbtn " + (cls || ""); b.id = id;
+    b.textContent = emoji;
+    b.title = label; b.setAttribute("aria-label", label);
+    b.style.fontSize = "13px";
+    return b;
+  }
+  function mkPemItem(id, emoji, label) {
+    const d = document.createElement("div");
+    d.className = "pem-item"; d.id = id;
+    d.setAttribute("role", "button"); d.setAttribute("tabindex", "0");
+    d.innerHTML = `<span style="font-size:13px;width:14px;text-align:center">${emoji}</span><span>${esc(label)}</span>`;
+    return d;
+  }
+
+  function injectPlayerButtons() {
+    const pacts = document.querySelector(".pacts");
+    if (pacts && !$("b-bar-ly")) {
+      const ly = mkPBtn("b-bar-ly", "📝", L("lyrics"));
+      ly.addEventListener("click", openLyrics);
+      pacts.appendChild(ly);
+      const rd = mkPBtn("b-bar-radio", "📻", L("radio"), "mu-radio-btn");
+      rd.classList.toggle("on", radioOn);
+      rd.addEventListener("click", () => setRadio(!radioOn));
+      pacts.appendChild(rd);
+    }
+    const pem = $("p-extra-menu");
+    if (pem && !$("pem-ly")) {
+      const ly = mkPemItem("pem-ly", "📝", L("lyrics"));
+      ly.addEventListener("click", () => { try { closeMeatball(); } catch (_) {} openLyrics(); });
+      pem.appendChild(ly);
+      const rd = mkPemItem("pem-radio", "📻", L("radio"));
+      rd.classList.add("mu-radio-btn"); rd.classList.toggle("on", radioOn);
+      rd.addEventListener("click", () => { setRadio(!radioOn); });
+      pem.appendChild(rd);
+    }
+  }
+
+  function injectBoardButton() {
+    const roomBtn = $("mu-room-open");
+    if (!roomBtn || $("mu-board-open")) return;
+    const b = document.createElement("button");
+    b.className = "mu-room-btn"; b.id = "mu-board-open";
+    b.innerHTML = `🏆 <span>${esc(L("board"))}</span>`;
+    b.addEventListener("click", openBoard);
+    roomBtn.after(b);
+  }
+
+  // Hər çalma: həftəlik sayğac + nişan yoxlaması
+  if (typeof window.addToHistory === "function") {
+    const _addH = window.addToHistory;
+    window.addToHistory = function (song) {
+      try { bumpWeek(); } catch (_) {}
+      clearTimeout(window.__muBadgeT);
+      window.__muBadgeT = setTimeout(() => { checkNewBadges().catch(() => {}); }, 5000);
+      return _addH.apply(this, arguments);
+    };
+  }
+
+  // /collab/{id} dəvət linki
+  function handleCollabDeepLink() {
+    try {
+      const m = location.pathname.match(/^\/collab\/([A-Za-z0-9_-]{6,40})$/);
+      if (!m) return;
+      history.replaceState({}, document.title, "/");
+      const id = m[1];
+      setTimeout(() => {
+        if (me()) joinCollab(id);
+        else { say("⚠ " + L("needLogin"), 5000); window.__muPendingCollab = id; }
+      }, 1500);
+    } catch (_) {}
+  }
+  if (hasFB() && typeof fbA !== "undefined" && fbA) {
+    try {
+      fbA.onAuthStateChanged(u => {
+        if (u && window.__muPendingCollab) {
+          const id = window.__muPendingCollab; window.__muPendingCollab = null;
+          joinCollab(id);
+        }
+        if (u) setTimeout(renderCollabSection, 800);
+      });
+    } catch (_) {}
+  }
+
+  window.addEventListener("mu:languagechange", () => {
+    try {
+      if ($("m-lyrics")?.classList.contains("open")) openLyrics();
+      if ($("m-board")?.classList.contains("open")) openBoard();
+      if ($("m-collab")?.classList.contains("open") && collabId) openCollab(collabId);
+      if ($("m-badges")?.classList.contains("open")) openBadges();
+      renderCollabSection(); decorateFriendRows(); injectPlayerButtons(); injectBoardButton();
+      [["b-bar-ly", "lyrics"], ["b-bar-radio", "radio"]].forEach(([id,k]) => { const b=$(id); if(b){b.title=L(k);b.setAttribute("aria-label",L(k));} });
+      const pl=$("pem-ly")?.querySelector("span:last-child"); if(pl)pl.textContent=L("lyrics");
+      const pr=$("pem-radio")?.querySelector("span:last-child"); if(pr)pr.textContent=L("radio");
+      const bb=$("mu-board-open")?.querySelector("span"); if(bb)bb.textContent=L("board");
+      document.querySelectorAll(".moverlay .mcls").forEach(b => b.setAttribute("aria-label", L("close")));
+    } catch (_) {}
+  });
+
+  /* ══ BAŞLAT ══ */
+  try {
+    injectPlayerButtons();
+    injectBoardButton();
+    renderCollabSection();
+    handleCollabDeepLink();
+    setTimeout(() => { injectPlayerButtons(); injectBoardButton(); }, 1500);
+    setTimeout(() => { injectPlayerButtons(); injectBoardButton(); renderCollabSection(); }, 4000);
+    setTimeout(() => { checkNewBadges().catch(() => {}); }, 6000);
+  } catch (e) {
+    console.warn("[extras] başlanğıc xətası:", e);
+  }
+
+  window.MU_EXTRAS = { openLyrics, openBoard, setRadio, openCollab, joinCollab, openBadges };
 })();
