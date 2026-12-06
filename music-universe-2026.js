@@ -705,7 +705,7 @@
      Hər slayd bir "səhnə"dir (1080×1920 koordinatlarında rəsm əmrləri). Eyni səhnə həm ekranda (SVG),
      həm də PNG ixracında (canvas) çəkilir — ona görə paylaşılan şəkil ekrandakının eynisidir.
   ═══════════════════════════════════════════════════════════════ */
-  const W = 1080, H = 1920, M = 76, SLIDES = 7;
+  const W = 1080, H = 1920, M = 76, SLIDES = 6;
   const FAM = "Poppins,'Plus Jakarta Sans',Arial,sans-serif";
   const PAL = {
     cobalt: { bg:"#2B3BFF", ink:"#FFFFFF", accent:"#FFE14D", disc:"#0A0F4D", groove:"rgba(255,255,255,.11)", soft:"rgba(255,255,255,.16)" },
@@ -760,7 +760,6 @@
     ops.push({ k:"text", x:M, y:148, lines:["MUSIC UNIVERSE"], size:28, weight:800, color:p.ink, alpha:.92, align:"left", lh:34, ls:5 });
     ops.push({ k:"text", x:W - M, y:148, lines:["2026"], size:28, weight:800, color:p.ink, alpha:.92, align:"right", lh:34, ls:3 });
     ops.push(txt({ x:M, y:1826, s:location.host, size:26, weight:600, color:p.ink, alpha:.64 }));
-    ops.push(txt({ x:M, y:1866, s:L("footerData"), size:22, weight:600, color:p.ink, alpha:.5 }));
   }
   // Vinil lövhə. label = { thumb... , r } (üz qabığı) və ya { text, r } (sadə etiket)
   function record(cx, cy, r, p, label) {
@@ -795,16 +794,7 @@
       ops.push(num);
       const unit = txt({ x:M + 4, y:886, s:L("minutesWord"), size:64, weight:700, color:p.ink });
       ops.push(unit);
-      if (d.estimatedPlays > 0) {
-        const w = measure(L("approx"), 700, 28) + 44, x = M + 4 + measure(L("minutesWord"), 700, 64) + 26;
-        ops.push({ k:"rect", x, y:845, w, h:50, r:25, fill:p.soft });
-        ops.push(txt({ x:x + 22, y:880, s:L("approx"), size:28, weight:700, color:p.ink, maxW:w }));
-      }
       if (mins >= 60) ops.push(txt({ x:M, y:966, s:formatDuration(d.durationMs), size:42, weight:700, color:p.ink, alpha:.9 }));
-      let line = "";
-      if (d.estimatedPlays > 0 && d.measuredMs > 0) line = L("measuredLine").replace("{m}", fmt(toMin(d.measuredMs))) + " · " + L("estimatedLine").replace("{e}", fmt(toMin(d.estimatedMs)));
-      else if (d.estimatedPlays > 0) line = L("estimatedOnly");
-      if (line) ops.push(txt({ x:M, y:1034, s:line, size:27, weight:600, color:p.ink, alpha:.72, lines:3, lh:1.3, maxW:760 }));
       ops.push(txt({ x:M, y:1176, s:fmt(d.total), size:92, weight:800, color:p.ink, fit:true, min:50, maxW:380 }));
       ops.push(txt({ x:M, y:1226, s:L("plays"), size:30, weight:600, color:p.ink, alpha:.78, maxW:380 }));
       ops.push(txt({ x:M + 400, y:1176, s:fmt(d.uniqueSongs), size:92, weight:800, color:p.ink, fit:true, min:50, maxW:340 }));
@@ -898,33 +888,6 @@
       if (d.activeDayEntry) ops.push(txt({ x:M, y:dv.endY + 50, s:`${fmt(d.activeDayEntry.count)} ${L("plays").toLowerCase()} · ${fmt(toMin(d.activeDayEntry.ms))} ${minWord}`, size:30, weight:600, color:p.ink, alpha:.74 }));
       ops.push(txt({ x:M, y:1664, s:L("activeHour"), size:32, weight:600, color:p.ink, alpha:.66 }));
       ops.push(txt({ x:M, y:1728, s:d.activeHour, size:50, weight:800, color:p.ink }));
-      scenes.push({ bg:p.bg, ink:p.ink, ops });
-    }
-
-    /* 7 — saytda keçirilən vaxt */
-    { const p = PAL.cobalt, ops = [];
-      chrome(p, ops);
-      ops.push(txt({ x:M, y:330, s:L("siteTitle"), size:76, weight:800, color:p.ink, lines:2, lh:1.08, maxW:900 }));
-      if (d.siteMs >= 60000) {
-        const mins = toMin(d.siteMs);
-        ops.push(txt({ x:M, y:760, s:fmt(mins), size:260, weight:800, color:p.accent, fit:true, min:110, count:mins }));
-        ops.push(txt({ x:M + 4, y:846, s:L("minutesWord"), size:62, weight:700, color:p.ink }));
-        if (mins >= 60) ops.push(txt({ x:M, y:924, s:formatDuration(d.siteMs), size:42, weight:700, color:p.ink, alpha:.9 }));
-        const avg = d.siteDays ? Math.round(mins / d.siteDays) : 0;
-        [[fmt(d.siteDays), L("siteDays")], [fmt(d.longestStreak), L("streakDays")], [fmt(avg), L("avgPerDay")]].forEach(([v, lab], i) => {
-          const y = 1100 + i * 124;
-          ops.push({ k:"rect", x:M, y:y - 70, w:W - 2 * M, h:2, r:1, fill:p.soft });
-          ops.push(txt({ x:M, y:y + 20, s:v, size:72, weight:800, color:p.accent, fit:true, min:40, maxW:230 }));
-          ops.push(txt({ x:M + 270, y:y + 18, s:lab, size:34, weight:600, color:p.ink, alpha:.9, maxW:W - M - (M + 270) }));
-        });
-        if (d.persona) {
-          ops.push(txt({ x:M, y:1560, s:L("persona_" + d.persona), size:58, weight:800, color:p.ink, lines:2, lh:1.08, maxW:900 }));
-          ops.push(txt({ x:M, y:1650, s:L("personaHint").replace("{h}", d.activeHour), size:30, weight:600, color:p.ink, alpha:.78, maxW:900 }));
-        }
-        if (d.trackingSince) ops.push(txt({ x:M, y:1760, s:L("siteSince").replace("{date}", d.trackingSince), size:26, weight:600, color:p.ink, alpha:.62, maxW:928 }));
-      } else {
-        ops.push(txt({ x:M, y:760, s:L("siteNone"), size:50, weight:700, color:p.ink, lines:5, lh:1.25, maxW:900 }));
-      }
       scenes.push({ bg:p.bg, ink:p.ink, ops });
     }
 
@@ -1033,7 +996,6 @@
   function noteText(d) {
     const parts = [L("noteMeasured")];
     if (d.estimatedPlays) parts.push(L("noteEstimated"));
-    parts.push(d.trackingSince ? L("noteSite").replace("{date}", d.trackingSince) : L("noteSiteNew"));
     parts.push(L("noteLocal"));
     if (d.warning) parts.push(d.warning);
     return parts.join(" ");
@@ -1060,7 +1022,7 @@
     $("mu26-progress").innerHTML = Array.from({ length:SLIDES }, (_, i) => `<i class="${i <= slideIndex ? "done" : ""}"></i>`).join("");
     $("mu26-slide-count").textContent = `${L("slide")} ${slideIndex + 1} / ${SLIDES}`;
     $("mu26-wrapped-note").textContent = noteText(wrapped);
-    if (slideIndex === 0 || slideIndex === 6) runCountUp(); else cancelAnimationFrame(countAnim);
+    if (slideIndex === 0) runCountUp(); else cancelAnimationFrame(countAnim);
   }
   async function openWrapped() {
     modal.classList.add("open");
