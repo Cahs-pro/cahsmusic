@@ -1,151 +1,295 @@
-/* ═══════════════════════════════════════════════════════════
-   Music Universe — Profil statistikası (stats.js)
-   Dostun profilində "Oynatma / Dəqiqə / Endirilmiş" 0 görünürdü, çünki:
-     • "Oynatma" yalnız ən çox dinlənən 5 mahnının cəmi idi
-     • "Endirilmiş" yalnız öz profilində hesablanırdı (başqası üçün həmişə 0)
-     • stats/{uid} oxunmasa xəta səssizcə uddurulurdu
-   Həll: hər istifadəçi öz xülasəsini users/{uid}/stats düyününə yazır
-   (dostlar ad, e-poçt, VIP, "indi çalınır" kimi onu da oxuya bilir).
-   index.html-də features.js-dən SONRA yüklənir.
-═══════════════════════════════════════════════════════════ */
-(function () {
-  "use strict";
+/*
+ * Music Universe — Service Worker / PWA cache
+ * Version: 54
+ *
+ * Cache strategies:
+ *   1) App shell       -> precache during installation
+ *   2) Same-origin UI  -> stale-while-revalidate (fast cached response + refresh)
+ *   3) Page navigation -> network-first, then cached page / index.html offline fallback
+ *   4) YouTube artwork -> cache-first, limited to 250 images
+ *   5) Fonts / CDN     -> cache-first
+ *   6) APIs, Firebase, YouTube player/media -> network only; never cached here
+ */
+
+const VERSION = 'v54';
+const CACHE_PREFIX = 'mu-';
+const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
+const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${VERSION}`;
+const IMAGE_CACHE = `${CACHE_PREFIX}images-${VERSION}`;
+const FONT_CACHE = `${CACHE_PREFIX}fonts-${VERSION}`;
+const CDN_CACHE = `${CACHE_PREFIX}cdn-${VERSION}`;
+
+// Required files for the application shell. These are cached on SW installation.
+const APP_SHELL = [
+  '/',
+  '/index.html',
+  '/features.js',
+  '/background.js',
+  '/stats.js',
+  '/plus.js',
+  '/extras.js',
+  '/music-universe-2026.js',
+  '/legal-i18n.js',
+  '/terms.html',
+  '/privacy.html',
+  '/copyright.html',
+  '/manifest.json',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/favicon.ico'
+];
+
+// Firebase config is intentionally supplied separately from the main project ZIP.
+// When it is deployed beside index.html, it is cached too; if absent, installation continues.
+const OPTIONAL_SHELL = ['/firebase-config.js'];
+
+// Small set of libraries needed for the shell to work while offline.
+const CDN_LIBRARIES = [
+  'https://cdn.jsdelivr.net/npm/dexie@3.2.4/dist/dexie.min.js',
+  'https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js'
+];
+
+const MAX_IMAGE_ENTRIES = 250;
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const shell = await caches.open(SHELL_CACHE);
+
+    // Pre-cache core files. A single missing/failed resource must not abort SW installation.
+    await Promise.allSettled(APP_SHELL.map(async path => {
+      try {
+        const response = await fetch(new Request(path, { cache: 'reload', signal: AbortSignal.timeout(10000) }));
+        if (isCacheable(response, path === '/' || path.endsWith('.html'))) await shell.put(path, response.clone());
+        else console.warn('[SW] Shell resource not cached:', path, response.status);
+      } catch (error) {
+        console.warn('[SW] Shell resource unavailable:', path, error?.message || error);
+      }
+    }));
+
+    // This file is optional because it is delivered as a separate configuration file.
+    await Promise.allSettled(OPTIONAL_SHELL.map(async path => {
+      try {
+        const response = await fetch(new Request(path, { cache: 'reload', signal: AbortSignal.timeout(10000) }));
+        if (isCacheable(response)) await shell.put(path, response.clone());
+      } catch (_) {
+        // No Firebase config in the deployment: local/offline music features still work.
+      }
+    }));
+
+    await precacheCdnLibraries();
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    // Remove only old Music Universe caches; leave unrelated origin caches untouched.
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter(name => name.startsWith(CACHE_PREFIX) && ![
+        SHELL_CACHE, RUNTIME_CACHE, IMAGE_CACHE, FONT_CACHE, CDN_CACHE
+      ].includes(name))
+      .map(name => caches.delete(name)));
+
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  // Never cache API calls, service worker source, or live/auth/media traffic.
+  if (url.origin === self.location.origin) {
+    if (url.pathname === '/sw.js' || url.pathname.startsWith('/api/')) return;
+    if (request.headers.has('authorization') || request.headers.has('range')) return;
+
+    if (request.mode === 'navigate') {
+      event.respondWith(networkFirstNavigation(request));
+      return;
+    }
+
+    event.respondWith(staleWhileRevalidate(request, RUNTIME_CACHE, event));
+    return;
+  }
+
+  // YouTube thumbnail images are the sole cached exception under YouTube hosts.
+  // Check them before the live-YouTube exclusion below so img.youtube.com is cacheable too.
+  if (url.hostname === 'i.ytimg.com' || url.hostname === 'img.youtube.com') {
+    event.respondWith(cacheFirst(request, IMAGE_CACHE, MAX_IMAGE_ENTRIES));
+    return;
+  }
+
+  // Firebase, Google APIs, ads, and YouTube playback must always use the network.
+  if (isLiveOrSensitiveHost(url)) return;
+
+  // Fonts and known static library CDNs: cache-first.
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(cacheFirst(request, FONT_CACHE, 80));
+    return;
+  }
+
+  if (url.hostname === 'cdn.jsdelivr.net' ||
+      url.hostname === 'cdnjs.cloudflare.com' ||
+      url.hostname === 'www.gstatic.com') {
+    event.respondWith(cacheFirst(request, CDN_CACHE, 100));
+  }
+  // All other external hosts are network-only by design.
+});
+
+function isLiveOrSensitiveHost(url) {
+  const host = url.hostname.toLowerCase();
+  // Google Fonts are static assets and may use the font cache below.
+  if (host === 'fonts.googleapis.com' || host === 'fonts.gstatic.com') return false;
+  return host.includes('firebaseio.com') ||
+    host.includes('firebase.google.com') ||
+    host.includes('googleapis.com') ||
+    host === 'google.com' || host.endsWith('.google.com') ||
+    host.includes('doubleclick.net') ||
+    host.includes('googleadservices.com') ||
+    host.includes('googlevideo.com') ||
+    host === 'youtube.com' || host.endsWith('.youtube.com');
+}
+
+function isCacheable(response, allowHtml = false) {
+  if (!response || !response.ok || response.status !== 200) return false;
+  const control = response.headers.get('Cache-Control') || '';
+  const contentType = response.headers.get('Content-Type') || '';
+  // A Vercel SPA fallback can return index.html with HTTP 200 for a missing .js/.json file.
+  // Allow HTML only for known document/navigation requests, never for script/style/image assets.
+  const isHtml = /^text\/html(?:;|$)/i.test(contentType.trim());
+  return !/no-store|private/i.test(control) && (allowHtml || !isHtml);
+}
+
+async function precacheCdnLibraries() {
+  const cache = await caches.open(CDN_CACHE);
+  await Promise.allSettled(CDN_LIBRARIES.map(async url => {
+    if (await cache.match(url)) return;
+    try {
+      const response = await fetch(url, { mode: 'cors', cache: 'reload', signal: AbortSignal.timeout(8000) });
+      if (isCacheable(response) || response.type === 'opaque') {
+        await cache.put(url, response.clone());
+      }
+    } catch (error) {
+      console.warn('[SW] CDN library not cached:', url, error?.message || error);
+    }
+  }));
+}
+
+// Cache-first: return saved content immediately; fetch and store only on cache miss.
+async function cacheFirst(request, cacheName, maxEntries = 100) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
 
   try {
-    if (typeof S === "undefined" || typeof FB === "undefined" || typeof fbD === "undefined") return;
-  } catch (e) { return; }
-
-  const VID = /^[A-Za-z0-9_-]{11}$/;
-  const num = v => { v = Number(v); return Number.isFinite(v) && v >= 0 ? Math.min(Math.round(v), 1e9) : null; };
-  const clip = (v, n) => String(v == null ? "" : v).slice(0, n);
-  const code = e => (e && (e.code || e.message)) ? String(e.code || e.message).slice(0, 80) : "xəta";
-  const ready = () => !!(FB && fbD && S.user && S.user.uid);
-
-  /* ══ DİLLƏR ══ */
-  const I18N = {
-    az: { plays: "Oynatma", mins: "Dəqiqə", dl: "Endirilmiş", top: "Top Mahnılar", times: "oynatma",
-          noSum: "ℹ Bu dostun statistikası hələ paylaşılmayıb. O, tətbiqi yeniləyib bir mahnı çaldıqdan sonra görünəcək",
-          noTop: "ℹ Top mahnılar göstərilmir (Firebase oxuma icazəsi yoxdur)" },
-    en: { plays: "Plays", mins: "Minutes", dl: "Downloaded", top: "Top songs", times: "plays",
-          noSum: "ℹ This friend hasn't shared stats yet. They appear after they update the app and play a song",
-          noTop: "ℹ Top songs are hidden (no Firebase read permission)" },
-    ru: { plays: "Прослушиваний", mins: "Минут", dl: "Загружено", top: "Топ песни", times: "раз",
-          noSum: "ℹ Этот друг ещё не поделился статистикой. Она появится после обновления приложения и первой песни",
-          noTop: "ℹ Топ песен скрыт (нет разрешения на чтение в Firebase)" }
-  };
-  const L = k => { let l = "az"; try { if (I18N[LANG]) l = LANG; } catch (_) {} return (I18N[l] && I18N[l][k]) || I18N.az[k] || k; };
-
-  /* ════════════════════════════════════════════
-     1) ÖZ XÜLASƏNİ DÖVRİ OLARAQ YAZ
-  ════════════════════════════════════════════ */
-  const RESEED_MS = 10 * 60 * 1000;                             // başqa cihazlarda dinlənənləri tutmaq üçün
-  let totalPlays = null, seededAt = 0, seeding = null, lastSig = "", lastUid = "", tmr = 0;
-
-  async function seed() {                       // bütün zamanların cəmi: stats/{uid}/songs-un hamısı
-    if (!ready()) return;
-    if (totalPlays != null) return;
-    if (seeding) return seeding;
-    seeding = (async () => {
-      try {
-        const snap = await fbD.ref(`stats/${S.user.uid}/songs`).get();
-        let n = 0; snap.forEach(ch => { n += num((ch.val() || {}).count) || 0; });
-        totalPlays = n; seededAt = Date.now();
-      } catch (e) {
-        console.warn("[stats] öz statistikanı oxuya bilmədim:", code(e));
-        totalPlays = num(localStorage.getItem("mu_plays_total")) || 0; seededAt = Date.now();
-      }
-    })();
-    try { await seeding; } finally { seeding = null; }
-  }
-
-  async function publish(force) {
-    if (!ready() || !navigator.onLine) return;
-    if (S.user.uid !== lastUid) { lastUid = S.user.uid; lastSig = ""; totalPlays = null; }
-    if (totalPlays != null && Date.now() - seededAt > RESEED_MS) totalPlays = null;   // buluddakı real cəmi yenidən oxu
-    await seed();
-    const plays = totalPlays || 0, dl = S.downloads ? S.downloads.size : 0;
-    const sig = plays + "|" + dl;
-    if (!force && sig === lastSig) return;                       // dəyişməyibsə yazma
-    try {
-      await fbD.ref(`users/${S.user.uid}/stats`).set({ plays, mins: Math.round(plays * 3.5), dl, t: Date.now() });
-      lastSig = sig;
-      try { localStorage.setItem("mu_plays_total", String(plays)); } catch (_) {}
-    } catch (e) { console.warn("[stats] xülasəni yaza bilmədim (Firebase qaydaları?):", code(e)); }
-  }
-  const schedule = ms => { clearTimeout(tmr); tmr = setTimeout(() => { publish(); }, ms); };
-
-  if (typeof window.addToHistory === "function") {               // hər çalmada say artır
-    const _add = window.addToHistory;
-    window.addToHistory = function () {
-      const r = _add.apply(this, arguments);
-      try { if (totalPlays != null) totalPlays++; schedule(4000); } catch (_) {}
-      return r;
-    };
-  }
-  setInterval(() => { publish(); }, 8000);                       // yüklənmə sayı dəyişsə də tutur; dəyişməyibsə yazmır
-  document.addEventListener("visibilitychange", () => { if (document.hidden) publish(); });
-  setTimeout(() => { publish(); }, 3500);
-
-  /* ════════════════════════════════════════════
-     2) PROFİL STATİSTİKASI (köhnə funksiyanı əvəz edir)
-  ════════════════════════════════════════════ */
-  const e2 = s => X(String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/[\r\n]+/g, " "));
-  const safeThumb = (t, id) => /^https:\/\//i.test(String(t || "")) ? clip(t, 300) : TH(id);
-
-  async function renderStatsInProfile(uid, container) {
-    if (!FB || !fbD || !container) return;
-    const self = !!(S.user && uid === S.user.uid);
-
-    const [sRes, tRes] = await Promise.allSettled([
-      fbD.ref(`users/${uid}/stats`).get(),                       // dostun paylaşdığı xülasə
-      fbD.ref(`stats/${uid}/songs`).get()                        // mahnı-mahnı say (qaydalar icazə verməyə bilər)
-    ]);
-
-    let sum = null;
-    if (sRes.status === "fulfilled" && sRes.value.exists()) sum = sRes.value.val() || {};
-    else if (sRes.status === "rejected") console.warn("[stats] users/" + uid + "/stats oxunmadı:", code(sRes.reason));
-
-    let songs = [], total = null, topBlocked = false;
-    if (tRes.status === "fulfilled") {
-      const arr = []; let n = 0;
-      tRes.value.forEach(ch => {
-        const v = ch.val() || {}, c = num(v.count) || 0; n += c;
-        if (VID.test(ch.key || "")) arr.push({ videoId: ch.key, title: clip(v.title, 200), artist: clip(v.artist, 120), thumb: v.thumb, count: c });
-      });
-      arr.sort((a, b) => b.count - a.count);
-      songs = arr.slice(0, 5); total = n;
-    } else { topBlocked = true; console.warn("[stats] stats/" + uid + "/songs oxunmadı:", code(tRes.reason)); }
-
-    // rəqəmlər: dəqiq mənbə varsa onu, yoxsa dostun xülasəsini götür; bilinmirsə "—"
-    let plays = total != null && total > 0 ? total : (sum ? num(sum.plays) : (total != null ? total : null));
-    if (self && plays == null && totalPlays != null) plays = totalPlays;
-    const mins = plays == null ? null : Math.round(plays * 3.5);
-    const dl = self ? (S.downloads ? S.downloads.size : 0) : (sum ? num(sum.dl) : null);
-    const show = v => v == null ? "—" : String(v);
-
-    let html = `<div class="stats-grid">` +
-      `<div class="stat-card"><div class="stat-num">${show(plays)}</div><div class="stat-lbl">${X(L("plays"))}</div></div>` +
-      `<div class="stat-card"><div class="stat-num">${show(mins)}</div><div class="stat-lbl">${X(L("mins"))}</div></div>` +
-      `<div class="stat-card"><div class="stat-num">${show(dl)}</div><div class="stat-lbl">${X(L("dl"))}</div></div></div>`;
-
-    if (!self && !sum && plays == null) html += `<div class="settings-sub" style="margin:6px 2px 10px">${X(L("noSum"))}</div>`;
-
-    if (songs.length) {
-      html += `<div class="sh" style="margin:6px 0 8px"><span class="dot"></span>${X(L("top"))}</div><div class="top-songs">`;
-      songs.forEach((s, i) => {
-        const th = safeThumb(s.thumb, s.videoId);
-        html += `<div class="top-song-row" onclick="playSong({videoId:'${e2(s.videoId)}',title:'${e2(s.title)}',artist:'${e2(s.artist)}',thumb:'${e2(th)}'})">` +
-          `<span class="top-rank${i === 0 ? " gold" : ""}">${i + 1}</span>` +
-          `<div class="top-thumb"><img src="${X(th)}" onerror="this.onerror=null;this.src='${PHO}'" alt=""/></div>` +
-          `<div class="top-info"><div class="top-tit">${X(s.title)}</div><div class="top-cnt">${s.count} ${X(L("times"))}</div></div></div>`;
-      });
-      html += `</div>`;
-    } else if (topBlocked && !self) {
-      html += `<div class="settings-sub" style="margin:6px 2px 10px">${X(L("noTop"))}</div>`;
+    const response = await fetch(request);
+    if (isCacheable(response) || response.type === 'opaque') {
+      await cache.put(request, response.clone());
+      await trimCache(cache, maxEntries);
     }
-    container.insertAdjacentHTML("beforeend", html);
+    return response;
+  } catch (_) {
+    return new Response('', { status: 503, statusText: 'Offline and not cached' });
   }
-  window.renderStatsInProfile = renderStatsInProfile;
+}
 
-  window.MU_PSTATS = { publish, seed, reset() { totalPlays = null; seededAt = 0; lastSig = ""; }, _state: () => ({ totalPlays, lastSig }) };   // sınaq üçün
-})();
+// Stale-while-revalidate: show the cached file immediately and refresh it in the background.
+async function staleWhileRevalidate(request, cacheName, event) {
+  const cachePromise = caches.open(cacheName);
+  const refresh = cachePromise.then(async cache => {
+    const response = await fetch(request);
+    if (isCacheable(response)) {
+      await cache.put(request, response.clone());
+      await trimCache(cache, 200);
+    }
+    return response;
+  }).catch(() => null);
+
+  // Register background work synchronously while the fetch event is still extendable.
+  if (event && typeof event.waitUntil === 'function') {
+    try { event.waitUntil(refresh.catch(() => {})); } catch (_) {}
+  }
+
+  const cache = await cachePromise;
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  return (await refresh) || new Response('', {
+    status: 503,
+    statusText: 'Offline and not cached'
+  });
+}
+
+// Network-first for page navigation: try the latest page, then use offline copies.
+async function networkFirstNavigation(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const response = await fetch(request);
+    if (isCacheable(response, true)) {
+      await cache.put(request, response.clone());
+      // Keep the SPA entry point available as a universal offline fallback.
+      if (new URL(request.url).pathname === '/') {
+        await cache.put('/index.html', response.clone());
+      }
+    }
+    return response;
+  } catch (_) {
+    const path = new URL(request.url).pathname;
+    const legalAlias = ({ '/terms': '/terms.html', '/privacy': '/privacy.html', '/copyright': '/copyright.html' })[path];
+    return (await cache.match(request)) ||
+      (legalAlias ? await cache.match(legalAlias) : null) ||
+      (await cache.match('/index.html')) ||
+      new Response('<!doctype html><title>Offline</title><h1>Offline</h1><p>Music Universe is unavailable until a connection returns.</p>', {
+        status: 503,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      });
+  }
+}
+
+async function trimCache(cache, maxEntries) {
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  await Promise.all(keys.slice(0, keys.length - maxEntries).map(key => cache.delete(key)));
+}
+
+// The app can pre-cache a short set of thumbnails after it starts.
+self.addEventListener('message', event => {
+  const data = event.data || {};
+
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+    return;
+  }
+
+  if (data.type === 'CACHE_URLS' && Array.isArray(data.urls)) {
+    event.waitUntil((async () => {
+      const cache = await caches.open(IMAGE_CACHE);
+      const safeUrls = data.urls.filter(value => {
+        try {
+          const url = new URL(value, self.location.origin);
+          return url.protocol === 'https:' &&
+            (url.hostname === 'i.ytimg.com' || url.hostname === 'img.youtube.com');
+        } catch (_) {
+          return false;
+        }
+      });
+
+      await Promise.allSettled(safeUrls.map(async url => {
+        if (await cache.match(url)) return;
+        try {
+          const response = await fetch(url, { mode: 'no-cors' });
+          if (response.ok || response.type === 'opaque') await cache.put(url, response);
+        } catch (_) {
+          // Thumbnail pre-cache is optional; normal browsing can retry later.
+        }
+      }));
+      await trimCache(cache, MAX_IMAGE_ENTRIES);
+    })());
+  }
+});

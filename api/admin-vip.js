@@ -1,61 +1,102 @@
 /**
- * api/lyrics.js — Music Universe · Vercel Serverless
- * GET /api/lyrics?track=AD&artist=IFAÇI[&dur=SANİYƏ]
- * → { found: true,  title, artist, lyrics: "...", synced: "..." | null }
- * → { found: false }                                   (tapılmadı)
+ * api/admin-vip.js — Music Universe · Vercel Serverless
  *
- * Mənbə: LRCLIB (https://lrclib.net) — pulsuz, açar tələb etmir.
- * Cavab Vercel CDN-də 1 gün saxlanır.
+ * POST /api/admin-vip
+ * Body: { idToken: string, targetUid: string, vip: boolean }
+ *
+ * Yalnız admin (b11lSYWjuGe0Lu3xeNW3YJOMTuI3) istifadə edə bilər.
+ * PayPal ödənişi manual yoxladıqdan sonra VIP vermək üçün.
+ *
+ * Env vars needed:
+ *   FIREBASE_SERVICE_ACCOUNT
  */
-const TIMEOUT = 7000;
-const UA = "MusicUniverse/5.2 (https://cahsmusic.vercel.app)";
-const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
 
-async function lrcGet(track, artist, dur) {
-  const u = "https://lrclib.net/api/get?track_name=" + encodeURIComponent(track) +
-    "&artist_name=" + encodeURIComponent(artist) +
-    (dur ? "&duration=" + Math.round(dur) : "");
-  const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT) });
-  if (!r.ok) return null;
-  const j = await r.json();
-  if (!j || (!j.plainLyrics && !j.syncedLyrics)) return null;
-  return j;
-}
+const admin = require("firebase-admin");
 
-async function lrcSearch(q) {
-  const r = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(q),
-    { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT) });
-  if (!r.ok) return null;
-  const arr = await r.json();
-  if (!Array.isArray(arr)) return null;
-  return arr.find(x => x && (x.plainLyrics || x.syncedLyrics)) || null;
-}
+const ADMIN_UID = "b11lSYWjuGe0Lu3xeNW3YJOMTuI3";
 
-module.exports = async function handler(req, res) {
-  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
-
-  const track  = clip(req.query.track, 180).trim();
-  const artist = clip(req.query.artist, 120).trim();
-  const dur    = Number(req.query.dur) > 0 ? Number(req.query.dur) : 0;
-  if (!track) { res.status(400).json({ error: "track parametri lazımdır" }); return; }
-
-  let j = null;
-  try {
-    if (artist) j = await lrcGet(track, artist, dur);
-    if (!j) j = await lrcSearch(artist ? artist + " " + track : track);
-  } catch (_) { j = null; }
-
-  if (!j) {
-    res.setHeader("Cache-Control", "no-store");
-    res.status(200).json({ found: false });
-    return;
-  }
-  res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800");
-  res.status(200).json({
-    found: true,
-    title:   clip(j.trackName || track, 200),
-    artist:  clip(j.artistName || artist, 120),
-    lyrics:  clip(j.plainLyrics || "", 30000),
-    synced:  j.syncedLyrics ? clip(j.syncedLyrics, 40000) : null
+function getFirebaseAdmin(){
+  if(admin.apps.length) return admin.app();
+  const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  admin.initializeApp({
+    credential:  admin.credential.cert(sa),
+    databaseURL: "https://lifecanvas12-default-rtdb.firebaseio.com",
   });
+  return admin.app();
+}
+
+module.exports = async function handler(req, res){
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  const origin = req.headers.origin;
+  if(origin){
+    try{
+      if(new URL(origin).host === req.headers.host){
+        res.setHeader("Access-Control-Allow-Origin", origin);
+        res.setHeader("Vary", "Origin");
+      }
+    }catch(_){/* etibarsız Origin başlığına CORS icazəsi verilmir */}
+  }
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if(req.method === "OPTIONS") return res.status(200).end();
+  if(req.method !== "POST")   return res.status(405).json({ error: "POST only" });
+
+  const { idToken, targetUid, vip } = req.body || {};
+  if(typeof idToken !== "string" || !idToken || idToken.length > 4096 ||
+     typeof targetUid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(targetUid) ||
+     typeof vip !== "boolean"){
+    return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər" });
+  }
+
+  try{
+    getFirebaseAdmin();
+    const decoded = await admin.auth().verifyIdToken(idToken);
+
+    if(decoded.uid !== ADMIN_UID){
+      return res.status(403).json({ error: "Yalnız admin istifadə edə bilər" });
+    }
+
+    const db = admin.database();
+    const userSnap  = await db.ref(`users/${targetUid}`).get().catch(()=>null);
+    const userName  = userSnap?.val()?.name  || "Unknown";
+    const userEmail = userSnap?.val()?.email || "";
+
+    await db.ref(`users/${targetUid}`).update({
+      vip:           vip === true,
+      vipSetByAdmin: true,
+      vipUpdatedAt:  Date.now(),
+      vipMethod:     vip ? "admin_manual" : null,
+    });
+
+    if(vip){
+      await db.ref(`notifications/${targetUid}`).push({
+        type:"vip", fromName:"Music Universe Admin",
+        text:"👑 Admin tərəfindən VIP aktiv edildi! Bütün limitlər açıldı.",
+        ts:Date.now(), read:false,
+      });
+    } else {
+      await db.ref(`notifications/${targetUid}`).push({
+        type:"vip", fromName:"Music Universe Admin",
+        text:"ℹ️ VIP statusunuz ləğv edildi.",
+        ts:Date.now(), read:false,
+      });
+    }
+
+    await db.ref("admin_log").push({
+      action: vip ? "vip_grant" : "vip_revoke",
+      targetUid, userName, userEmail,
+      adminUid: ADMIN_UID, ts: Date.now(),
+    });
+
+    console.log(`[admin-vip] ${vip?"Granted":"Revoked"} VIP for ${targetUid} (${userName})`);
+    return res.status(200).json({ ok:true, targetUid, userName, vip });
+
+  }catch(e){
+    console.error("[admin-vip]", e);
+    if(typeof e.code === "string" && e.code.startsWith("auth/")){
+      return res.status(401).json({ error: "Sessiya etibarsızdır. Yenidən giriş edin." });
+    }
+    return res.status(500).json({ error: "Əməliyyat alınmadı. Yenidən cəhd edin." });
+  }
 };
