@@ -44,7 +44,7 @@
     siteSince: "Saytda keçirilən vaxt {date} tarixindən ölçülür.", siteNone: "Saytda keçirilən vaxt bu yenilənmədən etibarən ölçülür. Bir az dinlə və yenidən bax.",
     persona_night: "Gecə quşusan", persona_morning: "Səhər dinləyicisisən", persona_day: "Gündüz dinləyicisisən", persona_evening: "Axşam dinləyicisisən", personaHint: "Ən çox {h} aralığında dinləyirsən.",
     footerData: "Bu cihazdakı məlumatlar əsasında", noDuration: "Müddət məlum deyil",
-    noteMeasured: "Dəqiqələr tətbiqin ölçdüyü real pleyer vaxtıdır.", noteEstimated: "Ölçmədən əvvəlki dinləmələr üçün müddət orta mahnı uzunluğu ilə təxmin edilir (“təxmini” işarəsi).",
+    noteMeasured: "Dəqiqələr tətbiqin ölçdüyü real pleyer vaxtıdır.", noteEstimated: "Ölçmədən əvvəlki dinləmələr üçün müddət orta mahnı uzunluğu ilə təxmin edilir.",
     noteSite: "Saytda keçirilən vaxt {date} tarixindən ölçülür.", noteSiteNew: "Saytda keçirilən vaxtın ölçülməsi bu yenilənmədən başlayıb.", noteLocal: "Məlumatlar yalnız bu cihazda saxlanılır; silinmiş qeydlər bərpa olunmur."
   });
   Object.assign(t.en, {
@@ -57,7 +57,7 @@
     siteSince: "Time on the site has been measured since {date}.", siteNone: "Time on the site is measured from this update onward. Listen for a while and check back.",
     persona_night: "You're a night owl", persona_morning: "You're a morning listener", persona_day: "You're a daytime listener", persona_evening: "You're an evening listener", personaHint: "You listen most between {h}.",
     footerData: "Based on data from this device", noDuration: "Duration unknown",
-    noteMeasured: "Minutes are real player time measured by the app.", noteEstimated: "For listens from before measurement began, duration is estimated from the average song length (marked “estimated”).",
+    noteMeasured: "Minutes are real player time measured by the app.", noteEstimated: "For listens from before measurement began, duration is estimated from the average song length.",
     noteSite: "Time on the site has been measured since {date}.", noteSiteNew: "Measuring time on the site started with this update.", noteLocal: "Data stays on this device; deleted records cannot be recovered."
   });
   Object.assign(t.ru, {
@@ -70,12 +70,15 @@
     siteSince: "Время на сайте измеряется с {date}.", siteNone: "Время на сайте измеряется начиная с этого обновления. Послушай немного и загляни снова.",
     persona_night: "Ты ночная сова", persona_morning: "Ты слушаешь по утрам", persona_day: "Ты слушаешь днём", persona_evening: "Ты слушаешь по вечерам", personaHint: "Больше всего ты слушаешь в {h}.",
     footerData: "По данным этого устройства", noDuration: "Длительность неизвестна",
-    noteMeasured: "Минуты — это реальное время плеера, измеренное приложением.", noteEstimated: "Для прослушиваний до начала измерения длительность оценена по средней длине песни (пометка «примерно»).",
+    noteMeasured: "Минуты — это реальное время плеера, измеренное приложением.", noteEstimated: "Для прослушиваний до начала измерения длительность оценена по средней длине песни.",
     noteSite: "Время на сайте измеряется с {date}.", noteSiteNew: "Измерение времени на сайте началось с этого обновления.", noteLocal: "Данные хранятся только на этом устройстве; удалённые записи не восстановить."
   });
   Object.assign(t.az, { holidaySub: "Yeni il musiqisi, günün mahnısı və bayram kolleksiyaları", countdown: "2027-yə qalan", themeOn: "Qar effektini aç", themeOff: "Qar effektini söndür", evHappy: "Yeni iliniz mübarək! 2027 başladı" });
   Object.assign(t.en, { holidaySub: "New Year music, a song of the day and festive collections", countdown: "Until 2027", themeOn: "Turn snow on", themeOff: "Turn snow off", evHappy: "Happy New Year! 2027 is here" });
   Object.assign(t.ru, { holidaySub: "Новогодняя музыка, песня дня и праздничные подборки", countdown: "До 2027", themeOn: "Включить снег", themeOff: "Выключить снег", evHappy: "С Новым годом! 2027 наступил" });
+  Object.assign(t.az, { downloadVideo: "🎬 Video endir (10 san)", videoMaking: "Video hazırlanır", videoKeepOpen: "Video 10 saniyəyə hazırlanır, bu səhifəni açıq saxla", videoDone: "Video endirildi", videoFail: "Video hazırlana bilmədi", videoUnsupported: "Brauzer video endirməni dəstəkləmir" });
+  Object.assign(t.en, { downloadVideo: "🎬 Download video (10 s)", videoMaking: "Making video", videoKeepOpen: "Making a 10-second video, keep this page open", videoDone: "Video downloaded", videoFail: "Could not make the video", videoUnsupported: "This browser does not support video export" });
+  Object.assign(t.ru, { downloadVideo: "🎬 Скачать видео (10 с)", videoMaking: "Создаю видео", videoKeepOpen: "Создаётся видео на 10 секунд, не закрывайте страницу", videoDone: "Видео скачано", videoFail: "Не удалось создать видео", videoUnsupported: "Браузер не поддерживает экспорт видео" });
   const L = k => (TBL[lang()] || TBL.az)[k] ?? TBL.az[k] ?? k;
   const fmt = n => new Intl.NumberFormat(lang() === "ru" ? "ru-RU" : lang() === "en" ? "en-US" : "az-AZ").format(Math.max(0, Number(n) || 0));
 
@@ -1065,7 +1068,7 @@
   /* ── Pəncərə ── */
   let wrapped = null, slideIndex = 0;
   const modal = document.createElement("div"); modal.className = "mu26-modal"; modal.id = "mu26-wrapped-modal"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); modal.setAttribute("aria-label", "Music Wrapped 2026");
-  modal.innerHTML = `<div class="mu26-dialog" tabindex="-1"><div class="mu26-dialog-head"><strong>${esc(L("wrapped"))}</strong><button class="mu26-btn" data-mu-action="close-wrapped">✕ ${esc(L("close"))}</button></div><div class="mu26-story-wrap"><div class="mu26-story" id="mu26-story"><div id="mu26-stage" class="mu26-stage"></div><div class="mu26-progress" id="mu26-progress" aria-hidden="true"></div><button class="mu26-tap prev" data-mu-action="prev" type="button" aria-label="${esc(L("previous"))}"></button><button class="mu26-tap next" data-mu-action="next" type="button" aria-label="${esc(L("next"))}"></button></div></div><div class="mu26-story-controls"><button class="mu26-btn" data-mu-action="prev">← ${esc(L("previous"))}</button><span id="mu26-slide-count" class="mu26-status" aria-live="polite"></span><button class="mu26-btn" data-mu-action="next">${esc(L("next"))} →</button></div><div class="mu26-story-actions"><button class="mu26-btn primary" data-mu-action="download-slide">${esc(L("downloadPNG"))}</button><button class="mu26-btn" data-mu-action="share-slide">${esc(L("share"))}</button><button class="mu26-btn" data-mu-action="download-all">${esc(L("downloadAll"))}</button><button class="mu26-btn" data-mu-action="download-story">${esc(L("downloadStory"))}</button></div><p class="mu26-note" id="mu26-wrapped-note"></p></div>`;
+  modal.innerHTML = `<div class="mu26-dialog" tabindex="-1"><div class="mu26-dialog-head"><strong>${esc(L("wrapped"))}</strong><button class="mu26-btn" data-mu-action="close-wrapped">✕ ${esc(L("close"))}</button></div><div class="mu26-story-wrap"><div class="mu26-story" id="mu26-story"><div id="mu26-stage" class="mu26-stage"></div><div class="mu26-progress" id="mu26-progress" aria-hidden="true"></div><button class="mu26-tap prev" data-mu-action="prev" type="button" aria-label="${esc(L("previous"))}"></button><button class="mu26-tap next" data-mu-action="next" type="button" aria-label="${esc(L("next"))}"></button></div></div><div class="mu26-story-controls"><button class="mu26-btn" data-mu-action="prev">← ${esc(L("previous"))}</button><span id="mu26-slide-count" class="mu26-status" aria-live="polite"></span><button class="mu26-btn" data-mu-action="next">${esc(L("next"))} →</button></div><div class="mu26-story-actions"><button class="mu26-btn primary" data-mu-action="download-slide">${esc(L("downloadPNG"))}</button><button class="mu26-btn" data-mu-action="share-slide">${esc(L("share"))}</button><button class="mu26-btn" data-mu-action="download-all">${esc(L("downloadAll"))}</button><button class="mu26-btn" data-mu-action="download-story">${esc(L("downloadStory"))}</button><button class="mu26-btn primary" data-mu-action="download-video">${esc(L("downloadVideo"))}</button></div><p class="mu26-note" id="mu26-wrapped-note"></p></div>`;
   document.body.appendChild(modal);
   const stage = () => $("mu26-stage");
   function showMessage(html) { stage().innerHTML = `<div class="mu26-empty">${html}</div>`; $("mu26-progress").innerHTML = ""; $("mu26-slide-count").textContent = ""; }
@@ -1146,13 +1149,117 @@
     downloadBlob(blob, "music-universe-wrapped-2026-full.png");
   }
 
+  /* ── 10 saniyəlik video: slaydlar + klassik yeni il melodiyası (Jingle Bells, 1857 – ictimai mülkiyyət) ──
+     Melodiya Web Audio ilə sintez olunur (heç bir səs faylı yoxdur) və canvas ilə birlikdə MediaRecorder-ə yazılır.
+     Səs dinamiklərə verilmir, yəni yazılarkən musiqi pleyerini pozmur. */
+  const VIDEO_SEC = 10, VW = 720, VH = 1280, VFPS = 30, BEAT = 0.38;
+  const NOTE = { C3:130.81, G3:196.0, C4:261.63, E4:329.63, G4:392.0, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99 };
+  // [qeyd, vuruş sayı]: "Jingle bells, jingle bells, jingle all the way…" + "…G G F D C"
+  const MELODY = [["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
+  function scheduleMelody(ctx, out, t0) {
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(1.6, t0); master.gain.setValueAtTime(1.6, t0 + VIDEO_SEC - .9); master.gain.linearRampToValueAtTime(0, t0 + VIDEO_SEC - .02);
+    master.connect(out);
+    const bus = ctx.createGain(), delay = ctx.createDelay(1), fb = ctx.createGain(), wet = ctx.createGain();
+    delay.delayTime.value = .24; fb.gain.value = .28; wet.gain.value = .32;
+    bus.connect(master); bus.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+    const tone = (type, freq, t, dur, vol, atk = .008, tail = 1) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + Math.max(.2, dur * tail));
+      o.connect(g); g.connect(bus); o.start(t); o.stop(t + Math.max(.2, dur * tail) + .05);
+    };
+    const bell = (freq, t, dur) => [[1, .26, 1.5], [2, .09, 1], [3.01, .05, .6], [4.2, .025, .35]].forEach(([m, v, k]) => tone("sine", freq * m, t, dur, v, .006, k));
+    // melodiya (zınqırov / musiqi qutusu tembri)
+    let beat = 0;
+    MELODY.forEach(([n, b]) => { bell(NOTE[n], t0 + beat * BEAT, b * BEAT); beat += b; });
+    // bas ("oom-pah"): C, G, C, G… sonda uzun C akkordu
+    [["C3",0],["G3",2],["C3",4],["G3",6],["C3",8],["G3",10],["C3",12],["G3",14],["G3",16],["G3",18]].forEach(([n, b]) => tone("triangle", NOTE[n], t0 + b * BEAT, 1.6 * BEAT, .16, .01, 1));
+    ["C3","C4","E4","G4"].forEach(n => tone("triangle", NOTE[n], t0 + 20 * BEAT, 4 * BEAT, n === "C3" ? .16 : .07, .02, 1.25));
+    // kirşə zəngləri (sleigh bells): hər yarım vuruşda qısa səs-küy
+    const len = Math.floor(ctx.sampleRate * .06), buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    for (let h = 0; h < 40; h++) {
+      const t = t0 + h * BEAT / 2; if (t > t0 + 20.5 * BEAT) break;
+      const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = buf; bp.type = "bandpass"; bp.frequency.value = 7200; bp.Q.value = 1.1; g.gain.value = h % 2 ? .07 : .12;
+      src.connect(bp); bp.connect(g); g.connect(bus); src.start(t);
+    }
+  }
+  function drawVideoFrame(ctx, pages, scenes, t) {
+    const per = VIDEO_SEC / SLIDES, i = Math.min(SLIDES - 1, Math.max(0, Math.floor(t / per))), lt = t - i * per, TR = .32;
+    const ease = k => 1 - Math.pow(1 - k, 3);
+    const put = (idx, dx, z) => { ctx.save(); ctx.translate(VW / 2 + dx, VH / 2); ctx.scale(z, z); ctx.drawImage(pages[idx], -VW / 2, -VH / 2, VW, VH); ctx.restore(); };
+    ctx.fillStyle = scenes[i].bg; ctx.fillRect(0, 0, VW, VH);
+    if (i > 0 && lt < TR) { const k = ease(lt / TR); put(i - 1, -VW * .35 * k, 1.035); put(i, VW * (1 - k), 1); }   // köhnə sola çəkilir, yeni sağdan gəlir
+    else put(i, 0, 1 + .035 * (lt / per));
+    // story zolağı
+    const gap = 8, m = 36, sw = (VW - m * 2 - gap * (SLIDES - 1)) / SLIDES;
+    for (let j = 0; j < SLIDES; j++) {
+      const x = m + j * (sw + gap), fill = j < i ? 1 : j === i ? lt / per : 0;
+      ctx.globalAlpha = .28; ctx.fillStyle = scenes[i].ink; ctx.fillRect(x, 34, sw, 6);
+      ctx.globalAlpha = 1; ctx.fillRect(x, 34, sw * fill, 6);
+    }
+    ctx.globalAlpha = 1;
+    // giriş və çıxışda qaralma
+    const veil = t < .4 ? 1 - t / .4 : t > VIDEO_SEC - .5 ? (t - (VIDEO_SEC - .5)) / .5 : 0;
+    if (veil > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, veil)})`; ctx.fillRect(0, 0, VW, VH); }
+  }
+  let videoBusy = false;
+  async function makeVideo(onProgress) {
+    // Diqqət: AudioContext istifadəçi klikindən sonra, ilk await-dən ƏVVƏL yaradılmalıdır (Safari/mobil)
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) throw new Error("unsupported");
+    const actx = new AC(); try { actx.resume && actx.resume(); } catch (_) {}
+    try {
+      await ensureFonts();
+      const scenes = buildScenes(wrapped), pages = [];
+      for (let i = 0; i < SLIDES; i++) {
+        const big = document.createElement("canvas"); await drawSlideCanvas(i, big);
+        const c = document.createElement("canvas"); c.width = VW; c.height = VH;
+        const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(big, 0, 0, VW, VH); big.width = big.height = 0; pages.push(c);
+      }
+      const out = document.createElement("canvas"); out.width = VW; out.height = VH;
+      const octx = out.getContext("2d"); drawVideoFrame(octx, pages, scenes, 0);
+      const adest = actx.createMediaStreamDestination();
+      const stream = new MediaStream([...out.captureStream(VFPS).getVideoTracks(), ...adest.stream.getAudioTracks()]);
+      const mime = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 5e6, audioBitsPerSecond: 128e3 } : {});
+      const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise((res, rej) => { rec.onstop = res; rec.onerror = e => rej(e.error || new Error("record")); });
+      scheduleMelody(actx, adest, actx.currentTime + .03);
+      rec.start(250);
+      const start = performance.now();
+      await new Promise(resolve => {
+        const step = now => {
+          const t = (now - start) / 1000;
+          drawVideoFrame(octx, pages, scenes, Math.min(t, VIDEO_SEC - .001)); onProgress(Math.min(1, t / VIDEO_SEC));
+          if (t >= VIDEO_SEC) resolve(); else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+      rec.stop(); await stopped; stream.getTracks().forEach(tr => tr.stop());
+      const type = ((rec.mimeType || mime || "video/webm").split(";")[0]) || "video/webm";
+      return { blob: new Blob(chunks, { type }), ext: type.includes("mp4") ? "mp4" : "webm" };
+    } finally { try { actx.close(); } catch (_) {} }
+  }
+  async function downloadVideo(btn) {
+    if (videoBusy || !wrapped) return;
+    videoBusy = true; const label = btn.textContent; btn.disabled = true; toast(L("videoKeepOpen"));
+    try {
+      const { blob, ext } = await makeVideo(p => { btn.textContent = `${L("videoMaking")} ${Math.round(p * 100)}%`; });
+      downloadBlob(blob, `music-universe-wrapped-2026.${ext}`); toast(L("videoDone"));
+    } catch (e) { console.warn("[MU2026] video", e); toast(e && e.message === "unsupported" ? L("videoUnsupported") : L("videoFail")); }
+    finally { videoBusy = false; btn.disabled = false; btn.textContent = label; }
+  }
+
   // Əsas səhifədəki Wrapped kartında qısa nəticə
   async function refreshTeaser() {
     const el = $("mu26-wteaser"); if (!el) return;
     try {
       const d = await getWrappedData();
       if (!d.total) { el.textContent = ""; return; }
-      el.innerHTML = `${esc(fmt(toMin(d.durationMs)))}<small>${esc(L("minutesWord"))}${d.estimatedPlays ? " · " + esc(L("approx")) : ""} · ${esc(fmt(d.total))} ${esc(L("plays").toLowerCase())}</small>`;
+      el.innerHTML = `${esc(fmt(toMin(d.durationMs)))}<small>${esc(L("minutesWord"))} · ${esc(fmt(d.total))} ${esc(L("plays").toLowerCase())}</small>`;
     } catch (_) {}
   }
 
@@ -1166,6 +1273,7 @@
     if (action === "download-slide") return downloadSlide();
     if (action === "share-slide") return shareSlide();
     if (action === "download-all") { try { await downloadAll(); } catch (err) { console.warn("[MU2026] Wrapped export", err); toast(L("searchFail")); } return; }
+    if (action === "download-video") return downloadVideo(b);
     if (action === "download-story") { try { await downloadWholeStory(); } catch (err) { console.warn("[MU2026] Wrapped story export", err); toast(L("searchFail")); } return; }
     if (action === "holiday-theme") {
       if (!eventActive()) return;
