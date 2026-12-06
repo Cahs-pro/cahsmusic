@@ -1,6 +1,6 @@
 /*
  * Music Universe — Service Worker / PWA cache
- * Version: 54
+ * Version: 56
  *
  * Cache strategies:
  *   1) App shell       -> precache during installation
@@ -11,7 +11,7 @@
  *   6) APIs, Firebase, YouTube player/media -> network only; never cached here
  */
 
-const VERSION = 'v55';
+const VERSION = 'v56';
 const CACHE_PREFIX = 'mu-';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${VERSION}`;
@@ -121,6 +121,9 @@ self.addEventListener('fetch', event => {
   // YouTube thumbnail images are the sole cached exception under YouTube hosts.
   // Check them before the live-YouTube exclusion below so img.youtube.com is cacheable too.
   if (url.hostname === 'i.ytimg.com' || url.hostname === 'img.youtube.com') {
+    // CORS-mode requests (canvas exports such as Wrapped PNGs) must reach the network: the cache holds opaque
+    // no-cors copies of the same URLs, and serving one of those to a CORS request makes the image fail to load.
+    if (request.mode === 'cors') return;
     event.respondWith(cacheFirst(request, IMAGE_CACHE, MAX_IMAGE_ENTRIES));
     return;
   }

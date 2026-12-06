@@ -303,7 +303,15 @@ html.mu-big input,html.mu-big textarea{font-size:1rem!important}
         wrappedReportEvents = await muReport.events.toArray().catch(() => []);
         muReport.close();
       } catch (_) {}
+      let siteUsage = [];
+      try {
+        const use = new Dexie("MU2026use");
+        use.version(1).stores({ days: "&day" });
+        siteUsage = await use.days.toArray().catch(() => []);
+        use.close();
+      } catch (_) {}
       out.local = {
+        siteUsage: siteUsage.map(r => ({ day:r.day, siteMs:Math.max(0, Number(r.siteMs) || 0), listenMs:Math.max(0, Number(r.listenMs) || 0) })),
         saved: saved.map(strip), offline: offline.map(strip), downloads: downloads.map(strip),
         likes: likes.map(strip), history: history.map(strip),
         musicWrappedEvents: wrappedEvents.map(r => ({ ts:r.ts, videoId:r.videoId, title:r.title || "", artist:r.artist || "", listenedMs:Math.max(0, Number(r.listenedMs) || 0) })),
@@ -357,7 +365,7 @@ html.mu-big input,html.mu-big textarea{font-size:1rem!important}
     try { localStorage.clear(); } catch (_) {}
     try { if (window.caches) { const ks = await caches.keys(); await Promise.all(ks.map(k => caches.delete(k))); } } catch (_) {}
     try { await ldb.delete(); } catch (_) {}
-    try { if (typeof Dexie !== "undefined") { await new Dexie("MUfeat").delete().catch(() => {}); await new Dexie("MUreport").delete().catch(() => {}); await new Dexie("MU2026").delete().catch(() => {}); } } catch (_) {}
+    try { if (typeof Dexie !== "undefined") { await new Dexie("MUfeat").delete().catch(() => {}); await new Dexie("MUreport").delete().catch(() => {}); await new Dexie("MU2026").delete().catch(() => {}); await new Dexie("MU2026use").delete().catch(() => {}); } } catch (_) {}
   }
 
   async function deleteAccountEverything(statusEl) {

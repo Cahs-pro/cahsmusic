@@ -32,6 +32,47 @@
   };
   const lang = () => { try { return (typeof LANG !== "undefined" && TBL[LANG]) ? LANG : (localStorage.getItem("mu_lang") || "az"); } catch (_) { return "az"; } };
   const TBL = t;
+
+  // ── Wrapped yeniləməsi: yeni/dəyişən mətnlər ──
+  Object.assign(t.az, {
+    wrappedSub: "2026-da neçə dəqiqə, hansı mahnı və ifaçıları dinlədin", minutes: "dəq", minutesWord: "dəqiqə", approx: "təxmini",
+    s1Title: "2026-da bu qədər musiqi dinlədin", songsWord: "fərqli mahnı", daysWord: "gün",
+    topSong: "Ən çox dinlədiyin mahnı", topArtist: "Ən çox dinlədiyin ifaçı", top5: "Top 5 mahnı", top5Artists: "Top 5 ifaçı",
+    monthly: "Aylar üzrə dinləmə (dəqiqə)", activeDay: "Ən aktiv gün", activeHour: "Ən aktiv saat",
+    measuredLine: "{m} dəq dəqiq ölçülüb", estimatedLine: "{e} dəq köhnə qeydlər üzrə təxmini", estimatedOnly: "Köhnə qeydlərdə müddət saxlanmayıb, ona görə dəqiqə orta mahnı uzunluğu ilə təxmin edildi.",
+    siteTitle: "Saytda keçirdiyin vaxt", siteDays: "gün saytda olmusan", streakDays: "gün ardıcıl dinləmə", avgPerDay: "dəq gündə orta",
+    siteSince: "Saytda keçirilən vaxt {date} tarixindən ölçülür.", siteNone: "Saytda keçirilən vaxt bu yenilənmədən etibarən ölçülür. Bir az dinlə və yenidən bax.",
+    persona_night: "Gecə quşusan", persona_morning: "Səhər dinləyicisisən", persona_day: "Gündüz dinləyicisisən", persona_evening: "Axşam dinləyicisisən", personaHint: "Ən çox {h} aralığında dinləyirsən.",
+    footerData: "Bu cihazdakı məlumatlar əsasında", noDuration: "Müddət məlum deyil",
+    noteMeasured: "Dəqiqələr tətbiqin ölçdüyü real pleyer vaxtıdır.", noteEstimated: "Ölçmədən əvvəlki dinləmələr üçün müddət orta mahnı uzunluğu ilə təxmin edilir (“təxmini” işarəsi).",
+    noteSite: "Saytda keçirilən vaxt {date} tarixindən ölçülür.", noteSiteNew: "Saytda keçirilən vaxtın ölçülməsi bu yenilənmədən başlayıb.", noteLocal: "Məlumatlar yalnız bu cihazda saxlanılır; silinmiş qeydlər bərpa olunmur."
+  });
+  Object.assign(t.en, {
+    wrappedSub: "How many minutes, which songs and artists you played in 2026", minutes: "min", minutesWord: "minutes", approx: "estimated",
+    s1Title: "You listened this much in 2026", songsWord: "different songs", daysWord: "days",
+    topSong: "Your most-played song", topArtist: "Your top artist", top5: "Top 5 songs", top5Artists: "Top 5 artists",
+    monthly: "Listening by month (minutes)", activeDay: "Most active day", activeHour: "Most active hour",
+    measuredLine: "{m} min measured exactly", estimatedLine: "{e} min estimated from older records", estimatedOnly: "Older records did not store duration, so minutes are estimated from the average song length.",
+    siteTitle: "Time you spent on the site", siteDays: "days on the site", streakDays: "day listening streak", avgPerDay: "min per day on average",
+    siteSince: "Time on the site has been measured since {date}.", siteNone: "Time on the site is measured from this update onward. Listen for a while and check back.",
+    persona_night: "You're a night owl", persona_morning: "You're a morning listener", persona_day: "You're a daytime listener", persona_evening: "You're an evening listener", personaHint: "You listen most between {h}.",
+    footerData: "Based on data from this device", noDuration: "Duration unknown",
+    noteMeasured: "Minutes are real player time measured by the app.", noteEstimated: "For listens from before measurement began, duration is estimated from the average song length (marked “estimated”).",
+    noteSite: "Time on the site has been measured since {date}.", noteSiteNew: "Measuring time on the site started with this update.", noteLocal: "Data stays on this device; deleted records cannot be recovered."
+  });
+  Object.assign(t.ru, {
+    wrappedSub: "Сколько минут, какие песни и исполнители в 2026", minutes: "мин", minutesWord: "минут", approx: "примерно",
+    s1Title: "Столько музыки ты послушал в 2026", songsWord: "разных песен", daysWord: "дн.",
+    topSong: "Твоя самая прослушиваемая песня", topArtist: "Твой топ-исполнитель", top5: "Топ-5 песен", top5Artists: "Топ-5 исполнителей",
+    monthly: "Прослушивание по месяцам (минуты)", activeDay: "Самый активный день", activeHour: "Самый активный час",
+    measuredLine: "{m} мин измерено точно", estimatedLine: "{e} мин — оценка по старым записям", estimatedOnly: "В старых записях длительность не сохранялась, поэтому минуты оценены по средней длине песни.",
+    siteTitle: "Время на сайте", siteDays: "дней на сайте", streakDays: "дн. подряд слушал", avgPerDay: "мин в день в среднем",
+    siteSince: "Время на сайте измеряется с {date}.", siteNone: "Время на сайте измеряется начиная с этого обновления. Послушай немного и загляни снова.",
+    persona_night: "Ты ночная сова", persona_morning: "Ты слушаешь по утрам", persona_day: "Ты слушаешь днём", persona_evening: "Ты слушаешь по вечерам", personaHint: "Больше всего ты слушаешь в {h}.",
+    footerData: "По данным этого устройства", noDuration: "Длительность неизвестна",
+    noteMeasured: "Минуты — это реальное время плеера, измеренное приложением.", noteEstimated: "Для прослушиваний до начала измерения длительность оценена по средней длине песни (пометка «примерно»).",
+    noteSite: "Время на сайте измеряется с {date}.", noteSiteNew: "Измерение времени на сайте началось с этого обновления.", noteLocal: "Данные хранятся только на этом устройстве; удалённые записи не восстановить."
+  });
   const L = k => (TBL[lang()] || TBL.az)[k] ?? TBL.az[k] ?? k;
   const fmt = n => new Intl.NumberFormat(lang() === "ru" ? "ru-RU" : lang() === "en" ? "en-US" : "az-AZ").format(Math.max(0, Number(n) || 0));
 
@@ -63,8 +104,12 @@
   .mu26-btn.primary{background:var(--g);border-color:var(--g);color:#07110a}
   .mu26-holiday .mu26-btn{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.2)}
   .mu26-holiday .mu26-btn.primary{background:#e9ce91;color:#25202a;border-color:#e9ce91}
-  .mu26-wrapped{background:radial-gradient(circle at 100% 0,rgba(134,92,232,.28),transparent 42%),linear-gradient(125deg,#171e36,#28234c 58%,#3a2456);border-color:rgba(158,136,255,.27);color:#fff}
-  .mu26-wrapped h2{color:#fff}.mu26-wrapped p{color:#d6d2e9}.mu26-wrapped .mu26-kicker{color:#c1b3ff}
+  .mu26-wrapped{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px;background:#2B3BFF;border-color:rgba(255,255,255,.2);color:#fff;padding:22px;box-shadow:0 14px 34px rgba(43,59,255,.28)}
+  .mu26-wrapped h2{color:#fff;font-size:clamp(1.25rem,4.6vw,1.75rem);letter-spacing:-.03em}.mu26-wrapped p{color:rgba(255,255,255,.84);max-width:46ch}
+  .mu26-wrapped .mu26-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}.mu26-wrapped .mu26-btn.primary{background:#FFE14D;border-color:#FFE14D;color:#241C00}
+  .mu26-wbody{min-width:0}.mu26-wteaser{margin-top:12px;min-height:1.6rem;font:800 1.55rem/1 var(--fh);letter-spacing:-.03em;color:#FFE14D}.mu26-wteaser small{font:600 .72rem var(--fb);letter-spacing:0;color:rgba(255,255,255,.82);margin-left:7px}
+  .mu26-rec{width:108px;height:108px;border-radius:50%;flex:none;background:radial-gradient(circle,#2B3BFF 0 3.5%,#FFE14D 4% 21%,transparent 21.5%),repeating-radial-gradient(circle,#0A0F4D 0 3px,#151C73 3px 4px);box-shadow:0 8px 24px rgba(0,0,12,.38);animation:mu26-spin 14s linear infinite}
+  @keyframes mu26-spin{to{transform:rotate(360deg)}}
   .mu26-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 18px}
   .mu26-genre{min-height:105px;text-align:left;padding:13px;border:1px solid var(--bd2);border-radius:15px;background:var(--c2);color:var(--tx);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
   .mu26-genre:hover{transform:translateY(-3px);border-color:var(--g)}
@@ -74,18 +119,21 @@
   .sbox,.msbox{position:relative}.mu26-suggest{position:absolute;z-index:5000;left:0;right:0;top:calc(100% + 6px);padding:7px;border:1px solid var(--bd2);border-radius:12px;background:var(--c1);box-shadow:0 12px 34px rgba(0,0,0,.24);max-height:270px;overflow:auto}
   .mu26-suggest button{display:block;width:100%;text-align:left;padding:9px 10px;background:transparent;border:0;border-radius:8px;color:var(--tx);font:600 .74rem var(--fb);cursor:pointer}.mu26-suggest button:hover{background:var(--c3)}
   .mu26-suggest .muted{color:var(--t3);font-size:.62rem;padding:6px 9px}
-  .mu26-modal{position:fixed;inset:0;z-index:10020;background:rgba(4,6,12,.88);backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:16px}
+  .mu26-modal{position:fixed;inset:0;z-index:10020;background:rgba(4,6,16,.9);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:14px}
   .mu26-modal.open{display:flex}
-  .mu26-dialog{width:min(100%,740px);max-height:94dvh;overflow:auto;background:var(--c1);border:1px solid var(--bd2);border-radius:20px;padding:14px;box-shadow:0 24px 80px rgba(0,0,0,.45)}
+  .mu26-dialog{width:min(100%,520px);max-height:96dvh;overflow:auto;background:var(--c1);border:1px solid var(--bd2);border-radius:22px;padding:14px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+  .mu26-dialog:focus{outline:none}
   .mu26-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.mu26-dialog-head strong{font:800 .9rem var(--fh);color:var(--tx)}
-  .mu26-story-wrap{display:flex;justify-content:center;align-items:center;min-height:220px}
-  .mu26-story{width:min(100%,390px);aspect-ratio:9/16;border-radius:18px;overflow:hidden;padding:27px 23px;display:flex;flex-direction:column;justify-content:space-between;color:white;background:radial-gradient(circle at 100% 10%,rgba(238,207,137,.35),transparent 35%),linear-gradient(145deg,#171d35,#322557 60%,#793a62);box-shadow:0 12px 40px rgba(0,0,0,.25);position:relative}
-  .mu26-story:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.23));pointer-events:none}
-  .mu26-story>*{position:relative}.mu26-story-logo{font:800 .62rem var(--fh);letter-spacing:.19em;color:#e8d59e}.mu26-story-kicker{font:700 .65rem var(--fb);letter-spacing:.18em;text-transform:uppercase;color:#cfc3ff;margin-top:22px}
-  .mu26-story-title{font:800 clamp(1.7rem,7vw,2.65rem)/1.04 var(--fh);letter-spacing:-.05em;margin:12px 0;overflow-wrap:anywhere}.mu26-story-metric{font:800 clamp(2.7rem,12vw,4.6rem)/.95 var(--fh);letter-spacing:-.06em;margin:13px 0}.mu26-story-copy{font:.83rem/1.5 var(--fb);color:rgba(255,255,255,.82)}
-  .mu26-story-track{display:flex;align-items:center;gap:12px;margin-top:20px}.mu26-story-track img{width:76px;height:76px;object-fit:cover;border-radius:12px;background:rgba(255,255,255,.1)}.mu26-story-track b{display:block;font:700 .9rem var(--fh);line-height:1.3}.mu26-story-track small{display:block;color:#d6cbe9;font-size:.72rem;margin-top:4px}
-  .mu26-story-list{display:grid;gap:13px;margin-top:20px}.mu26-story-list div{display:flex;gap:10px;align-items:center;font-size:.79rem}.mu26-story-list em{font-style:normal;color:#dfc78e;font-weight:800;min-width:20px}.mu26-story-bar{height:7px;border-radius:9px;background:rgba(255,255,255,.16);overflow:hidden;margin-top:5px}.mu26-story-bar i{height:100%;display:block;border-radius:9px;background:linear-gradient(90deg,#d9bc7d,#c2a8ff)}
-  .mu26-story-footer{font-size:.6rem;color:rgba(255,255,255,.67);letter-spacing:.08em}
+  .mu26-story-wrap{display:flex;justify-content:center}
+  .mu26-story{position:relative;height:min(calc(100dvh - 310px),780px);min-height:380px;aspect-ratio:9/16;max-width:100%;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3);touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:background .25s}
+  .mu26-stage,.mu26-stage svg{display:block;width:100%;height:100%}
+  .mu26-stage svg text{text-rendering:geometricPrecision}
+  .mu26-spin{animation:mu26-spin 28s linear infinite}
+  .mu26-progress{position:absolute;left:14px;right:14px;top:10px;display:flex;gap:4px;z-index:3;pointer-events:none}
+  .mu26-progress i{flex:1;height:3px;border-radius:3px;background:currentColor;opacity:.28;transition:opacity .2s}.mu26-progress i.done{opacity:.95}
+  .mu26-tap{position:absolute;top:0;bottom:0;z-index:2;width:38%;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mu26-tap.prev{left:0}.mu26-tap.next{right:0;width:62%}.mu26-tap:focus-visible{outline:3px solid currentColor;outline-offset:-6px;border-radius:20px}
+  .mu26-empty{height:100%;display:flex;align-items:center;justify-content:center;padding:28px;background:#2B3BFF;color:#fff;text-align:left}.mu26-empty div{display:grid;gap:14px}.mu26-empty b{font:800 .7rem var(--fh);letter-spacing:.19em;color:#FFE14D}.mu26-empty span{font:800 1.5rem/1.15 var(--fh);letter-spacing:-.03em}
   .mu26-story-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}.mu26-story-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .mu26-note{font-size:.65rem;line-height:1.5;color:var(--t3);margin:12px 2px 0}
   .mu26-snow{position:fixed;inset:0;z-index:9990;pointer-events:none;overflow:hidden}.mu26-flake{position:absolute;top:-24px;color:rgba(255,255,255,.76);font-size:10px;animation:mu26-fall linear infinite;text-shadow:0 0 8px rgba(255,255,255,.6)}
@@ -93,8 +141,8 @@
   body.mu-holiday{--g:#e6c77f;--gd:rgba(230,199,127,.13)}
   body.mu-holiday .hero{border-color:rgba(230,199,127,.26)}
   @media(max-width:900px){.mu26-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:560px){.mu26-event-grid{grid-template-columns:1fr}.mu26-event{min-height:78px}.mu26-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mu26-genre{min-height:90px;padding:11px}.mu26-card{padding:15px;border-radius:17px}.mu26-modal{padding:7px}.mu26-dialog{padding:10px;border-radius:16px;max-height:96dvh}.mu26-story{width:min(100%,340px);padding:23px 19px}.mu26-story-controls{flex-wrap:wrap}}
-  @media(prefers-reduced-motion:reduce){.mu26-genre,.mu26-btn{transition:none!important}.mu26-flake{display:none!important}}
+  @media(max-width:560px){.mu26-event-grid{grid-template-columns:1fr}.mu26-event{min-height:78px}.mu26-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mu26-genre{min-height:90px;padding:11px}.mu26-card{padding:15px;border-radius:17px}.mu26-modal{padding:7px}.mu26-dialog{padding:10px;border-radius:16px;max-height:96dvh}.mu26-story{height:min(calc(100dvh - 290px),780px);min-height:320px}.mu26-wrapped{padding:18px}.mu26-rec{width:76px;height:76px}.mu26-story-controls{flex-wrap:wrap}}
+  @media(prefers-reduced-motion:reduce){.mu26-genre,.mu26-btn{transition:none!important}.mu26-flake{display:none!important}.mu26-rec,.mu26-spin{animation:none!important}}
   `;
   document.head.appendChild(style);
 
@@ -119,11 +167,12 @@
         </div>
         <div class="mu26-actions"><button class="mu26-btn" data-mu-action="holiday-theme">${esc(document.body.classList.contains("mu-holiday") ? L("themeOff") : L("themeOn"))}</button></div>
       </section>` : ""}
-      <section class="mu26-card mu26-wrapped"><div class="mu26-kicker">✦ YOUR YEAR IN MUSIC</div><h2>${esc(L("wrapped"))}</h2><p>${esc(L("wrappedSub"))}</p><div class="mu26-actions"><button class="mu26-btn primary" data-mu-action="wrapped">${esc(L("openWrapped"))} →</button></div></section>
+      <section class="mu26-card mu26-wrapped"><div class="mu26-wbody"><h2>${esc(L("wrapped"))}</h2><p>${esc(L("wrappedSub"))}</p><div class="mu26-wteaser" id="mu26-wteaser" aria-live="polite"></div><div class="mu26-actions"><button class="mu26-btn primary" data-mu-action="wrapped">${esc(L("openWrapped"))} →</button></div></div><div class="mu26-rec" aria-hidden="true"></div></section>
       <div class="mu26-section-head"><div class="sh"><span class="dot"></span><span>${esc(L("discover"))}</span></div><p style="font-size:.72rem;color:var(--t2);margin:-5px 0 7px">${esc(L("discoverSub"))}</p></div>
       <div class="mu26-grid" id="mu26-categories"></div>
       <div class="mu26-results" id="mu26-results" style="display:none"><div class="mu26-results-head"><h3 id="mu26-results-title"></h3><div style="display:flex;align-items:center;gap:8px"><span id="mu26-results-extra" class="mu26-status"></span><button id="mu26-refresh" class="mu26-btn" type="button">↻</button></div></div><input id="mu26-category-search" class="mu26-filter" type="search" autocomplete="off"/><div id="mu26-filter-status" class="mu26-status" aria-live="polite"></div><div id="mu26-results-grid" class="grid"></div><div id="mu26-results-status" class="mu26-status" aria-live="polite"></div><div id="mu26-sentinel" style="height:1px"></div><button id="mu26-more" class="mu26-btn mu26-more" type="button" style="display:none">Daha çox yüklə</button></div>
     `;
+    setTimeout(() => { try { refreshTeaser(); } catch (_) {} }, 0);
     const categoryBox = $("mu26-categories");
     categories.forEach((cat, i) => {
       const b = document.createElement("button"); b.className = "mu26-genre"; b.style.setProperty("--mu-accent", accents[i]);
@@ -430,13 +479,46 @@
     } catch (_) { toast(L("searchFail")); }
   }
 
-  // ── Wrapped 2026 event logger: records each new play and measures actual active player time. ──
+  /* ═══════════════════════════════════════════════════════════════
+     WRAPPED 2026 — ölçmə
+     • hər yeni dinləmə "MU2026.events"-ə yazılır, pleyerin real aktiv vaxtı ölçülür (listenedMs)
+     • saytda keçirilən vaxt gün-gün ayrıca "MU2026use.days" bazasına yazılır
+       (açıq və aktiv tab, və ya arxa fonda mahnı çalınan vaxt; 5 dəq hərəkətsizlikdən sonra sayılmır)
+  ═══════════════════════════════════════════════════════════════ */
+  const AVG_TRACK_MS = 210000;           // 3,5 dəq — profil səhifəsinin də istifadə etdiyi orta mahnı uzunluğu
+  const MAX_GAP_PLAY = 61000, MAX_GAP_IDLE = 5000, IDLE_MS = 300000;
+  const useDb = typeof Dexie !== "undefined" ? new Dexie("MU2026use") : null;
+  if (useDb) useDb.version(1).stores({ days: "&day" });
+  const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
   let activeMeasure = null, ticking = false, measureSequence = 0;
+  let lastTick = Date.now(), lastInput = Date.now(), lastUsageFlush = Date.now(), flushing = false;
+  let acc = { day: dayKey(Date.now()), site: 0, listen: 0 };
+  const usageQueue = [];
+
   async function persistMeasure(target = activeMeasure) {
     if (!db || !target || !target.id || !target.dirty) return;
     target.dirty = false;
     await db.events.update(target.id, { listenedMs:target.listenedMs }).catch(() => { target.dirty = true; });
   }
+  async function flushUsage() {
+    if (!useDb || flushing) return;
+    const batch = usageQueue.splice(0);
+    if (acc.site > 0 || acc.listen > 0) { batch.push({ day: acc.day, site: acc.site, listen: acc.listen }); acc.site = 0; acc.listen = 0; }
+    if (!batch.length) return;
+    flushing = true;
+    try {
+      await useDb.transaction("rw", useDb.days, async () => {
+        for (const b of batch) {
+          const r = (await useDb.days.get(b.day)) || { day: b.day, siteMs: 0, listenMs: 0 };
+          r.siteMs += Math.round(b.site); r.listenMs += Math.round(b.listen);
+          await useDb.days.put(r);
+        }
+      });
+    } catch (e) { usageQueue.unshift(...batch); }          // növbəti flush-da yenidən cəhd
+    finally { flushing = false; }
+  }
+
   const originalHistory = window.addToHistory;
   if (typeof originalHistory === "function") {
     window.addToHistory = function (song) {
@@ -460,214 +542,579 @@
       return originalHistory.apply(this, arguments);
     };
   }
+
+  ["pointerdown", "keydown", "touchstart", "wheel", "scroll", "mousemove"].forEach(ev =>
+    window.addEventListener(ev, () => { lastInput = Date.now(); }, { passive:true, capture:true }));
+
+  // Saniyədə bir: gerçək keçən vaxtla (dt) hesablanır — brauzer arxa tabda taymeri yavaşlatsa da itki olmur.
   async function measureTick() {
-    if (!db || ticking) return; ticking = true;
+    if (ticking) return; ticking = true;
     try {
+      const now = Date.now(), dt = Math.max(0, now - lastTick); lastTick = now;
+      const day = dayKey(now);
+      if (day !== acc.day) { if (acc.site || acc.listen) usageQueue.push({ day:acc.day, site:acc.site, listen:acc.listen }); acc = { day, site:0, listen:0 }; }
       const current = S.list && S.list[S.idx];
-      if (S.playing && current && activeMeasure && activeMeasure.videoId === current.videoId) {
-        activeMeasure.listenedMs += 1000; activeMeasure.dirty = true;
-        if (Date.now() - activeMeasure.lastFlush >= 3000) { activeMeasure.lastFlush = Date.now(); await persistMeasure(); }
+      const playing = !!(S.playing && current);
+      const engaged = document.visibilityState === "visible" && now - lastInput < IDLE_MS;
+      if (playing || engaged) acc.site += Math.min(dt, playing ? MAX_GAP_PLAY : MAX_GAP_IDLE);
+      if (playing) acc.listen += Math.min(dt, MAX_GAP_PLAY);
+      if (playing && activeMeasure && activeMeasure.videoId === current.videoId) {
+        activeMeasure.listenedMs += Math.min(dt, MAX_GAP_PLAY); activeMeasure.dirty = true;
+        if (now - activeMeasure.lastFlush >= 3000) { activeMeasure.lastFlush = now; await persistMeasure(); }
       } else if (activeMeasure?.dirty) await persistMeasure();
+      if (now - lastUsageFlush >= 5000) { lastUsageFlush = now; await flushUsage(); }
     } finally { ticking = false; }
   }
   setInterval(measureTick, 1000);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) persistMeasure(); });
-  window.addEventListener("pagehide", () => { persistMeasure(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { persistMeasure(); flushUsage(); } else lastTick = Date.now(); });
+  window.addEventListener("pagehide", () => { persistMeasure(); flushUsage(); });
 
+  /* ═══════════════════════════════════════════════════════════════
+     WRAPPED 2026 — məlumat
+  ═══════════════════════════════════════════════════════════════ */
+  const locale = () => lang() === "en" ? "en-US" : lang() === "ru" ? "ru-RU" : "az-AZ";
+  const AZN = {
+    months: ["Yanvar","Fevral","Mart","Aprel","May","İyun","İyul","Avqust","Sentyabr","Oktyabr","Noyabr","Dekabr"],
+    short: ["Yan","Fev","Mar","Apr","May","İyn","İyl","Avq","Sen","Okt","Noy","Dek"],
+    days: ["Bazar","Bazar ertəsi","Çərşənbə axşamı","Çərşənbə","Cümə axşamı","Cümə","Şənbə"]
+  };
   function dayLabel(ts) {
-    try { return new Intl.DateTimeFormat(lang()==="en"?"en-US":lang()==="ru"?"ru-RU":"az-AZ", { weekday:"long" }).format(new Date(ts)); } catch (_) { return L("unknown"); }
+    if (lang() === "az") return AZN.days[new Date(ts).getDay()];
+    try { return new Intl.DateTimeFormat(locale(), { weekday:"long" }).format(new Date(ts)); } catch (_) { return L("unknown"); }
+  }
+  function fmtDate(ts) {
+    const d = new Date(ts);
+    if (lang() === "az") return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear();
+    return d.toLocaleDateString(locale());
   }
   function formatDuration(ms) {
-    if (!(ms > 0)) return L("noDuration");
-    const mins = Math.floor(ms / 60000), h = Math.floor(mins / 60), m = mins % 60;
-    return h ? `${fmt(h)} ${L("hours")} ${fmt(m)} ${L("minutes")}` : `${fmt(mins)} ${L("minutes")}`;
+    const mins = Math.max(0, Math.round(ms / 60000)), d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+    if (d) return `${fmt(d)} ${L("daysWord")} ${fmt(h)} ${L("hours")}`;
+    if (h) return `${fmt(h)} ${L("hours")} ${fmt(m)} ${L("minutes")}`;
+    return `${fmt(mins)} ${L("minutes")}`;
   }
+  const toMin = ms => Math.round((Number(ms) || 0) / 60000);
+
   async function getWrappedData() {
-    let reportRows = [], trackedRows = [];
+    let reportRows = [], trackedRows = [], usageRows = [];
     if (reportDb) reportRows = await reportDb.events.toArray().catch(() => []);
     if (db) trackedRows = await db.events.toArray().catch(() => []);
+    if (useDb) { await flushUsage(); usageRows = await useDb.days.toArray().catch(() => []); }
     const year = ts => { const d = new Date(Number(ts)); return Number.isFinite(d.getTime()) && d.getFullYear() === 2026; };
     reportRows = reportRows.filter(x => year(x.ts) && VID.test(x.videoId || ""));
     trackedRows = trackedRows.filter(x => year(x.ts) && VID.test(x.videoId || ""));
-    const events = reportRows.map(x => ({ ts:Number(x.ts), videoId:x.videoId, title:x.title || "", artist:x.artist || "", listenedMs:0 }));
-    // Merge local duration measurements to the corresponding play event (within a small write-time window).
+    usageRows = usageRows.filter(r => /^2026-\d\d-\d\d$/.test(String(r.day)));
+
+    const events = reportRows.map(x => ({ ts:Number(x.ts), videoId:x.videoId, title:x.title || "", artist:x.artist || "", listenedMs:0, measured:false }));
+    // Ölçülmüş müddətləri uyğun dinləmə hadisəsinə bağla (yazma vaxtı pəncərəsi daxilində, eyni videoId üzrə).
+    const idx = new Map();
+    events.forEach((ev, i) => { if (!idx.has(ev.videoId)) idx.set(ev.videoId, []); idx.get(ev.videoId).push(i); });
     for (const tr of trackedRows) {
       let nearest = -1, diff = 10001;
-      events.forEach((ev,i) => { const d = Math.abs(ev.ts - Number(tr.ts)); if (ev.videoId === tr.videoId && d < diff && d <= 10000) { diff = d; nearest = i; } });
+      for (const i of (idx.get(tr.videoId) || [])) { const d = Math.abs(events[i].ts - Number(tr.ts)); if (d < diff) { diff = d; nearest = i; } }
+      const ms = Math.max(0, Number(tr.listenedMs) || 0);
       if (nearest >= 0) {
-        events[nearest].listenedMs += Math.max(0, Number(tr.listenedMs) || 0);
-        if (!events[nearest].title) events[nearest].title = tr.title || "";
-        if (!events[nearest].artist) events[nearest].artist = tr.artist || "";
-      } else events.push({ ts:Number(tr.ts), videoId:tr.videoId, title:tr.title || "", artist:tr.artist || "", listenedMs:Math.max(0,Number(tr.listenedMs)||0) });
+        const ev = events[nearest]; ev.listenedMs += ms; ev.measured = true;
+        if (!ev.title) ev.title = tr.title || "";
+        if (!ev.artist) ev.artist = tr.artist || "";
+      } else {
+        events.push({ ts:Number(tr.ts), videoId:tr.videoId, title:tr.title || "", artist:tr.artist || "", listenedMs:ms, measured:true });
+        if (!idx.has(tr.videoId)) idx.set(tr.videoId, []);
+        idx.get(tr.videoId).push(events.length - 1);
+      }
     }
     // Deduplicate exact duplicate reports produced by imports / old wrappers.
-    const sorted = events.sort((a,b) => a.ts-b.ts), unique = [];
+    const sorted = events.sort((a, b) => a.ts - b.ts), unique = [];
     for (const e of sorted) {
-      const prev = unique[unique.length-1];
-      if (prev && prev.videoId === e.videoId && Math.abs(prev.ts-e.ts) <= 2000) {
-        prev.listenedMs = Math.max(prev.listenedMs, e.listenedMs);
-        if (!prev.title && e.title) prev.title=e.title; if (!prev.artist && e.artist) prev.artist=e.artist;
+      const prev = unique[unique.length - 1];
+      if (prev && prev.videoId === e.videoId && Math.abs(prev.ts - e.ts) <= 2000) {
+        prev.listenedMs = Math.max(prev.listenedMs, e.listenedMs); prev.measured = prev.measured || e.measured;
+        if (!prev.title && e.title) prev.title = e.title;
+        if (!prev.artist && e.artist) prev.artist = e.artist;
       } else unique.push({ ...e });
     }
-    const bySong = new Map(), byArtist = new Map(), byDay = new Map(), byHour = new Map();
-    const months = Array.from({length:12},(_,i)=>({ month:i+1, count:0 }));
-    let durationMs = 0;
+
+    // Dəqiqə: ölçülmüş dinləmələr real müddətlə; ölçmədən əvvəlki qeydlər isə dinləyicinin öz orta dinləmə
+    // müddəti ilə (ən azı 5 ölçülmüş dinləmə varsa), yoxsa 3,5 dəq ilə TƏXMİN edilir və belə işarələnir.
+    const real = unique.filter(e => e.measured && e.listenedMs > 0);
+    const avgMs = real.length >= 5 ? Math.min(300000, Math.max(120000, real.reduce((s, e) => s + e.listenedMs, 0) / real.length)) : AVG_TRACK_MS;
+    let measuredMs = 0, estimatedMs = 0, estimatedPlays = 0;
     for (const e of unique) {
-      const song = bySong.get(e.videoId) || { videoId:e.videoId, title:e.title || "Unknown", artist:e.artist || "", count:0, listenedMs:0 };
-      song.count++; song.listenedMs += e.listenedMs || 0; if (e.title && song.title === "Unknown") song.title=e.title; if (e.artist && !song.artist) song.artist=e.artist;
-      bySong.set(e.videoId,song);
-      const artist = String(e.artist || "").trim(); if (artist && !/^(youtube|unknown|youtube music)$/i.test(artist)) byArtist.set(artist,(byArtist.get(artist)||0)+1);
-      const d = new Date(e.ts), dateKey = `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
-      byDay.set(dateKey,(byDay.get(dateKey)||0)+1); const h=d.getHours(); byHour.set(h,(byHour.get(h)||0)+1); months[d.getMonth()].count++;
-      durationMs += e.listenedMs || 0;
+      if (e.measured) { e.ms = e.listenedMs; measuredMs += e.ms; }
+      else { e.ms = avgMs; estimatedMs += avgMs; estimatedPlays++; }
     }
-    const topSongs = [...bySong.values()].sort((a,b)=>b.count-a.count).slice(0,5);
-    const topArtists = [...byArtist.entries()].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count);
-    const activeDayEntry = [...byDay.entries()].sort((a,b)=>b[1]-a[1])[0];
-    const activeHourEntry = [...byHour.entries()].sort((a,b)=>b[1]-a[1])[0];
+
+    const bySong = new Map(), byArtist = new Map(), byDay = new Map(), byHour = new Map();
+    const months = Array.from({ length:12 }, (_, i) => ({ month:i + 1, count:0, ms:0 }));
+    for (const e of unique) {
+      const song = bySong.get(e.videoId) || { videoId:e.videoId, title:e.title || "Unknown", artist:e.artist || "", count:0, ms:0 };
+      song.count++; song.ms += e.ms;
+      if (e.title && song.title === "Unknown") song.title = e.title;
+      if (e.artist && !song.artist) song.artist = e.artist;
+      bySong.set(e.videoId, song);
+      const artist = String(e.artist || "").trim();
+      if (artist && !/^(youtube|unknown|youtube music)$/i.test(artist)) {
+        const a = byArtist.get(artist) || { name:artist, count:0, ms:0 }; a.count++; a.ms += e.ms; byArtist.set(artist, a);
+      }
+      const d = new Date(e.ts), key = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      const day = byDay.get(key) || { key, count:0, ms:0 }; day.count++; day.ms += e.ms; byDay.set(key, day);
+      const h = d.getHours(); byHour.set(h, (byHour.get(h) || 0) + 1);
+      months[d.getMonth()].count++; months[d.getMonth()].ms += e.ms;
+    }
+    const topSongs = [...bySong.values()].sort((a, b) => b.count - a.count || b.ms - a.ms).slice(0, 5);
+    const topArtists = [...byArtist.values()].sort((a, b) => b.count - a.count || b.ms - a.ms);
+    const activeDayEntry = [...byDay.values()].sort((a, b) => b.count - a.count || b.ms - a.ms)[0] || null;
+    const activeHourEntry = [...byHour.entries()].sort((a, b) => b[1] - a[1])[0] || null;
     let activeDay = L("unknown");
-    if (activeDayEntry) { const [y,m,d] = activeDayEntry[0].split("-").map(Number); const ts = new Date(y,m-1,d,12).getTime(); activeDay = dayLabel(ts) + " · " + new Date(ts).toLocaleDateString(lang()==="en"?"en-US":lang()==="ru"?"ru-RU":"az-AZ") + ` (${activeDayEntry[1]})`; }
-    const activeHour = activeHourEntry ? `${String(activeHourEntry[0]).padStart(2,"0")}:00–${String((activeHourEntry[0]+1)%24).padStart(2,"0")}:00` : L("unknown");
+    if (activeDayEntry) {
+      const [y, m, dd] = activeDayEntry.key.split("-").map(Number), ts = new Date(y, m - 1, dd, 12).getTime();
+      activeDay = dayLabel(ts) + " · " + fmtDate(ts);
+    }
+    const hourNum = activeHourEntry ? activeHourEntry[0] : null;
+    const activeHour = hourNum != null ? `${String(hourNum).padStart(2, "0")}:00–${String((hourNum + 1) % 24).padStart(2, "0")}:00` : L("unknown");
+    // Dinləyici tipi: gün hissələri üzrə ən çox dinləmə
+    const parts = { night:0, morning:0, day:0, evening:0 };
+    for (const [h, c] of byHour) parts[h >= 22 || h < 5 ? "night" : h < 11 ? "morning" : h < 17 ? "day" : "evening"] += c;
+    const persona = unique.length ? Object.entries(parts).sort((a, b) => b[1] - a[1])[0][0] : null;
+    // Ardıcıl gün seriyası (dinləmə olan günlər)
+    const dayNums = [...byDay.keys()].map(k => { const [y, m, d] = k.split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); }).sort((a, b) => a - b);
+    let longestStreak = 0, run = 0;
+    dayNums.forEach((n, i) => { run = i && n === dayNums[i - 1] + 1 ? run + 1 : 1; if (run > longestStreak) longestStreak = run; });
+
+    // Saytda keçirilən vaxt (yalnız bu yenilənmədən ölçülür)
+    const siteRows = usageRows.filter(r => Number(r.siteMs) > 0);
+    const siteMs = siteRows.reduce((s, r) => s + Number(r.siteMs), 0);
+    const since = siteRows.map(r => r.day).sort()[0] || "";
+    const trackingSince = since ? fmtDate(new Date(Number(since.slice(0, 4)), Number(since.slice(5, 7)) - 1, Number(since.slice(8, 10))).getTime()) : "";
+
     let warning = "";
     try { if (localStorage.getItem("mu_rep_seeded") === "1") warning = lang()==="en" ? "Some earlier history may be incomplete: the legacy app could only seed this log from its limited recent-history list." : lang()==="ru" ? "Ранняя история может быть неполной: прежняя версия могла перенести в журнал только ограниченный список недавних прослушиваний." : "Əvvəlki tarixçə natamam ola bilər: köhnə versiya jurnalı yalnız məhdud son dinləmə siyahısından doldura bilirdi."; } catch (_) {}
-    return { events:unique, total:unique.length, durationMs, topSongs, topArtists, activeDay, activeHour, months, warning, durationMeasured:trackedRows.length > 0 };
+
+    const durationMs = measuredMs + estimatedMs;
+    return {
+      events:unique, total:unique.length, durationMs, measuredMs, estimatedMs, estimatedPlays,
+      uniqueSongs:bySong.size, uniqueArtists:byArtist.size,
+      topSongs, topArtists, activeDay, activeDayEntry, activeHour, hourNum, months, persona,
+      activeDays:byDay.size, longestStreak, siteMs, siteDays:siteRows.length, trackingSince, warning,
+      durationMeasured:trackedRows.length > 0
+    };
   }
 
+  /* ═══════════════════════════════════════════════════════════════
+     WRAPPED 2026 — görünüş
+     Hər slayd bir "səhnə"dir (1080×1920 koordinatlarında rəsm əmrləri). Eyni səhnə həm ekranda (SVG),
+     həm də PNG ixracında (canvas) çəkilir — ona görə paylaşılan şəkil ekrandakının eynisidir.
+  ═══════════════════════════════════════════════════════════════ */
+  const W = 1080, H = 1920, M = 76, SLIDES = 7;
+  const FAM = "Poppins,'Plus Jakarta Sans',Arial,sans-serif";
+  const PAL = {
+    cobalt: { bg:"#2B3BFF", ink:"#FFFFFF", accent:"#FFE14D", disc:"#0A0F4D", groove:"rgba(255,255,255,.11)", soft:"rgba(255,255,255,.16)" },
+    coral:  { bg:"#FF5A47", ink:"#1E0B10", accent:"#FFFFFF", disc:"#1E0B10", groove:"rgba(255,255,255,.12)", soft:"rgba(30,11,16,.12)" },
+    mint:   { bg:"#6EF0C2", ink:"#04261B", accent:"#04261B", big:"#4EDDAA", soft:"rgba(4,38,27,.12)" },
+    lilac:  { bg:"#C9B8FF", ink:"#1A0F45", accent:"#1A0F45", soft:"rgba(26,15,69,.14)" },
+    lemon:  { bg:"#FFE14D", ink:"#241C00", accent:"#241C00", soft:"rgba(36,28,0,.14)" },
+    night:  { bg:"#0C0D2B", ink:"#FFFFFF", accent:"#FF5A47", bar:"#C9B8FF", soft:"rgba(255,255,255,.12)" }
+  };
+  const mctx = document.createElement("canvas").getContext("2d");
+  function measure(str, weight, size) { mctx.font = `${weight} ${size}px ${FAM}`; return mctx.measureText(str).width; }
+  function ellipsize(str, weight, size, maxW) {
+    let s = String(str);
+    if (measure(s, weight, size) <= maxW) return s;
+    while (s.length > 1 && measure(s + "…", weight, size) > maxW) s = s.slice(0, -1);
+    return s.trimEnd() + "…";
+  }
+  function wrapLines(str, weight, size, maxW, maxLines) {
+    const words = String(str || "").split(/\s+/).filter(Boolean), lines = [];
+    let line = "";
+    for (const w of words) {
+      const test = line ? line + " " + w : w;
+      if (measure(test, weight, size) > maxW && line) { lines.push(line); line = w; } else line = test;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); keep[maxLines - 1] = keep[maxLines - 1] + " " + lines.slice(maxLines).join(" "); lines.length = 0; lines.push(...keep); }
+    return lines.map((l, i) => i === lines.length - 1 || measure(l, weight, size) > maxW ? ellipsize(l, weight, size, maxW) : l);
+  }
+  // Mətn əmri: sətirləri bölür, lazım olsa şriftı kiçildir. endY = son sətrin baseline-ı.
+  function txt(o) {
+    const weight = o.weight || 700, maxW = o.maxW || (W - 2 * M);
+    let size = o.size;
+    const s = String(o.s == null ? "" : o.s);
+    if (o.fit) while (size > (o.min || 40) && measure(s, weight, size) > maxW) size -= 4;
+    if (o.fitWords) { const longest = Math.max(1, ...s.split(/\s+/).map(w => measure(w, weight, size))); if (longest > maxW) size = Math.max(o.min || 40, Math.floor(size * maxW / longest)); }
+    const lines = o.fit ? [s] : wrapLines(s, weight, size, maxW, o.lines || 1);
+    const lh = Math.round(size * (o.lh || 1.15));
+    return { k:"text", x:o.x, y:o.y, lines, size, weight, color:o.color, alpha:o.alpha == null ? 1 : o.alpha, align:o.align || "left", lh, ls:o.ls || 0, count:o.count, endY:o.y + (lines.length - 1) * lh };
+  }
+  const img = o => Object.assign({ k:"img" }, o);
+  const thumb = (id, big) => big
+    ? { url:`https://img.youtube.com/vi/${id}/hqdefault.jpg`, nat:[480, 360], crop:[0, .125, 1, .75] }   // 4:3 görüntüdəki qara zolaqları kəs
+    : { url:`https://img.youtube.com/vi/${id}/mqdefault.jpg`, nat:[320, 180], crop:[0, 0, 1, 1] };
+
+  // Nəhəng baş hərf: diakritik işarəsiz əsas hərf (Ş → S), yoxsa kəsilmiş işarə dollar kimi görünür.
+  function baseInitial(name) {
+    const ch = Array.from(String(name).trim())[0] || "♪";
+    const base = ch.normalize("NFD")[0];
+    return /[A-Za-z]/.test(base) ? base.toUpperCase() : ch.toUpperCase();
+  }
+  function chrome(p, ops) {
+    ops.push({ k:"text", x:M, y:148, lines:["MUSIC UNIVERSE"], size:28, weight:800, color:p.ink, alpha:.92, align:"left", lh:34, ls:5 });
+    ops.push({ k:"text", x:W - M, y:148, lines:["2026"], size:28, weight:800, color:p.ink, alpha:.92, align:"right", lh:34, ls:3 });
+    ops.push(txt({ x:M, y:1826, s:location.host, size:26, weight:600, color:p.ink, alpha:.64 }));
+    ops.push(txt({ x:M, y:1866, s:L("footerData"), size:22, weight:600, color:p.ink, alpha:.5 }));
+  }
+  // Vinil lövhə. label = { thumb... , r } (üz qabığı) və ya { text, r } (sadə etiket)
+  function record(cx, cy, r, p, label) {
+    const g = { k:"group", spin:true, cx, cy, ops:[] };
+    g.ops.push({ k:"circle", x:cx, y:cy, r, fill:p.disc });
+    [.94, .88, .82, .76, .70, .64, .58, .52].forEach(f => g.ops.push({ k:"circle", x:cx, y:cy, r:r * f, stroke:p.groove, lw:2 }));
+    if (label && label.url) {
+      g.ops.push(img({ url:label.url, nat:label.nat, crop:label.crop, x:cx - label.r, y:cy - label.r, w:label.r * 2, h:label.r * 2, r:label.r, ph:p.accent }));
+      g.ops.push({ k:"circle", x:cx, y:cy, r:label.r, stroke:p.accent, lw:6 });
+    } else {
+      const lr = r * .36;
+      g.ops.push({ k:"circle", x:cx, y:cy, r:lr, fill:p.accent });
+      if (label && label.text) g.ops.push({ k:"text", x:cx, y:cy + lr * .2, lines:[label.text], size:Math.round(lr * .5), weight:800, color:p.disc, alpha:1, align:"center", lh:10, ls:0 });
+    }
+    g.ops.push({ k:"circle", x:cx, y:cy, r:Math.max(7, r * .032), fill:p.bg });
+    return g;
+  }
+  const monthShort = m => lang() === "az" ? AZN.short[m - 1] : new Date(2026, m - 1, 1).toLocaleDateString(locale(), { month:"short" }).replace(/\.$/, "");
+  const monthLong = m => lang() === "az" ? AZN.months[m - 1] : new Date(2026, m - 1, 1).toLocaleDateString(locale(), { month:"long" });
+
+  function buildScenes(d) {
+    const scenes = [];
+    const minWord = L("minutes");
+
+    /* 1 — ümumi dəqiqə */
+    { const p = PAL.cobalt, ops = [];
+      ops.push(record(790, 1730, 500, p, {}));
+      chrome(p, ops);
+      ops.push(txt({ x:M, y:330, s:L("s1Title"), size:78, weight:800, color:p.ink, lines:3, lh:1.08, maxW:880 }));
+      const mins = toMin(d.durationMs);
+      const num = txt({ x:M, y:800, s:fmt(mins), size:300, weight:800, color:p.accent, fit:true, min:120, count:mins });
+      ops.push(num);
+      const unit = txt({ x:M + 4, y:886, s:L("minutesWord"), size:64, weight:700, color:p.ink });
+      ops.push(unit);
+      if (d.estimatedPlays > 0) {
+        const w = measure(L("approx"), 700, 28) + 44, x = M + 4 + measure(L("minutesWord"), 700, 64) + 26;
+        ops.push({ k:"rect", x, y:845, w, h:50, r:25, fill:p.soft });
+        ops.push(txt({ x:x + 22, y:880, s:L("approx"), size:28, weight:700, color:p.ink, maxW:w }));
+      }
+      if (mins >= 60) ops.push(txt({ x:M, y:966, s:formatDuration(d.durationMs), size:42, weight:700, color:p.ink, alpha:.9 }));
+      let line = "";
+      if (d.estimatedPlays > 0 && d.measuredMs > 0) line = L("measuredLine").replace("{m}", fmt(toMin(d.measuredMs))) + " · " + L("estimatedLine").replace("{e}", fmt(toMin(d.estimatedMs)));
+      else if (d.estimatedPlays > 0) line = L("estimatedOnly");
+      if (line) ops.push(txt({ x:M, y:1034, s:line, size:27, weight:600, color:p.ink, alpha:.72, lines:3, lh:1.3, maxW:760 }));
+      ops.push(txt({ x:M, y:1176, s:fmt(d.total), size:92, weight:800, color:p.ink, fit:true, min:50, maxW:380 }));
+      ops.push(txt({ x:M, y:1226, s:L("plays"), size:30, weight:600, color:p.ink, alpha:.78, maxW:380 }));
+      ops.push(txt({ x:M + 400, y:1176, s:fmt(d.uniqueSongs), size:92, weight:800, color:p.ink, fit:true, min:50, maxW:340 }));
+      ops.push(txt({ x:M + 400, y:1226, s:L("songsWord"), size:30, weight:600, color:p.ink, alpha:.78, maxW:340 }));
+      scenes.push({ bg:p.bg, ink:p.ink, ops });
+    }
+
+    /* 2 — ən çox dinlənən mahnı (vinil + üz qabığı) */
+    { const p = PAL.coral, ops = [], s = d.topSongs[0];
+      chrome(p, ops);
+      ops.push(txt({ x:M, y:290, s:L("topSong"), size:54, weight:700, color:p.ink, lines:2, maxW:900 }));
+      if (s) {
+        ops.push(record(540, 880, 410, p, Object.assign(thumb(s.videoId, true), { r:182 })));
+        const t = txt({ x:M, y:1400, s:s.title, size:68, weight:800, color:p.ink, lines:3, lh:1.1 });
+        ops.push(t);
+        ops.push(txt({ x:M, y:t.endY + 62, s:s.artist || L("noArtist"), size:40, weight:600, color:p.ink, alpha:.8 }));
+        ops.push(txt({ x:M, y:1740, s:`${fmt(s.count)}×`, size:92, weight:800, color:p.accent, fit:true, min:50, maxW:420 }));
+        ops.push(txt({ x:M + 450, y:1740, s:`${fmt(toMin(s.ms))} ${minWord}`, size:92, weight:800, color:p.accent, fit:true, min:50, maxW:478 }));
+      } else {
+        ops.push(record(540, 880, 410, p, { text:"2026" }));
+        ops.push(txt({ x:M, y:1440, s:L("noSong"), size:56, weight:800, color:p.ink, lines:2 }));
+      }
+      scenes.push({ bg:p.bg, ink:p.ink, ops });
+    }
+
+    /* 3 — ən çox dinlənən ifaçı (nəhəng baş hərf) */
+    { const p = PAL.mint, ops = [], a = d.topArtists[0];
+      if (a) ops.push(txt({ x:W - 30, y:1650, s:baseInitial(a.name), size:900, weight:800, color:p.big, maxW:5000, align:"right" }));
+      chrome(p, ops);
+      ops.push(txt({ x:M, y:290, s:L("topArtist"), size:54, weight:700, color:p.ink, lines:2, maxW:900 }));
+      if (a) {
+        const n = txt({ x:M, y:690, s:a.name, size:150, weight:800, color:p.ink, lines:3, lh:1.03, fitWords:true, min:70 });
+        ops.push(n);
+        ops.push(txt({ x:M, y:1480, s:fmt(a.count), size:130, weight:800, color:p.ink, fit:true, min:60, maxW:420 }));
+        ops.push(txt({ x:M, y:1540, s:L("plays"), size:34, weight:600, color:p.ink, alpha:.78 }));
+        ops.push(txt({ x:M + 470, y:1480, s:fmt(toMin(a.ms)), size:130, weight:800, color:p.ink, fit:true, min:60, maxW:458 }));
+        ops.push(txt({ x:M + 470, y:1540, s:L("minutesWord"), size:34, weight:600, color:p.ink, alpha:.78 }));
+      } else ops.push(txt({ x:M, y:700, s:L("noArtist"), size:60, weight:800, color:p.ink, lines:3 }));
+      scenes.push({ bg:p.bg, ink:p.ink, ops });
+    }
+
+    /* 4 — Top 5 mahnı */
+    { const p = PAL.lilac, ops = [];
+      chrome(p, ops);
+      ops.push(txt({ x:M, y:290, s:L("top5"), size:64, weight:800, color:p.ink }));
+      d.topSongs.forEach((s, i) => {
+        const y0 = 390 + i * 276;
+        ops.push(txt({ x:M, y:y0 + 128, s:String(i + 1), size:128, weight:800, color:p.ink, alpha:i === 0 ? 1 : .55, maxW:120 }));
+        ops.push(img(Object.assign(thumb(s.videoId, false), { x:M + 130, y:y0, w:190, h:190, r:28, ph:p.soft })));
+        const t = txt({ x:M + 354, y:y0 + 62, s:s.title, size:42, weight:700, color:p.ink, lines:2, lh:1.14, maxW:W - M - (M + 354) });
+        ops.push(t);
+        ops.push(txt({ x:M + 354, y:t.endY + 52, s:`${fmt(s.count)}× · ${fmt(toMin(s.ms))} ${minWord}`, size:30, weight:600, color:p.ink, alpha:.74, maxW:W - M - (M + 354) }));
+      });
+      if (!d.topSongs.length) ops.push(txt({ x:M, y:520, s:L("noSong"), size:54, weight:800, color:p.ink, lines:2 }));
+      scenes.push({ bg:p.bg, ink:p.ink, ops });
+    }
+
+    /* 5 — Top 5 ifaçı (çubuqlar) */
+    { const p = PAL.lemon, ops = [], arr = d.topArtists.slice(0, 5), max = Math.max(1, ...arr.map(x => x.count));
+      chrome(p, ops);
+      ops.push(txt({ x:M, y:290, s:L("top5Artists"), size:64, weight:800, color:p.ink }));
+      arr.forEach((a, i) => {
+        const y0 = 390 + i * 262, bx = M + 96, bw = W - M - bx;
+        ops.push(txt({ x:M, y:y0 + 56, s:String(i + 1), size:60, weight:800, color:p.ink, alpha:i === 0 ? 1 : .55, maxW:90 }));
+        ops.push(txt({ x:bx, y:y0 + 56, s:a.name, size:58, weight:800, color:p.ink, fit:true, min:34, maxW:bw - 190 }));
+        ops.push(txt({ x:W - M, y:y0 + 56, s:fmt(a.count), size:46, weight:700, color:p.ink, align:"right", maxW:180 }));
+        ops.push({ k:"rect", x:bx, y:y0 + 92, w:bw, h:26, r:13, fill:p.soft });
+        ops.push({ k:"rect", x:bx, y:y0 + 92, w:Math.max(26, Math.round(bw * a.count / max)), h:26, r:13, fill:p.ink });
+        ops.push(txt({ x:bx, y:y0 + 168, s:`${fmt(a.count)} ${L("plays").toLowerCase()} · ${fmt(toMin(a.ms))} ${minWord}`, size:30, weight:600, color:p.ink, alpha:.74, maxW:bw }));
+      });
+      if (!arr.length) ops.push(txt({ x:M, y:520, s:L("noArtist"), size:54, weight:800, color:p.ink, lines:2 }));
+      scenes.push({ bg:p.bg, ink:p.ink, ops });
+    }
+
+    /* 6 — aylar üzrə ritm (dəqiqə) */
+    { const p = PAL.night, ops = [];
+      chrome(p, ops);
+      const mh = txt({ x:M, y:290, s:L("monthly"), size:60, weight:800, color:p.ink, lines:2, lh:1.1, maxW:900 });
+      ops.push(mh);
+      const maxMs = Math.max(1, ...d.months.map(x => x.ms)), best = d.months.reduce((b, x) => x.ms > b.ms ? x : b, d.months[0]);
+      if (best.ms > 0) ops.push(txt({ x:M, y:mh.endY + 70, s:`${monthLong(best.month)} · ${fmt(toMin(best.ms))} ${minWord}`, size:40, weight:700, color:p.accent, maxW:928 }));
+      const baseY = 1190, maxH = 520, bw = 56, gap = 19;
+      d.months.forEach((m, i) => {
+        const x = M + i * (bw + gap), h = m.ms > 0 ? Math.max(10, Math.round(maxH * m.ms / maxMs)) : 6, top = m.ms > 0 && m === best;
+        ops.push({ k:"rect", x, y:baseY - h, w:bw, h, r:10, fill:top ? p.accent : p.bar, alpha:m.ms > 0 ? 1 : .25 });
+        ops.push(txt({ x:x + bw / 2, y:baseY + 46, s:monthShort(m.month), size:24, weight:600, color:p.ink, alpha:top ? 1 : .7, align:"center", maxW:bw + gap }));
+      });
+      ops.push(txt({ x:M, y:1360, s:L("activeDay"), size:32, weight:600, color:p.ink, alpha:.66 }));
+      const dv = txt({ x:M, y:1424, s:d.activeDay, size:50, weight:800, color:p.ink, lines:2, lh:1.1 });
+      ops.push(dv);
+      if (d.activeDayEntry) ops.push(txt({ x:M, y:dv.endY + 50, s:`${fmt(d.activeDayEntry.count)} ${L("plays").toLowerCase()} · ${fmt(toMin(d.activeDayEntry.ms))} ${minWord}`, size:30, weight:600, color:p.ink, alpha:.74 }));
+      ops.push(txt({ x:M, y:1664, s:L("activeHour"), size:32, weight:600, color:p.ink, alpha:.66 }));
+      ops.push(txt({ x:M, y:1728, s:d.activeHour, size:50, weight:800, color:p.ink }));
+      scenes.push({ bg:p.bg, ink:p.ink, ops });
+    }
+
+    /* 7 — saytda keçirilən vaxt */
+    { const p = PAL.cobalt, ops = [];
+      chrome(p, ops);
+      ops.push(txt({ x:M, y:330, s:L("siteTitle"), size:76, weight:800, color:p.ink, lines:2, lh:1.08, maxW:900 }));
+      if (d.siteMs >= 60000) {
+        const mins = toMin(d.siteMs);
+        ops.push(txt({ x:M, y:760, s:fmt(mins), size:260, weight:800, color:p.accent, fit:true, min:110, count:mins }));
+        ops.push(txt({ x:M + 4, y:846, s:L("minutesWord"), size:62, weight:700, color:p.ink }));
+        if (mins >= 60) ops.push(txt({ x:M, y:924, s:formatDuration(d.siteMs), size:42, weight:700, color:p.ink, alpha:.9 }));
+        const avg = d.siteDays ? Math.round(mins / d.siteDays) : 0;
+        [[fmt(d.siteDays), L("siteDays")], [fmt(d.longestStreak), L("streakDays")], [fmt(avg), L("avgPerDay")]].forEach(([v, lab], i) => {
+          const y = 1100 + i * 124;
+          ops.push({ k:"rect", x:M, y:y - 70, w:W - 2 * M, h:2, r:1, fill:p.soft });
+          ops.push(txt({ x:M, y:y + 20, s:v, size:72, weight:800, color:p.accent, fit:true, min:40, maxW:230 }));
+          ops.push(txt({ x:M + 270, y:y + 18, s:lab, size:34, weight:600, color:p.ink, alpha:.9, maxW:W - M - (M + 270) }));
+        });
+        if (d.persona) {
+          ops.push(txt({ x:M, y:1560, s:L("persona_" + d.persona), size:58, weight:800, color:p.ink, lines:2, lh:1.08, maxW:900 }));
+          ops.push(txt({ x:M, y:1650, s:L("personaHint").replace("{h}", d.activeHour), size:30, weight:600, color:p.ink, alpha:.78, maxW:900 }));
+        }
+        if (d.trackingSince) ops.push(txt({ x:M, y:1760, s:L("siteSince").replace("{date}", d.trackingSince), size:26, weight:600, color:p.ink, alpha:.62, maxW:928 }));
+      } else {
+        ops.push(txt({ x:M, y:760, s:L("siteNone"), size:50, weight:700, color:p.ink, lines:5, lh:1.25, maxW:900 }));
+      }
+      scenes.push({ bg:p.bg, ink:p.ink, ops });
+    }
+
+    scenes.forEach(sc => { sc.alt = textOfOps(sc.ops).slice(0, 12).join(". "); });
+    return scenes;
+  }
+  function textOfOps(ops) {
+    const out = [];
+    ops.forEach(o => { if (o.k === "text" && !/^(MUSIC UNIVERSE|2026)$/.test(o.lines[0])) out.push(o.lines.join(" ")); else if (o.k === "group") out.push(...textOfOps(o.ops)); });
+    return out.filter(Boolean);
+  }
+  async function ensureFonts() {
+    if (!document.fonts || !document.fonts.load) return;
+    const sample = "Əəığşİöüç0123456789";             // latin və latin-ext alt çoxluqları birlikdə yüklənsin
+    try {
+      await Promise.race([
+        Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 64px Poppins`, sample))),
+        new Promise(r => setTimeout(r, 3500))
+      ]);
+    } catch (_) {}
+  }
+
+  /* ── Backend 1: SVG (ekran) ── */
+  const fx = n => Math.round(n * 100) / 100;
+  function coverBox(o) {
+    const [natW, natH] = o.nat, [cx, cy, cw, ch] = o.crop, sw = natW * cw, sh = natH * ch;
+    const k = Math.max(o.w / sw, o.h / sh), vw = o.w / k, vh = o.h / k;
+    const sx = natW * cx + (sw - vw) / 2, sy = natH * cy + (sh - vh) / 2;
+    return { k, sx, sy, sw:vw, sh:vh, natW, natH };
+  }
+  function svgOps(ops, ctx) {
+    return ops.map(o => {
+      if (o.k === "rect") return `<rect x="${fx(o.x)}" y="${fx(o.y)}" width="${fx(o.w)}" height="${fx(o.h)}" rx="${o.r || 0}" fill="${o.fill}"${o.alpha != null && o.alpha !== 1 ? ` fill-opacity="${o.alpha}"` : ""}/>`;
+      if (o.k === "circle") return `<circle cx="${fx(o.x)}" cy="${fx(o.y)}" r="${fx(o.r)}" ${o.fill ? `fill="${o.fill}"` : `fill="none" stroke="${o.stroke}" stroke-width="${o.lw || 2}"`}/>`;
+      if (o.k === "img") {
+        const id = "mu26c" + (ctx.n++), b = coverBox(o), rr = Math.min(o.r || 0, o.w / 2, o.h / 2);
+        return `<clipPath id="${id}"><rect x="${fx(o.x)}" y="${fx(o.y)}" width="${fx(o.w)}" height="${fx(o.h)}" rx="${rr}"/></clipPath>`
+          + `<rect x="${fx(o.x)}" y="${fx(o.y)}" width="${fx(o.w)}" height="${fx(o.h)}" rx="${rr}" fill="${o.ph || "#888"}" fill-opacity=".35"/>`
+          + `<image href="${esc(o.url)}" x="${fx(o.x - b.sx * b.k)}" y="${fx(o.y - b.sy * b.k)}" width="${fx(b.natW * b.k)}" height="${fx(b.natH * b.k)}" preserveAspectRatio="none" clip-path="url(#${id})"/>`;
+      }
+      if (o.k === "group") return `<g${o.spin ? ` class="mu26-spin" style="transform-origin:${fx(o.cx)}px ${fx(o.cy)}px"` : ""}>${svgOps(o.ops, ctx)}</g>`;
+      if (o.k === "text") {
+        const anchor = o.align === "center" ? "middle" : o.align === "right" ? "end" : "start";
+        return o.lines.map((ln, i) => `<text x="${fx(o.x)}" y="${fx(o.y + i * o.lh)}" text-anchor="${anchor}" font-size="${o.size}" font-weight="${o.weight}" fill="${o.color}"${o.alpha !== 1 ? ` fill-opacity="${o.alpha}"` : ""}${o.ls ? ` letter-spacing="${o.ls}"` : ""}${i === 0 && o.count != null ? ` data-count="${o.count}"` : ""}>${esc(ln)}</text>`).join("");
+      }
+      return "";
+    }).join("");
+  }
+  function sceneToSvg(sc) {
+    return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(sc.alt)}" style="font-family:${FAM}"><rect width="${W}" height="${H}" fill="${sc.bg}"/>${svgOps(sc.ops, { n:0 })}</svg>`;
+  }
+
+  /* ── Backend 2: canvas (PNG ixracı) ── */
+  async function imageForCanvas(url) {
+    if (!url) return null;
+    return new Promise(resolve => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => resolve(im); im.onerror = () => resolve(null); im.src = url; setTimeout(() => resolve(null), 4000); });
+  }
+  function rrPath(ctx, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function paintOps(ctx, ops, imgs) {
+    for (const o of ops) {
+      ctx.globalAlpha = 1;
+      if (o.k === "rect") { ctx.globalAlpha = o.alpha == null ? 1 : o.alpha; ctx.fillStyle = o.fill; rrPath(ctx, o.x, o.y, o.w, o.h, o.r || 0); ctx.fill(); }
+      else if (o.k === "circle") { ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); if (o.fill) { ctx.fillStyle = o.fill; ctx.fill(); } else { ctx.strokeStyle = o.stroke; ctx.lineWidth = o.lw || 2; ctx.stroke(); } }
+      else if (o.k === "img") {
+        const rr = Math.min(o.r || 0, o.w / 2, o.h / 2);
+        ctx.save(); rrPath(ctx, o.x, o.y, o.w, o.h, rr); ctx.clip();
+        const im = imgs.get(o.url);
+        if (im) { const b = coverBox({ ...o, nat:[im.naturalWidth || o.nat[0], im.naturalHeight || o.nat[1]] }); ctx.drawImage(im, b.sx, b.sy, b.sw, b.sh, o.x, o.y, o.w, o.h); }
+        else { ctx.globalAlpha = .35; ctx.fillStyle = o.ph || "#888"; ctx.fillRect(o.x, o.y, o.w, o.h); }
+        ctx.restore();
+      }
+      else if (o.k === "group") paintOps(ctx, o.ops, imgs);
+      else if (o.k === "text") {
+        ctx.font = `${o.weight} ${o.size}px ${FAM}`; ctx.fillStyle = o.color; ctx.globalAlpha = o.alpha; ctx.textAlign = o.align; ctx.textBaseline = "alphabetic";
+        if ("letterSpacing" in ctx) ctx.letterSpacing = (o.ls || 0) + "px";
+        o.lines.forEach((ln, i) => ctx.fillText(ln, o.x, o.y + i * o.lh));
+        if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function imageUrls(ops, set = new Set()) { ops.forEach(o => { if (o.k === "img") set.add(o.url); else if (o.k === "group") imageUrls(o.ops, set); }); return set; }
+  async function drawSlideCanvas(index, canvas) {
+    await ensureFonts();
+    const sc = buildScenes(wrapped)[index];
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = sc.bg; ctx.fillRect(0, 0, W, H);
+    const urls = [...imageUrls(sc.ops)];
+    const imgs = new Map(await Promise.all(urls.map(async u => [u, await imageForCanvas(u)])));
+    paintOps(ctx, sc.ops, imgs);
+    return canvas;
+  }
+
+  /* ── Pəncərə ── */
   let wrapped = null, slideIndex = 0;
-  const modal = document.createElement("div"); modal.className = "mu26-modal"; modal.id = "mu26-wrapped-modal"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true");
-  modal.innerHTML = `<div class="mu26-dialog"><div class="mu26-dialog-head"><strong>${esc(L("wrapped"))}</strong><button class="mu26-btn" data-mu-action="close-wrapped">✕ ${esc(L("close"))}</button></div><div class="mu26-story-wrap"><div class="mu26-story" id="mu26-story"></div></div><div class="mu26-story-controls"><button class="mu26-btn" data-mu-action="prev">← ${esc(L("previous"))}</button><span id="mu26-slide-count" class="mu26-status"></span><button class="mu26-btn" data-mu-action="next">${esc(L("next"))} →</button></div><div class="mu26-story-actions"><button class="mu26-btn primary" data-mu-action="download-slide">${esc(L("downloadPNG"))}</button><button class="mu26-btn" data-mu-action="share-slide">${esc(L("share"))}</button><button class="mu26-btn" data-mu-action="download-all">${esc(L("downloadAll"))}</button><button class="mu26-btn" data-mu-action="download-story">${esc(L("downloadStory"))}</button></div><p class="mu26-note" id="mu26-wrapped-note"></p></div>`;
+  const modal = document.createElement("div"); modal.className = "mu26-modal"; modal.id = "mu26-wrapped-modal"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); modal.setAttribute("aria-label", "Music Wrapped 2026");
+  modal.innerHTML = `<div class="mu26-dialog" tabindex="-1"><div class="mu26-dialog-head"><strong>${esc(L("wrapped"))}</strong><button class="mu26-btn" data-mu-action="close-wrapped">✕ ${esc(L("close"))}</button></div><div class="mu26-story-wrap"><div class="mu26-story" id="mu26-story"><div id="mu26-stage" class="mu26-stage"></div><div class="mu26-progress" id="mu26-progress" aria-hidden="true"></div><button class="mu26-tap prev" data-mu-action="prev" type="button" aria-label="${esc(L("previous"))}"></button><button class="mu26-tap next" data-mu-action="next" type="button" aria-label="${esc(L("next"))}"></button></div></div><div class="mu26-story-controls"><button class="mu26-btn" data-mu-action="prev">← ${esc(L("previous"))}</button><span id="mu26-slide-count" class="mu26-status" aria-live="polite"></span><button class="mu26-btn" data-mu-action="next">${esc(L("next"))} →</button></div><div class="mu26-story-actions"><button class="mu26-btn primary" data-mu-action="download-slide">${esc(L("downloadPNG"))}</button><button class="mu26-btn" data-mu-action="share-slide">${esc(L("share"))}</button><button class="mu26-btn" data-mu-action="download-all">${esc(L("downloadAll"))}</button><button class="mu26-btn" data-mu-action="download-story">${esc(L("downloadStory"))}</button></div><p class="mu26-note" id="mu26-wrapped-note"></p></div>`;
   document.body.appendChild(modal);
-  function getSlides(d) {
-    const song = d.topSongs[0], artist = d.topArtists[0];
-    return [
-      { type:"overview", title:L("wrapped"), metric:fmt(d.total), label:L("plays"), sub:formatDuration(d.durationMs), data:d },
-      { type:"song", title:L("topSong"), song, data:d },
-      { type:"artist", title:L("topArtist"), artist, data:d },
-      { type:"top5", title:L("top5"), songs:d.topSongs, data:d },
-      { type:"artist5", title:lang()==="en"?"Top 5 artists":lang()==="ru"?"Топ-5 исполнителей":"Top 5 ifaçı", artists:d.topArtists.slice(0,5), data:d },
-      { type:"habits", title:L("monthly"), data:d }
-    ];
+  const stage = () => $("mu26-stage");
+  function showMessage(html) { stage().innerHTML = `<div class="mu26-empty">${html}</div>`; $("mu26-progress").innerHTML = ""; $("mu26-slide-count").textContent = ""; }
+
+  function noteText(d) {
+    const parts = [L("noteMeasured")];
+    if (d.estimatedPlays) parts.push(L("noteEstimated"));
+    parts.push(d.trackingSince ? L("noteSite").replace("{date}", d.trackingSince) : L("noteSiteNew"));
+    parts.push(L("noteLocal"));
+    if (d.warning) parts.push(d.warning);
+    return parts.join(" ");
+  }
+  let countAnim = 0;
+  function runCountUp() {
+    cancelAnimationFrame(countAnim);
+    const el = stage().querySelector("[data-count]");
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const to = Number(el.getAttribute("data-count")) || 0, t0 = performance.now(), dur = 1300;
+    if (to < 2) return;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(Math.round(to * e));
+      if (k < 1) countAnim = requestAnimationFrame(step);
+    };
+    el.textContent = fmt(0); countAnim = requestAnimationFrame(step);
   }
   function renderStorySlide() {
     if (!wrapped) return;
-    const slides = getSlides(wrapped), s = slides[slideIndex], box = $("mu26-story");
-    let body = "";
-    if (s.type === "overview") body = `<div><div class="mu26-story-kicker">2026 · MUSIC RECAP</div><div class="mu26-story-title">${esc(L("wrapped"))}</div><div class="mu26-story-metric">${esc(s.metric)}</div><div class="mu26-story-copy">${esc(L("plays"))}</div><div style="margin-top:24px;font-size:1.15rem;font-weight:800">${esc(s.sub)}</div><div class="mu26-story-copy">${esc(L("duration"))}</div></div>`;
-    if (s.type === "song") body = `<div><div class="mu26-story-kicker">YOUR SOUNDTRACK</div><div class="mu26-story-title">${esc(L("topSong"))}</div>${s.song ? `<div class="mu26-story-track"><img src="https://img.youtube.com/vi/${esc(s.song.videoId)}/mqdefault.jpg" alt=""/><div><b>${esc(s.song.title)}</b><small>${esc(s.song.artist || L("noArtist"))}</small></div></div><div class="mu26-story-metric">${fmt(s.song.count)}×</div>` : `<div class="mu26-story-copy">${esc(L("noSong"))}</div>`}</div>`;
-    if (s.type === "artist") body = `<div><div class="mu26-story-kicker">ON REPEAT</div><div class="mu26-story-title">${esc(L("topArtist"))}</div>${s.artist ? `<div class="mu26-story-metric" style="font-size:clamp(2rem,9vw,3.5rem)">${esc(s.artist.name)}</div><div class="mu26-story-copy">${fmt(s.artist.count)} ${esc(L("plays"))}</div>` : `<div class="mu26-story-copy">${esc(L("noArtist"))}</div>`}</div>`;
-    if (s.type === "top5") body = `<div><div class="mu26-story-kicker">THE ROTATION</div><div class="mu26-story-title">${esc(L("top5"))}</div><div class="mu26-story-list">${(s.songs.length?s.songs:[]).map((x,i)=>`<div><em>${i+1}.</em><span>${esc(x.title)}<br/><small style="color:#d5cbe3">${esc(x.artist||"")}</small></span></div>`).join("") || `<div>${esc(L("noSong"))}</div>`}</div></div>`;
-    if (s.type === "artist5") body = `<div><div class="mu26-story-kicker">YOUR MOST PLAYED ARTISTS</div><div class="mu26-story-title">${esc(s.title)}</div><div class="mu26-story-list">${s.artists.map((x,i)=>`<div><em>${i+1}.</em><span>${esc(x.name)}<br/><small style="color:#d5cbe3">${fmt(x.count)} ${esc(L("plays"))}</small></span></div>`).join("") || `<div>${esc(L("noArtist"))}</div>`}</div></div>`;
-    if (s.type === "habits") {
-      const max = Math.max(1,...s.data.months.map(x=>x.count));
-      body = `<div><div class="mu26-story-kicker">YOUR LISTENING RHYTHM</div><div class="mu26-story-title">${esc(L("monthly"))}</div><div class="mu26-story-copy">${esc(L("activeDay"))}: <b>${esc(s.data.activeDay)}</b><br/>${esc(L("activeHour"))}: <b>${esc(s.data.activeHour)}</b></div><div class="mu26-story-list">${s.data.months.map(x=>`<div style="display:block;width:100%"><div style="display:flex;justify-content:space-between"><span>${new Date(2026,x.month-1,1).toLocaleDateString(lang()==="en"?"en-US":lang()==="ru"?"ru-RU":"az-AZ",{month:"short"})}</span><b>${fmt(x.count)}</b></div><div class="mu26-story-bar"><i style="width:${Math.max(2,x.count/max*100)}%"></i></div></div>`).join("")}</div></div>`;
-    }
-    box.innerHTML = `<div><div class="mu26-story-logo">MUSIC UNIVERSE</div>${body}</div><div class="mu26-story-footer">MUSIC UNIVERSE · 2026 · ${esc(location.host)}</div>`;
-    $("mu26-slide-count").textContent = `${L("slide")} ${slideIndex+1} / ${slides.length}`;
-    $("mu26-wrapped-note").textContent = [wrapped.warning,L("note")].filter(Boolean).join(" ");
+    const sc = buildScenes(wrapped)[slideIndex], box = $("mu26-story");
+    box.style.color = sc.ink; box.style.background = sc.bg;
+    stage().innerHTML = sceneToSvg(sc);
+    $("mu26-progress").innerHTML = Array.from({ length:SLIDES }, (_, i) => `<i class="${i <= slideIndex ? "done" : ""}"></i>`).join("");
+    $("mu26-slide-count").textContent = `${L("slide")} ${slideIndex + 1} / ${SLIDES}`;
+    $("mu26-wrapped-note").textContent = noteText(wrapped);
+    if (slideIndex === 0 || slideIndex === 6) runCountUp(); else cancelAnimationFrame(countAnim);
   }
   async function openWrapped() {
-    modal.classList.add("open"); $("mu26-story").innerHTML = `<div><div class="mu26-story-logo">MUSIC UNIVERSE</div><div class="mu26-story-title">${esc(L("wrappedLoading"))}</div></div>`;
+    modal.classList.add("open");
+    showMessage(`<div><b>MUSIC UNIVERSE</b><span>${esc(L("wrappedLoading"))}</span></div>`);
     try {
+      await ensureFonts();
       wrapped = await getWrappedData();
-      if (!wrapped.total) { $("mu26-story").innerHTML = `<div><div class="mu26-story-logo">MUSIC UNIVERSE</div><div class="mu26-story-title">${esc(L("noWrapped"))}</div><p>${esc(L("note"))}</p></div>`; $("mu26-slide-count").textContent = ""; return; }
+      if (!wrapped.total) { showMessage(`<div><b>MUSIC UNIVERSE</b><span>${esc(L("noWrapped"))}</span></div>`); $("mu26-wrapped-note").textContent = L("noteMeasured") + " " + L("noteLocal"); return; }
       slideIndex = 0; renderStorySlide();
-    } catch (e) { $("mu26-story").textContent = L("searchFail"); console.warn("[MU2026] wrapped",e); }
+      modal.querySelector(".mu26-dialog").focus({ preventScroll:true });
+    } catch (e) { showMessage(`<div><span>${esc(L("searchFail"))}</span></div>`); console.warn("[MU2026] wrapped", e); }
   }
-  function closeWrapped() { modal.classList.remove("open"); }
+  function closeWrapped() { modal.classList.remove("open"); cancelAnimationFrame(countAnim); }
   modal.addEventListener("click", e => { if (e.target === modal) closeWrapped(); });
   document.addEventListener("keydown", e => { if (!modal.classList.contains("open")) return; if (e.key === "Escape") closeWrapped(); if (e.key === "ArrowRight") changeSlide(1); if (e.key === "ArrowLeft") changeSlide(-1); });
-  function changeSlide(dir) { if (!wrapped) return; slideIndex = (slideIndex + dir + 6) % 6; renderStorySlide(); }
+  function changeSlide(dir) { if (!wrapped) return; slideIndex = (slideIndex + dir + SLIDES) % SLIDES; renderStorySlide(); }
+  // Sürüşdürmə (swipe)
+  { let sx = null;
+    const box = $("mu26-story");
+    box.addEventListener("pointerdown", e => { sx = e.clientX; });
+    box.addEventListener("pointerup", e => { if (sx == null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) { e.preventDefault(); changeSlide(dx < 0 ? 1 : -1); box.dataset.swiped = "1"; setTimeout(() => delete box.dataset.swiped, 50); } });
+    box.addEventListener("click", e => { if (box.dataset.swiped) e.stopPropagation(); }, true);
+  }
 
-  async function imageForCanvas(url) {
-    if (!url) return null;
-    return new Promise(resolve => { const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => resolve(im); im.onerror = () => resolve(null); im.src = url; setTimeout(()=>resolve(null),3000); });
-  }
-  function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
-    const words = String(text || "").split(/\s+/); let line = "", lines = 0;
-    for (const word of words) {
-      const test = line ? line + " " + word : word;
-      if (ctx.measureText(test).width > maxWidth && line) { ctx.fillText(line,x,y); y += lineHeight; line=word; if (++lines >= maxLines) return y; }
-      else line=test;
-    }
-    if (line && lines < maxLines) { ctx.fillText(line,x,y); y += lineHeight; }
-    return y;
-  }
-  async function drawSlideCanvas(index, canvas) {
-    try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (_) {}
-    const W=1080,H=1920,ctx=canvas.getContext("2d"); canvas.width=W; canvas.height=H;
-    const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,"#111a34"); g.addColorStop(.55,"#352451"); g.addColorStop(1,"#703b5c"); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-    const glow=ctx.createRadialGradient(900,180,5,900,180,720); glow.addColorStop(0,"rgba(238,202,130,.36)"); glow.addColorStop(1,"rgba(238,202,130,0)"); ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle="#ead59f"; ctx.font="800 34px 'Plus Jakarta Sans',Arial,sans-serif"; ctx.fillText("MUSIC UNIVERSE",76,105);
-    ctx.fillStyle="rgba(255,255,255,.68)"; ctx.font="600 23px Arial,sans-serif"; ctx.fillText(lang()==="en"?"YOUR 2026 MUSIC RECAP":lang()==="ru"?"ВАШ МУЗЫКАЛЬНЫЙ ИТОГ 2026":"2026-CI İLİN MUSİQİ XÜLASƏN",76,155);
-    const d=wrapped, slides=getSlides(d), s=slides[index];
-    const white="#ffffff", mute="rgba(255,255,255,.76)", accent="#edce8b";
-    if (index===0) {
-      ctx.fillStyle=white; ctx.font="800 86px 'Plus Jakarta Sans',Arial,sans-serif"; wrapText(ctx,lang()==="en"?"Your year sounded like this.":lang()==="ru"?"Так звучал ваш год.":"Sənin ilin belə səsləndi.",76,480,900,100,3);
-      ctx.fillStyle=accent; ctx.font="800 190px 'Plus Jakarta Sans',Arial,sans-serif"; ctx.fillText(fmt(d.total),76,930);
-      ctx.fillStyle=mute; ctx.font="600 48px Arial,sans-serif"; ctx.fillText(L("plays"),82,1010);
-      ctx.fillStyle=white; ctx.font="800 75px 'Plus Jakarta Sans',Arial,sans-serif"; wrapText(ctx,formatDuration(d.durationMs),76,1260,900,88,2);
-      ctx.fillStyle=mute; ctx.font="600 40px Arial,sans-serif"; ctx.fillText(L("duration"),82,1380);
-    } else if (index===1) {
-      ctx.fillStyle=accent; ctx.font="700 33px Arial,sans-serif"; ctx.fillText(L("topSong").toUpperCase(),76,360);
-      const song=s.song;
-      if (song) {
-        const im=await imageForCanvas("https://img.youtube.com/vi/"+song.videoId+"/hqdefault.jpg");
-        if (im) { ctx.save(); const x=76,y=470,w=900,h=506; ctx.beginPath(); if (typeof ctx.roundRect === "function") ctx.roundRect(x,y,w,h,36); else ctx.rect(x,y,w,h); ctx.clip(); const scale=Math.max(w/im.width,h/im.height); ctx.drawImage(im,x+(w-im.width*scale)/2,y+(h-im.height*scale)/2,im.width*scale,im.height*scale); ctx.restore(); }
-        ctx.fillStyle=white; ctx.font="800 74px 'Plus Jakarta Sans',Arial,sans-serif"; wrapText(ctx,song.title,76,1110,900,88,3);
-        ctx.fillStyle=mute; ctx.font="600 43px Arial,sans-serif"; wrapText(ctx,song.artist||L("noArtist"),76,1390,900,54,2);
-        ctx.fillStyle=accent; ctx.font="800 88px Arial,sans-serif"; ctx.fillText(fmt(song.count)+"×",76,1650);
-      } else { ctx.fillStyle=white; ctx.font="700 58px Arial"; ctx.fillText(L("noSong"),76,600); }
-    } else if (index===2) {
-      ctx.fillStyle=accent; ctx.font="700 33px Arial,sans-serif"; ctx.fillText(L("topArtist").toUpperCase(),76,420);
-      const artist=s.artist;
-      ctx.fillStyle=white; ctx.font="800 105px 'Plus Jakarta Sans',Arial,sans-serif"; wrapText(ctx,artist?.name||L("noArtist"),76,790,900,122,4);
-      if (artist) { ctx.fillStyle=accent; ctx.font="800 120px Arial,sans-serif"; ctx.fillText(fmt(artist.count),76,1320); ctx.fillStyle=mute; ctx.font="600 45px Arial,sans-serif"; ctx.fillText(L("plays"),82,1400); }
-    } else if (index===3) {
-      ctx.fillStyle=accent; ctx.font="700 33px Arial,sans-serif"; ctx.fillText(L("top5").toUpperCase(),76,340);
-      const arr=d.topSongs;
-      for (let i=0;i<Math.max(arr.length,1);i++) {
-        const y=500+i*245, item=arr[i]; if (!item) continue;
-        ctx.fillStyle=accent; ctx.font="800 58px Arial,sans-serif"; ctx.fillText(String(i+1).padStart(2,"0"),76,y);
-        ctx.fillStyle=white; ctx.font="700 43px 'Plus Jakarta Sans',Arial,sans-serif"; wrapText(ctx,item.title,190,y,790,54,2);
-        ctx.fillStyle=mute; ctx.font="500 28px Arial,sans-serif"; ctx.fillText(fmt(item.count)+" ×",190,y+118);
-      }
-      if (!arr.length) { ctx.fillStyle=white; ctx.font="600 48px Arial"; ctx.fillText(L("noSong"),76,540); }
-    } else if (index===4) {
-      ctx.fillStyle=accent; ctx.font="700 33px Arial,sans-serif"; ctx.fillText((lang()==="en"?"TOP 5 ARTISTS":lang()==="ru"?"ТОП-5 ИСПОЛНИТЕЛЕЙ":"TOP 5 İFAÇI").toUpperCase(),76,340);
-      const arr=d.topArtists.slice(0,5);
-      for (let i=0;i<arr.length;i++) { const y=520+i*240; ctx.fillStyle=accent; ctx.font="800 58px Arial,sans-serif"; ctx.fillText(String(i+1).padStart(2,"0"),76,y); ctx.fillStyle=white; ctx.font="700 48px 'Plus Jakarta Sans',Arial,sans-serif"; wrapText(ctx,arr[i].name,190,y,790,58,2); ctx.fillStyle=mute; ctx.font="500 30px Arial,sans-serif"; ctx.fillText(fmt(arr[i].count)+" · "+L("plays"),190,y+112); }
-      if (!arr.length) { ctx.fillStyle=white; ctx.font="600 48px Arial"; ctx.fillText(L("noArtist"),76,540); }
-    } else {
-      ctx.fillStyle=accent; ctx.font="700 33px Arial,sans-serif"; ctx.fillText(L("monthly").toUpperCase(),76,340);
-      const max=Math.max(1,...d.months.map(x=>x.count));
-      d.months.forEach((m,i)=>{ const x=76+i*80, y0=1310, h=690*m.count/max; ctx.fillStyle="rgba(255,255,255,.13)"; ctx.fillRect(x,y0-690,45,690); ctx.fillStyle=accent; ctx.fillRect(x,y0-h,45,h); ctx.fillStyle=mute; ctx.font="500 20px Arial"; ctx.save(); ctx.translate(x+22,y0+38); ctx.rotate(-Math.PI/3); ctx.fillText(String(m.month).padStart(2,"0"),0,0); ctx.restore(); });
-      ctx.fillStyle=white; ctx.font="700 50px 'Plus Jakarta Sans',Arial,sans-serif"; ctx.fillText(L("activeDay"),76,570); ctx.fillStyle=accent; ctx.font="700 47px Arial"; wrapText(ctx,d.activeDay,76,640,900,60,2);
-      ctx.fillStyle=white; ctx.font="700 50px 'Plus Jakarta Sans',Arial,sans-serif"; ctx.fillText(L("activeHour"),76,850); ctx.fillStyle=accent; ctx.font="700 47px Arial"; ctx.fillText(d.activeHour,76,920);
-    }
-    ctx.fillStyle="rgba(255,255,255,.62)"; ctx.font="500 25px Arial,sans-serif"; ctx.fillText("musicuniverse · " + location.host,76,1830);
-    ctx.fillStyle="rgba(255,255,255,.42)"; ctx.font="500 20px Arial,sans-serif"; ctx.fillText(lang()==="en"?"2026 · DATA FROM THIS DEVICE":lang()==="ru"?"2026 · ДАННЫЕ С ЭТОГО УСТРОЙСТВА":"2026 · BU CİHAZDAKI MƏLUMATLAR",76,1870);
-    return canvas;
-  }
   async function canvasBlob(index) {
-    const c=document.createElement("canvas"); await drawSlideCanvas(index,c);
-    return await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(new Error("PNG export failed")),"image/png"));
+    const c = document.createElement("canvas"); await drawSlideCanvas(index, c);
+    return await new Promise((resolve, reject) => c.toBlob(b => b ? resolve(b) : reject(new Error("PNG export failed")), "image/png"));
   }
-  function downloadBlob(blob,name) { const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000); }
-  async function downloadSlide() { try { const b=await canvasBlob(slideIndex);downloadBlob(b,`music-universe-wrapped-2026-${slideIndex+1}.png`); } catch(e) { console.warn(e); toast(L("searchFail")); } }
+  function downloadBlob(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
+  async function downloadSlide() { try { const b = await canvasBlob(slideIndex); downloadBlob(b, `music-universe-wrapped-2026-${slideIndex + 1}.png`); } catch (e) { console.warn(e); toast(L("searchFail")); } }
   async function shareSlide() {
     try {
-      const b=await canvasBlob(slideIndex),file=new File([b],`music-universe-wrapped-2026-${slideIndex+1}.png`,{type:"image/png"});
-      if (navigator.canShare && navigator.canShare({files:[file]}) && navigator.share) await navigator.share({files:[file],title:L("wrapped"),text:"Music Universe Wrapped 2026"});
-      else downloadBlob(b,`music-universe-wrapped-2026-${slideIndex+1}.png`);
-    } catch(e) { if (e.name !== "AbortError") { console.warn(e); toast(L("searchFail")); } }
+      const b = await canvasBlob(slideIndex), file = new File([b], `music-universe-wrapped-2026-${slideIndex + 1}.png`, { type:"image/png" });
+      if (navigator.canShare && navigator.canShare({ files:[file] }) && navigator.share) await navigator.share({ files:[file], title:L("wrapped"), text:"Music Universe Wrapped 2026" });
+      else downloadBlob(b, `music-universe-wrapped-2026-${slideIndex + 1}.png`);
+    } catch (e) { if (e.name !== "AbortError") { console.warn(e); toast(L("searchFail")); } }
   }
-  async function downloadAll() { for (let i=0;i<6;i++) { const b=await canvasBlob(i); downloadBlob(b,`music-universe-wrapped-2026-${i+1}.png`); await new Promise(r=>setTimeout(r,350)); } }
+  async function downloadAll() { for (let i = 0; i < SLIDES; i++) { const b = await canvasBlob(i); downloadBlob(b, `music-universe-wrapped-2026-${i + 1}.png`); await new Promise(r => setTimeout(r, 350)); } }
   async function downloadWholeStory() {
-    const out=document.createElement("canvas"); out.width=1080; out.height=1920*6;
-    const ctx=out.getContext("2d");
-    for (let i=0;i<6;i++) { const page=document.createElement("canvas"); await drawSlideCanvas(i,page); ctx.drawImage(page,0,i*1920); }
-    const blob=await new Promise((resolve,reject)=>out.toBlob(b=>b?resolve(b):reject(new Error("PNG export failed")),"image/png"));
-    downloadBlob(blob,"music-universe-wrapped-2026-full.png");
+    const out = document.createElement("canvas"); out.width = W; out.height = H * SLIDES;
+    const ctx = out.getContext("2d");
+    for (let i = 0; i < SLIDES; i++) { const page = document.createElement("canvas"); await drawSlideCanvas(i, page); ctx.drawImage(page, 0, i * H); }
+    const blob = await new Promise((resolve, reject) => out.toBlob(b => b ? resolve(b) : reject(new Error("PNG export failed")), "image/png"));
+    downloadBlob(blob, "music-universe-wrapped-2026-full.png");
+  }
+
+  // Əsas səhifədəki Wrapped kartında qısa nəticə
+  async function refreshTeaser() {
+    const el = $("mu26-wteaser"); if (!el) return;
+    try {
+      const d = await getWrappedData();
+      if (!d.total) { el.textContent = ""; return; }
+      el.innerHTML = `${esc(fmt(toMin(d.durationMs)))}<small>${esc(L("minutesWord"))}${d.estimatedPlays ? " · " + esc(L("approx")) : ""} · ${esc(fmt(d.total))} ${esc(L("plays").toLowerCase())}</small>`;
+    } catch (_) {}
   }
 
   document.addEventListener("click", async e => {
@@ -698,7 +1145,7 @@
     if (modal.classList.contains("open") && wrapped) renderStorySlide();
   });
   window.MU2026 = {
-    version:"1.0.0",
+    version:"1.1.0",
     search:runSearch,
     loadCategory,
     openWrapped,

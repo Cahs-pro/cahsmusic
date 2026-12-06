@@ -1,7 +1,7 @@
 {
   "name": "music-universe",
   "version": "5.2.0",
-  "description": "Music Universe — YouTube music PWA",
+  "description": "Music Universe \u2014 YouTube music PWA",
   "engines": {
     "node": ">=18"
   },
@@ -9,6 +9,7 @@
     "firebase-admin": "^12.1.0"
   },
   "scripts": {
-    "check": "node scripts/verify-project.js"
+    "check": "node scripts/verify-project.js",
+    "test:radio": "node scripts/test-radio.js"
   }
 }

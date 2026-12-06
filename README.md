@@ -18,7 +18,7 @@
 - **Personal listening report:** a chart of the last 7 days, listening by hour, top artists, and a day streak
 - **Accessibility:** full keyboard control (?, Space, ←→, ↑↓, N, P, M, S, R, Y lyrics, A radio, O room, B leaderboard, G badges), screen reader labels, and high-contrast and large-text modes
 - **Lyrics:** the lyrics of the current song with one click from the player (LRCLIB)
-- **Radio / smart mix:** when a song ends, similar songs play automatically
+- **Radio / smart mix:** when a song ends, a similar song plays automatically. Candidates come from YouTube's own Mix, the "up next" list and an artist search, are scored server-side, and are re-ranked in the browser with your own listening taste, artist variety and skip signals (see "Radio" below)
 - **Room reactions:** floating emoji (❤️🔥👏😂🎉) while listening together
 - **Weekly leaderboard:** this week's listening ranking among friends
 - **Shared playlists:** invite friends with a link, and everyone can add songs
@@ -82,9 +82,23 @@ For the best-supported search, set `YT_API_KEY` as a **Vercel server-side enviro
 
 The Popular category is ordered by YouTube view count where supported. It is **not** represented as an official global chart. Music genre is not inferred for Wrapped because the stored listening records do not contain a verified genre field.
 
-### Wrapped data coverage
+### Wrapped data coverage and minutes
 
-Wrapped filters events to local timestamps in calendar year 2026. It uses the existing `MUreport` event log and adds actual active-player-time measurements to `MU2026` from this update onward. Old history entries do not contain reliable listening duration; that duration is reported as unavailable rather than estimated. The legacy event log may itself be incomplete if it was seeded from the older, limited recent-history list. Data remains local to the device; clearing browser site data removes it.
+Wrapped filters events to local timestamps in calendar year 2026. It reads the existing `MUreport` play log and the `MU2026` measurements, and shows **minutes on every slide**:
+
+- **Measured minutes:** from this update onward the app measures real player time per play (elapsed wall-clock time while a song is actually playing, so throttled background timers do not lose time).
+- **Estimated minutes:** older plays have no stored duration. Their minutes are estimated with your own measured average per play (when at least 5 plays were measured), otherwise 3.5 minutes per play (the same convention the profile page uses). Estimated totals are always marked "estimated" and the breakdown "measured + estimated" is shown on the first slide.
+- **Time on the site:** a separate daily counter in the `MU2026use` IndexedDB database. It counts time while the tab is visible and you have interacted in the last 5 minutes, or while music plays in the background. It starts with this update; the slide shows the date it has been measured since.
+
+The legacy event log may itself be incomplete if it was seeded from the older, limited recent-history list. Data stays on the device; clearing browser site data removes it. `MU2026use` is included in the JSON backup, the "My Data" export and "delete all data". Music genre is not inferred because no verified genre field is stored.
+
+The slides are drawn from one scene description (1080x1920) by two renderers: SVG on screen and canvas for the PNG export, so the shared image is identical to what you see. The service worker does not intercept CORS-mode requests to YouTube thumbnails, otherwise the cached opaque copy would make the PNG export lose the covers.
+
+### Radio
+
+`api/related.js` fetches three sources in parallel (YouTube Mix `list=RD<id>`, the watch-page "up next" list, a search for the same artist), rejects non-songs (mixes, compilations, covers, reactions, 1-hour loops, other uploads of the same song) and scores the rest: source rank, agreement between sources, same artist, script/language affinity and duration. `extras.js` then re-ranks with the listener's taste (last 180 days of plays, likes), avoids repeating songs and artists, uses the last three songs as context, penalises artists you skipped within 30 seconds, and chooses weighted-randomly among the best few instead of always the first. Without network it falls back to your likes and the built-in catalog. With radio on, "Next" at the end of the list continues the radio.
+
+Run `npm run test:radio` for the offline tests (YouTube pages are faked). Live YouTube parsing cannot be verified offline: it depends on YouTube's page structure, like the existing search endpoint.
 
 ### Firebase files are supplied separately
 
@@ -99,14 +113,14 @@ JavaScript syntax and JSON configuration are checked in the packaged project. Li
 ### Service worker cache behavior
 
 `sw.js` implements the PWA cache directly (no separate cache package is required):
-- **Precache on install:** core HTML/JS/CSS-independent assets and icons are saved in the `mu-shell-v54` cache. The separately supplied `/firebase-config.js` is optional and is cached only when present.
-- **Runtime cache:** same-origin static requests use stale-while-revalidate (`mu-runtime-v54`): cached content is returned immediately while a fresh response updates the cache.
+- **Precache on install:** core HTML/JS/CSS-independent assets and icons are saved in the `mu-shell-v56` cache. The separately supplied `/firebase-config.js` is optional and is cached only when present.
+- **Runtime cache:** same-origin static requests use stale-while-revalidate (`mu-runtime-v56`): cached content is returned immediately while a fresh response updates the cache.
 - **Navigation:** pages use network-first; when offline, the worker returns the saved page or `/index.html`.
 - **Images / fonts / CDN:** YouTube thumbnails, web fonts, and approved script CDNs use cache-first strategies with entry limits.
 - **Not cached:** `/api/*`, Firebase/Google API traffic, YouTube player pages, video streams, and other live external requests remain network-only.
-- **Updates:** cache names include `v54`; activating the new worker deletes older `mu-*` caches and claims open tabs.
+- **Updates:** cache names include `v56`; activating the new worker deletes older `mu-*` caches and claims open tabs.
 
-To confirm it is active, open DevTools → Application → Service Workers and check that `/sw.js` is activated. Then open Application → Cache Storage and look for `mu-shell-v54`, `mu-runtime-v54`, `mu-images-v54`, `mu-fonts-v54`, and `mu-cdn-v54`. For a practical test, load the site once online, enable Offline in DevTools → Network, then reload the app. The app shell should load from cache; live search, Firebase sign-in/sync, and YouTube playback still need an internet connection.
+To confirm it is active, open DevTools → Application → Service Workers and check that `/sw.js` is activated. Then open Application → Cache Storage and look for `mu-shell-v56`, `mu-runtime-v56`, `mu-images-v56`, `mu-fonts-v56`, and `mu-cdn-v56`. For a practical test, load the site once online, enable Offline in DevTools → Network, then reload the app. The app shell should load from cache; live search, Firebase sign-in/sync, and YouTube playback still need an internet connection.
 
 
 ## Deployment checklist

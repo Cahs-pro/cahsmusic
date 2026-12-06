@@ -250,7 +250,7 @@ body.mu-off #npw{top:calc(var(--nav) + 38px)}
   }
 
   async function readWrappedBackupData() {
-    const result = { reportEvents: [], trackedEvents: [] };
+    const result = { reportEvents: [], trackedEvents: [], usageDays: [] };
     if (typeof Dexie === "undefined") return result;
     let report = null, tracked = null;
     try {
@@ -265,7 +265,15 @@ body.mu-off #npw{top:calc(var(--nav) + 38px)}
       result.trackedEvents = await tracked.events.toArray().catch(() => []);
     } catch (e) { console.warn("[backup] MU2026 export", e); }
     finally { try { tracked?.close(); } catch (_) {} }
+    let usage = null;
+    try {
+      usage = new Dexie("MU2026use");
+      usage.version(1).stores({ days: "&day" });
+      result.usageDays = await usage.days.toArray().catch(() => []);
+    } catch (e) { console.warn("[backup] MU2026use export", e); }
+    finally { try { usage?.close(); } catch (_) {} }
     return {
+      usageDays: result.usageDays.slice(-800).map(x => ({ day:String(x.day), siteMs:Math.max(0,Math.min(86400000,Number(x.siteMs)||0)), listenMs:Math.max(0,Math.min(86400000,Number(x.listenMs)||0)) })),
       reportEvents: result.reportEvents.slice(-20000).map(x => ({ ts:x.ts, videoId:x.videoId, title:clip(x.title,200), artist:clip(x.artist,120) })),
       trackedEvents: result.trackedEvents.slice(-20000).map(x => ({ ts:x.ts, videoId:x.videoId, title:clip(x.title,200), artist:clip(x.artist,120), listenedMs:Math.max(0,Math.min(86400000,Number(x.listenedMs)||0)) }))
     };
@@ -297,6 +305,18 @@ body.mu-off #npw{top:calc(var(--nav) + 38px)}
         await tracked.events.add({ ts:Number(x.ts), videoId:x.videoId, title:clip(x.title,200), artist:clip(x.artist,120), listenedMs:Math.max(0,Math.min(86400000,Number(x.listenedMs)||0)) }); have.add(key);
       }
     } finally { try { tracked?.close(); } catch (_) {} }
+    // Saytda keçirilən vaxt: təkrar idxalda ikiqat sayılmasın deyə hər gün üçün böyük dəyər saxlanılır.
+    let usage = null;
+    try {
+      usage = new Dexie("MU2026use");
+      usage.version(1).stores({ days: "&day" });
+      await usage.open();
+      for (const x of (Array.isArray(data.usageDays) ? data.usageDays : []).slice(-800)) {
+        if (!x || !/^\d{4}-\d\d-\d\d$/.test(String(x.day))) continue;
+        const have = await usage.days.get(x.day);
+        await usage.days.put({ day:x.day, siteMs:Math.max(Number(have?.siteMs) || 0, Math.min(86400000, Number(x.siteMs) || 0)), listenMs:Math.max(Number(have?.listenMs) || 0, Math.min(86400000, Number(x.listenMs) || 0)) });
+      }
+    } finally { try { usage?.close(); } catch (_) {} }
   }
 
   async function exportBackup() {
