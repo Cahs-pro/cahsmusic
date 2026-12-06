@@ -73,6 +73,9 @@
     noteMeasured: "Минуты — это реальное время плеера, измеренное приложением.", noteEstimated: "Для прослушиваний до начала измерения длительность оценена по средней длине песни (пометка «примерно»).",
     noteSite: "Время на сайте измеряется с {date}.", noteSiteNew: "Измерение времени на сайте началось с этого обновления.", noteLocal: "Данные хранятся только на этом устройстве; удалённые записи не восстановить."
   });
+  Object.assign(t.az, { holidaySub: "Yeni il musiqisi, günün mahnısı və bayram kolleksiyaları", countdown: "2027-yə qalan", themeOn: "Qar effektini aç", themeOff: "Qar effektini söndür", evHappy: "Yeni iliniz mübarək! 2027 başladı" });
+  Object.assign(t.en, { holidaySub: "New Year music, a song of the day and festive collections", countdown: "Until 2027", themeOn: "Turn snow on", themeOff: "Turn snow off", evHappy: "Happy New Year! 2027 is here" });
+  Object.assign(t.ru, { holidaySub: "Новогодняя музыка, песня дня и праздничные подборки", countdown: "До 2027", themeOn: "Включить снег", themeOff: "Выключить снег", evHappy: "С Новым годом! 2027 наступил" });
   const L = k => (TBL[lang()] || TBL.az)[k] ?? TBL.az[k] ?? k;
   const fmt = n => new Intl.NumberFormat(lang() === "ru" ? "ru-RU" : lang() === "en" ? "en-US" : "az-AZ").format(Math.max(0, Number(n) || 0));
 
@@ -89,26 +92,50 @@
   .mu26-card h2,.mu26-card h3{font-family:var(--fh);margin:0;color:var(--tx);letter-spacing:-.025em}
   .mu26-card p{color:var(--t2);font-size:.78rem;line-height:1.55;margin:7px 0 0}
   .mu26-kicker{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--g);margin-bottom:7px}
-  .mu26-holiday{background:radial-gradient(circle at 85% 12%,rgba(232,197,112,.23),transparent 36%),linear-gradient(120deg,#171c2b,#27233b 55%,#4a2e38);border-color:rgba(226,193,125,.34);color:#fff}
-  .mu26-holiday h2,.mu26-holiday h3{color:#fff}.mu26-holiday p{color:#e0d9d5}
-  .mu26-holiday .mu26-kicker{color:#ead29b}
-  .mu26-countdown{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 15px}
-  .mu26-countdown span{min-width:55px;padding:8px 10px;border:1px solid rgba(255,255,255,.17);border-radius:12px;background:rgba(255,255,255,.07);text-align:center;font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
-  .mu26-countdown small{display:block;color:#d5c7b5;font-size:.55rem;font-weight:600;text-transform:uppercase;margin-top:1px}
+  .mu26-holiday{background:radial-gradient(circle at 90% -12%,rgba(30,215,96,.26),transparent 44%),radial-gradient(circle at 0% 115%,rgba(30,215,96,.12),transparent 42%),linear-gradient(135deg,#07130c,#040806 62%,#08170f);border-color:rgba(30,215,96,.34);color:#fff;padding-top:34px;box-shadow:0 14px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(30,215,96,.16)}
+  .mu26-hrow{display:flex;align-items:center;gap:14px}.mu26-hrow>div{min-width:0}
+  .mu26-tree{width:54px;height:54px;border-radius:16px;flex:none;display:grid;place-items:center;font-size:1.7rem;background:linear-gradient(135deg,#1ed760,#0e8f3e);box-shadow:0 8px 22px rgba(30,215,96,.35)}
+  .mu26-chip{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:50px;font:800 .6rem var(--fb);letter-spacing:.06em;vertical-align:middle;color:#03140a;background:#1ed760}
+  .mu26-lights{position:absolute;left:0;right:0;top:0;height:24px;display:flex;justify-content:space-around;pointer-events:none;border-top:2px solid rgba(30,215,96,.3)}
+  .mu26-lights i{width:8px;height:13px;margin-top:1px;border-radius:50% 50% 55% 55%;background:#1ed760;box-shadow:0 0 10px 2px rgba(30,215,96,.7);animation:mu26-twinkle 2.4s ease-in-out infinite}
+  .mu26-lights i:nth-child(4n+2){background:#b9f6ca;box-shadow:0 0 10px 2px rgba(185,246,202,.6);animation-delay:-.6s}
+  .mu26-lights i:nth-child(4n+3){background:#fff;box-shadow:0 0 10px 2px rgba(255,255,255,.55);animation-delay:-1.2s}
+  .mu26-lights i:nth-child(4n){background:#14a845;box-shadow:0 0 10px 2px rgba(20,168,69,.7);animation-delay:-1.8s}
+  @keyframes mu26-twinkle{0%,100%{opacity:1}50%{opacity:.3}}
+  .mu26-holiday h2,.mu26-holiday h3{color:#fff}.mu26-holiday p{color:#a9c4b4}
+  .mu26-holiday .mu26-kicker{color:#1ed760}
+  #mu26-evbar{position:fixed;top:0;left:0;right:0;height:32px;z-index:905;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 38px 0 12px;background:linear-gradient(90deg,#03140a,#0a2a16 50%,#03140a);border-bottom:1px solid rgba(30,215,96,.38);color:#d9f7e4;font:700 .68rem var(--fb);letter-spacing:.02em;overflow:hidden;white-space:nowrap}
+  #mu26-evbar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;opacity:.6;background:repeating-linear-gradient(90deg,#1ed760 0 14px,transparent 14px 22px,#b9f6ca 22px 30px,transparent 30px 38px);animation:mu26-run 5s linear infinite}
+  @keyframes mu26-run{to{background-position:38px 0}}
+  .mu26-evt{display:inline-flex;align-items:center;gap:6px;color:#fff}
+  .mu26-evc{display:inline-flex;align-items:center;gap:2px}
+  .mu26-evc b{margin-left:6px;padding:1px 6px;border-radius:6px;font:800 .78rem var(--fh);font-variant-numeric:tabular-nums;color:#1ed760;background:rgba(30,215,96,.12);border:1px solid rgba(30,215,96,.28)}
+  .mu26-evc i{font-style:normal;margin-left:3px;font-size:.58rem;font-weight:700;color:#8fb09d;text-transform:uppercase}
+  .mu26-evx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:1rem;line-height:1;color:#8fb09d;background:transparent;border:0;cursor:pointer}.mu26-evx:hover{color:#fff;background:rgba(30,215,96,.18)}
+  body.mu-evbar{--evh:32px}
+  body.mu-evbar #topbar{top:var(--evh)}
+  body.mu-evbar #main{margin-top:var(--evh)}
+  body.mu-evbar #mobile-search-bar,body.mu-evbar #ham-menu{top:calc(var(--nav) + var(--evh))}
+  body.mu-evbar #ham-menu{max-height:calc(100vh - var(--nav) - var(--evh) - var(--pl))}
+  body.mu-evbar #npw{top:calc(var(--nav) + var(--evh) + 8px)}
+  body.mu-evbar .chatpanel{max-height:calc(100svh - var(--nav) - var(--evh) - var(--pl) - 80px)}
+  @media(max-width:420px){.mu26-evl{display:none}.mu26-evc i{font-size:.54rem}.mu26-evc b{margin-left:4px;padding:1px 4px}#mu26-evbar{gap:8px;padding-right:32px}}
+  .mu26-confetti{position:fixed;inset:0;z-index:9995;pointer-events:none;overflow:hidden}.mu26-confetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:mu26-conf linear forwards}
+  @keyframes mu26-conf{to{transform:translate3d(36px,112vh,0) rotate(720deg)}}
   .mu26-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-  .mu26-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:14px}
-  .mu26-event{min-height:112px;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px;text-align:left;background:rgba(255,255,255,.075);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:6px;transition:background .18s,transform .18s}
-  .mu26-event:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}.mu26-event span{font-size:1.1rem}.mu26-event b{font:700 .75rem var(--fh)}.mu26-event small{font-size:.62rem;line-height:1.4;color:#d6cabe}
+  .mu26-event-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+  .mu26-event{min-height:108px;border:1px solid rgba(30,215,96,.2);border-radius:16px;padding:13px;text-align:left;background:linear-gradient(160deg,rgba(30,215,96,.09),rgba(255,255,255,.02));color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:6px;transition:background .18s,transform .18s,border-color .18s}
+  .mu26-event:hover{background:linear-gradient(160deg,rgba(30,215,96,.2),rgba(255,255,255,.04));border-color:#1ed760;transform:translateY(-2px)}.mu26-event span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1.05rem;background:rgba(30,215,96,.15)}.mu26-event b{font:700 .78rem var(--fh)}.mu26-event small{font-size:.63rem;line-height:1.4;color:#8fb09d}
   .mu26-btn{border:1px solid var(--bd2);border-radius:10px;padding:9px 13px;background:var(--c3);color:var(--tx);font:700 .72rem var(--fb);cursor:pointer;transition:transform .18s,background .18s}
   .mu26-btn:hover{transform:translateY(-1px);background:var(--gd)}
   .mu26-btn.primary{background:var(--g);border-color:var(--g);color:#07110a}
-  .mu26-holiday .mu26-btn{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.2)}
-  .mu26-holiday .mu26-btn.primary{background:#e9ce91;color:#25202a;border-color:#e9ce91}
-  .mu26-wrapped{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px;background:#2B3BFF;border-color:rgba(255,255,255,.2);color:#fff;padding:22px;box-shadow:0 14px 34px rgba(43,59,255,.28)}
-  .mu26-wrapped h2{color:#fff;font-size:clamp(1.25rem,4.6vw,1.75rem);letter-spacing:-.03em}.mu26-wrapped p{color:rgba(255,255,255,.84);max-width:46ch}
-  .mu26-wrapped .mu26-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}.mu26-wrapped .mu26-btn.primary{background:#FFE14D;border-color:#FFE14D;color:#241C00}
-  .mu26-wbody{min-width:0}.mu26-wteaser{margin-top:12px;min-height:1.6rem;font:800 1.55rem/1 var(--fh);letter-spacing:-.03em;color:#FFE14D}.mu26-wteaser small{font:600 .72rem var(--fb);letter-spacing:0;color:rgba(255,255,255,.82);margin-left:7px}
-  .mu26-rec{width:108px;height:108px;border-radius:50%;flex:none;background:radial-gradient(circle,#2B3BFF 0 3.5%,#FFE14D 4% 21%,transparent 21.5%),repeating-radial-gradient(circle,#0A0F4D 0 3px,#151C73 3px 4px);box-shadow:0 8px 24px rgba(0,0,12,.38);animation:mu26-spin 14s linear infinite}
+  .mu26-holiday .mu26-btn{background:rgba(30,215,96,.1);color:#d9f7e4;border-color:rgba(30,215,96,.3)}.mu26-holiday .mu26-btn:hover{background:rgba(30,215,96,.2)}
+  .mu26-holiday .mu26-btn.primary{background:#1ed760;color:#03140a;border-color:#1ed760}
+  .mu26-wrapped{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 20px;background:radial-gradient(circle at 92% 18%,rgba(30,215,96,.28),transparent 46%),linear-gradient(135deg,#0a1a10,#040806);border-color:rgba(30,215,96,.34);color:#fff;padding:22px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+  .mu26-wrapped h2{color:#fff;font-size:clamp(1.25rem,4.6vw,1.75rem);letter-spacing:-.03em}.mu26-wrapped p{color:#a9c4b4;max-width:46ch}
+  .mu26-wrapped .mu26-btn{background:rgba(30,215,96,.1);border-color:rgba(30,215,96,.3);color:#d9f7e4}.mu26-wrapped .mu26-btn.primary{background:#1ed760;border-color:#1ed760;color:#03140a}
+  .mu26-wbody{min-width:0}.mu26-wteaser{margin-top:12px;min-height:1.6rem;font:800 1.55rem/1 var(--fh);letter-spacing:-.03em;color:#1ed760}.mu26-wteaser small{font:600 .72rem var(--fb);letter-spacing:0;color:#a9c4b4;margin-left:7px}
+  .mu26-rec{width:108px;height:108px;border-radius:50%;flex:none;background:radial-gradient(circle,#06140c 0 3.5%,#1ed760 4% 21%,transparent 21.5%),repeating-radial-gradient(circle,#03100a 0 3px,#0c2a18 3px 4px);box-shadow:0 8px 24px rgba(0,0,0,.5),0 0 0 1px rgba(30,215,96,.28);animation:mu26-spin 14s linear infinite}
   @keyframes mu26-spin{to{transform:rotate(360deg)}}
   .mu26-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:12px 0 18px}
   .mu26-genre{min-height:105px;text-align:left;padding:13px;border:1px solid var(--bd2);border-radius:15px;background:var(--c2);color:var(--tx);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;transition:transform .2s,border-color .2s;position:relative;overflow:hidden}
@@ -133,18 +160,25 @@
   .mu26-progress i{flex:1;height:3px;border-radius:3px;background:currentColor;opacity:.28;transition:opacity .2s}.mu26-progress i.done{opacity:.95}
   .mu26-tap{position:absolute;top:0;bottom:0;z-index:2;width:38%;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .mu26-tap.prev{left:0}.mu26-tap.next{right:0;width:62%}.mu26-tap:focus-visible{outline:3px solid currentColor;outline-offset:-6px;border-radius:20px}
-  .mu26-empty{height:100%;display:flex;align-items:center;justify-content:center;padding:28px;background:#2B3BFF;color:#fff;text-align:left}.mu26-empty div{display:grid;gap:14px}.mu26-empty b{font:800 .7rem var(--fh);letter-spacing:.19em;color:#FFE14D}.mu26-empty span{font:800 1.5rem/1.15 var(--fh);letter-spacing:-.03em}
+  .mu26-empty{height:100%;display:flex;align-items:center;justify-content:center;padding:28px;background:#06140c;color:#fff;text-align:left}.mu26-empty div{display:grid;gap:14px}.mu26-empty b{font:800 .7rem var(--fh);letter-spacing:.19em;color:#1ed760}.mu26-empty span{font:800 1.5rem/1.15 var(--fh);letter-spacing:-.03em}
   .mu26-story-controls{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px}.mu26-story-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .mu26-note{font-size:.65rem;line-height:1.5;color:var(--t3);margin:12px 2px 0}
   .mu26-snow{position:fixed;inset:0;z-index:9990;pointer-events:none;overflow:hidden}.mu26-flake{position:absolute;top:-24px;color:rgba(255,255,255,.76);font-size:10px;animation:mu26-fall linear infinite;text-shadow:0 0 8px rgba(255,255,255,.6)}
   @keyframes mu26-fall{to{transform:translate3d(40px,110vh,0) rotate(240deg)}}
-  body.mu-holiday{--g:#e6c77f;--gd:rgba(230,199,127,.13)}
-  body.mu-holiday .hero{border-color:rgba(230,199,127,.26)}
+  body.mu-holiday #topbar{border-bottom-color:rgba(30,215,96,.4)}
+  body.mu-holiday .hero{border-color:rgba(30,215,96,.34);box-shadow:0 12px 40px rgba(30,215,96,.1)}
   @media(max-width:900px){.mu26-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media(max-width:560px){.mu26-event-grid{grid-template-columns:1fr}.mu26-event{min-height:78px}.mu26-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mu26-genre{min-height:90px;padding:11px}.mu26-card{padding:15px;border-radius:17px}.mu26-modal{padding:7px}.mu26-dialog{padding:10px;border-radius:16px;max-height:96dvh}.mu26-story{height:min(calc(100dvh - 290px),780px);min-height:320px}.mu26-wrapped{padding:18px}.mu26-rec{width:76px;height:76px}.mu26-story-controls{flex-wrap:wrap}}
-  @media(prefers-reduced-motion:reduce){.mu26-genre,.mu26-btn{transition:none!important}.mu26-flake{display:none!important}.mu26-rec,.mu26-spin{animation:none!important}}
+  @media(prefers-reduced-motion:reduce){.mu26-genre,.mu26-btn{transition:none!important}.mu26-flake,.mu26-confetti{display:none!important}.mu26-lights i,#mu26-evbar:after{animation:none!important}.mu26-rec,.mu26-spin{animation:none!important}}
   `;
   document.head.appendChild(style);
+
+  // ── New Year event: 1 dekabr → 1 yanvar geri sayım; 1 yanvar bir gün təbrik ──
+  const eventStart = new Date(2026, 11, 1, 0, 0, 0, 0).getTime();
+  const eventEnd = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+  const partyEnd = new Date(2027, 0, 2, 0, 0, 0, 0).getTime();
+  const eventPhase = () => { const n = Date.now(); return n >= eventStart && n < eventEnd ? "count" : n >= eventEnd && n < partyEnd ? "party" : ""; };
+  const eventActive = () => !!eventPhase();
 
   const discover = $("page-discover");
   const hero = discover.querySelector(".hero");
@@ -155,11 +189,12 @@
   const icons = ["✦", "♫", "🎤", "🎸", "⚡", "♡", "🎻", "☁", "🌙", "🇦🇿"];
   const accents = ["rgba(231,193,114,.23)","rgba(234,115,170,.2)","rgba(176,115,235,.22)","rgba(235,119,90,.2)","rgba(84,191,220,.2)","rgba(236,114,153,.2)","rgba(204,179,120,.2)","rgba(98,165,202,.2)","rgba(225,144,75,.2)","rgba(65,168,135,.22)"];
   function renderHome() {
-    const active = Date.now() >= new Date(2026, 11, 1).getTime() && Date.now() < new Date(2027, 0, 1).getTime();
+    const active = eventActive();
     home.innerHTML = `
       ${active ? `<section class="mu26-card mu26-holiday mu26-season" aria-label="${esc(L("holiday"))}">
-        <div class="mu26-kicker">✦ MUSIC UNIVERSE EVENT · 2026/2027</div><h2>${esc(L("holiday"))}</h2><p>${esc(L("holidaySub"))}</p>
-        <div class="mu26-countdown" id="mu26-countdown" aria-live="polite"></div>
+        <div class="mu26-lights" aria-hidden="true">${"<i></i>".repeat(16)}</div>
+        <div class="mu26-hrow"><div class="mu26-tree" aria-hidden="true">🎄</div><div><div class="mu26-kicker">✦ MUSIC UNIVERSE EVENT <span class="mu26-chip">2026/2027</span></div><h2>${esc(L("holiday"))}</h2></div></div>
+        <p>${esc(L("holidaySub"))}</p>
         <div class="mu26-event-grid">
           <button class="mu26-event" data-mu-action="holiday-playlist"><span>🎄</span><b>${esc(L("holidayPlaylist"))}</b><small>${lang()==="en"?"Save a seasonal collection":lang()==="ru"?"Сохранить праздничную подборку":"Mövsümi kolleksiyanı saxla"}</small></button>
           <button class="mu26-event" data-mu-action="daily-song"><span>✨</span><b>${esc(L("dailySong"))}</b><small>${lang()==="en"?"Play today's selected track":lang()==="ru"?"Включить выбранную песню дня":"Bu günün seçilmiş mahnısını dinlə"}</small></button>
@@ -412,40 +447,76 @@
     } else if (!activeResults?.token) setStatus(activeResults?.status, activeResults?.category ? L("noMore") : "");
   }
 
-  // ── New Year event ──
-  const eventEnd = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
-  const eventStart = new Date(2026, 11, 1, 0, 0, 0, 0).getTime();
+  // ── New Year event: üst geri sayım zolağı, qar və konfeti ──
   let holidayCache = null;
-  let snowLayer = null;
-  function eventActive() { return Date.now() >= eventStart && Date.now() < eventEnd; }
-  function tickCountdown() {
-    const out = $("mu26-countdown");
-    if (!eventActive()) {
-      document.querySelectorAll(".mu26-season").forEach(x => x.remove());
-      disableHolidayTheme(); clearInterval(countdownTimer); return;
+  let snowLayer = null, evbar = null;
+  const ymd = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  const evDismissed = () => { try { return localStorage.getItem("mu_evbar_off") === ymd(); } catch (_) { return false; } };
+  function removeEvbar() { if (evbar) evbar.remove(); evbar = null; document.body.classList.remove("mu-evbar"); }
+  function evbarMarkup(ph) {
+    const lb = lang() === "ru" ? ["дн", "ч", "мин", "сек"] : lang() === "en" ? ["d", "h", "m", "s"] : ["gün", "saat", "dəq", "san"];
+    const close = `<button type="button" class="mu26-evx" data-mu-action="evbar-close" aria-label="${esc(L("close"))}">×</button>`;
+    if (ph === "party") return `<span class="mu26-evt">🎆 ${esc(L("evHappy"))} 🎉</span>${close}`;
+    return `<span class="mu26-evt">🎄 <span class="mu26-evl">${esc(L("countdown"))}</span></span><span class="mu26-evc">${lb.map((u, i) => `<b data-u="${i}">00</b><i>${u}</i>`).join("")}</span>${close}`;
+  }
+  function confetti() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    try { if (sessionStorage.getItem("mu_confetti")) return; sessionStorage.setItem("mu_confetti", "1"); } catch (_) {}
+    const wrap = document.createElement("div"); wrap.className = "mu26-confetti"; wrap.setAttribute("aria-hidden", "true");
+    const cols = ["#1ed760", "#b9f6ca", "#ffffff", "#14a845"];
+    for (let i = 0; i < 60; i++) {
+      const c = document.createElement("i");
+      c.style.left = (Math.random() * 100) + "%"; c.style.background = cols[i % cols.length];
+      c.style.animationDelay = (Math.random() * 1.2) + "s"; c.style.animationDuration = (2.4 + Math.random() * 2) + "s"; c.style.transform = "rotate(" + Math.floor(Math.random() * 360) + "deg)";
+      wrap.appendChild(c);
     }
-    if (!out) return;
+    document.body.appendChild(wrap); setTimeout(() => wrap.remove(), 7500);
+  }
+  function tickCountdown() {
+    const ph = eventPhase();
+    if (!ph) {
+      document.querySelectorAll(".mu26-season").forEach(x => x.remove());
+      removeEvbar(); disableHolidayTheme(false); clearInterval(countdownTimer); return;
+    }
+    if (evDismissed()) { removeEvbar(); return; }
+    if (!evbar) {
+      evbar = document.createElement("div"); evbar.id = "mu26-evbar"; evbar.setAttribute("role", "timer");
+      document.body.appendChild(evbar); document.body.classList.add("mu-evbar");
+    }
+    const key = ph + "|" + lang();
+    if (evbar.dataset.k !== key) { evbar.dataset.k = key; evbar.innerHTML = evbarMarkup(ph); }
+    if (ph === "party") { confetti(); return; }
     let ms = Math.max(0, eventEnd - Date.now());
     const days = Math.floor(ms / 86400000); ms %= 86400000;
     const hours = Math.floor(ms / 3600000); ms %= 3600000;
-    const mins = Math.floor(ms / 60000); const secs = Math.floor((ms % 60000) / 1000);
-    const labels = lang() === "ru" ? ["дней","часов","мин","сек"] : lang() === "en" ? ["days","hours","min","sec"] : ["gün","saat","dəq","san"];
-    out.innerHTML = [[days,labels[0]],[hours,labels[1]],[mins,labels[2]],[secs,labels[3]]].map(([n,l]) => `<span>${String(n).padStart(2,"0")}<small>${l}</small></span>`).join("");
+    const mins = Math.floor(ms / 60000), secs = Math.floor((ms % 60000) / 1000);
+    [days, hours, mins, secs].forEach((n, i) => { const el = evbar.querySelector('[data-u="' + i + '"]'); if (el) el.textContent = String(n).padStart(2, "0"); });
   }
   const countdownTimer = setInterval(tickCountdown, 1000); tickCountdown();
+  // Qar: bayram dövründə standart olaraq açıqdır; istifadəçi söndürsə yadda saxlanır
   function enableHolidayTheme() {
     if (!eventActive()) return;
     document.body.classList.add("mu-holiday"); try { localStorage.setItem("mu_holiday_theme", "1"); } catch (_) {}
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const weak = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
-    if (reduce || weak) return;
+    if (reduce) return;
     if (!snowLayer) {
       snowLayer = document.createElement("div"); snowLayer.className = "mu26-snow"; snowLayer.setAttribute("aria-hidden", "true"); document.body.appendChild(snowLayer);
-      for (let i=0;i<22;i++) { const f=document.createElement("span"); f.className="mu26-flake"; f.textContent=i%3===0?"✦":"•"; f.style.left=(Math.random()*100)+"%"; f.style.animationDuration=(9+Math.random()*12)+"s"; f.style.animationDelay=(-Math.random()*18)+"s"; f.style.opacity=(.3+Math.random()*.6).toFixed(2); snowLayer.appendChild(f); }
+      for (let i = 0; i < (weak ? 12 : 30); i++) {   // zəif cihazda az qar, amma bayram hissi itmir
+        const f = document.createElement("span"); f.className = "mu26-flake"; f.textContent = i % 3 === 0 ? "✦" : "•";
+        f.style.left = (Math.random() * 100) + "%"; f.style.fontSize = (8 + Math.random() * 10) + "px";
+        f.style.animationDuration = (9 + Math.random() * 12) + "s"; f.style.animationDelay = (-Math.random() * 18) + "s"; f.style.opacity = (.3 + Math.random() * .6).toFixed(2);
+        if (i % 4 === 0) f.style.color = "rgba(30,215,96,.85)";
+        snowLayer.appendChild(f);
+      }
     }
   }
-  function disableHolidayTheme() { document.body.classList.remove("mu-holiday"); try { localStorage.removeItem("mu_holiday_theme"); } catch (_) {} snowLayer?.remove(); snowLayer = null; }
-  try { if (localStorage.getItem("mu_holiday_theme") === "1" && eventActive()) enableHolidayTheme(); } catch (_) {}
+  function disableHolidayTheme(remember = true) {
+    document.body.classList.remove("mu-holiday");
+    if (remember) { try { localStorage.setItem("mu_holiday_theme", "0"); } catch (_) {} }
+    snowLayer?.remove(); snowLayer = null;
+  }
+  try { if (eventActive() && localStorage.getItem("mu_holiday_theme") !== "0") enableHolidayTheme(); } catch (_) {}
   async function holidayTracks(q) {
     const data = await cachedSearch(q, "US", "relevance", null);
     return (data.results || []).map(normalizeSong).filter(Boolean);
@@ -707,13 +778,13 @@
   ═══════════════════════════════════════════════════════════════ */
   const W = 1080, H = 1920, M = 76, SLIDES = 6;
   const FAM = "Poppins,'Plus Jakarta Sans',Arial,sans-serif";
-  const PAL = {
-    cobalt: { bg:"#2B3BFF", ink:"#FFFFFF", accent:"#FFE14D", disc:"#0A0F4D", groove:"rgba(255,255,255,.11)", soft:"rgba(255,255,255,.16)" },
-    coral:  { bg:"#FF5A47", ink:"#1E0B10", accent:"#FFFFFF", disc:"#1E0B10", groove:"rgba(255,255,255,.12)", soft:"rgba(30,11,16,.12)" },
-    mint:   { bg:"#6EF0C2", ink:"#04261B", accent:"#04261B", big:"#4EDDAA", soft:"rgba(4,38,27,.12)" },
-    lilac:  { bg:"#C9B8FF", ink:"#1A0F45", accent:"#1A0F45", soft:"rgba(26,15,69,.14)" },
-    lemon:  { bg:"#FFE14D", ink:"#241C00", accent:"#241C00", soft:"rgba(36,28,0,.14)" },
-    night:  { bg:"#0C0D2B", ink:"#FFFFFF", accent:"#FF5A47", bar:"#C9B8FF", soft:"rgba(255,255,255,.12)" }
+  const PAL = {   // klassik Music Universe: yaşıl + qara
+    cobalt: { bg:"#06140C", ink:"#FFFFFF", accent:"#1ED760", disc:"#030C07", groove:"rgba(30,215,96,.14)", soft:"rgba(30,215,96,.16)", dot:"rgba(30,215,96,.18)" },
+    coral:  { bg:"#1ED760", ink:"#03140A", accent:"#0B3D1F", disc:"#03140A", groove:"rgba(255,255,255,.14)", soft:"rgba(3,20,10,.14)", dot:"rgba(3,20,10,.14)" },
+    mint:   { bg:"#040906", ink:"#FFFFFF", accent:"#1ED760", big:"#0B2416", soft:"rgba(30,215,96,.14)", dot:"rgba(255,255,255,.13)" },
+    lilac:  { bg:"#0D2217", ink:"#EAFFF2", accent:"#1ED760", soft:"rgba(30,215,96,.16)", dot:"rgba(255,255,255,.13)" },
+    lemon:  { bg:"#14A845", ink:"#02100A", accent:"#02100A", soft:"rgba(2,16,10,.16)", dot:"rgba(2,16,10,.15)" },
+    night:  { bg:"#040906", ink:"#FFFFFF", accent:"#1ED760", bar:"#1B5233", soft:"rgba(255,255,255,.12)", dot:"rgba(255,255,255,.13)" }
   };
   const mctx = document.createElement("canvas").getContext("2d");
   function measure(str, weight, size) { mctx.font = `${weight} ${size}px ${FAM}`; return mctx.measureText(str).width; }
@@ -756,7 +827,13 @@
     const base = ch.normalize("NFD")[0];
     return /[A-Za-z]/.test(base) ? base.toUpperCase() : ch.toUpperCase();
   }
+  // Yeni il hissi: hər slaydda eyni yerdə yumşaq "qar" nöqtələri (ekran və PNG eyni görünsün deyə sabit təsadüfilik)
+  function snowDots(p, ops) {
+    let seed = 2027; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 30; i++) ops.push({ k:"circle", x:Math.round(rnd() * W), y:Math.round(200 + rnd() * (H - 420)), r:2 + Math.round(rnd() * 5), fill:p.dot });
+  }
   function chrome(p, ops) {
+    snowDots(p, ops);
     ops.push({ k:"text", x:M, y:148, lines:["MUSIC UNIVERSE"], size:28, weight:800, color:p.ink, alpha:.92, align:"left", lh:34, ls:5 });
     ops.push({ k:"text", x:W - M, y:148, lines:["2026"], size:28, weight:800, color:p.ink, alpha:.92, align:"right", lh:34, ls:3 });
     ops.push(txt({ x:M, y:1826, s:location.host, size:26, weight:600, color:p.ink, alpha:.64 }));
@@ -1095,6 +1172,7 @@
       document.body.classList.contains("mu-holiday") ? disableHolidayTheme() : enableHolidayTheme();
       b.textContent = document.body.classList.contains("mu-holiday") ? L("themeOff") : L("themeOn");
     }
+    if (action === "evbar-close") { try { localStorage.setItem("mu_evbar_off", ymd()); } catch (_) {} removeEvbar(); return; }
     if (action === "holiday-playlist") return createHolidayPlaylist();
     if (action === "daily-song") return playDailySong();
     if (action === "holiday-picks") return runSearch("New Year party holiday songs 2026 official audio");

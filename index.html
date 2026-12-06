@@ -329,6 +329,8 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
 .plname{font-family:var(--fh);font-weight:700;font-size:.85rem;margin-bottom:2px}
 .plcnt{font-size:.7rem;color:var(--t2)}
 .placts{display:flex;gap:5px}
+.plrow-liked{background:linear-gradient(120deg,rgba(30,215,96,.16),var(--c1) 70%);border-color:rgba(30,215,96,.32)}
+.plico-liked{background:linear-gradient(135deg,#1ed760,#0e8f3e);border-color:transparent;color:#03140a}
 .newpl{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:13px;font-size:.8rem;font-weight:700;color:var(--g);background:var(--gd);border:1.5px dashed rgba(30,215,96,.28);transition:all .2s}
 .newpl:hover{background:rgba(30,215,96,.18);border-color:var(--g)}
 
@@ -992,8 +994,6 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
       <div class="sh"><span class="dot"></span><span id="slbl">Nəticələr</span></div>
       <div class="grid" id="sgrid"></div>
     </div>
-    <div class="sh"><span class="dot"></span><span id="pop-lbl">Populyar Mahnılar</span></div>
-    <div class="grid" id="mgrid"></div>
     <div style="margin:30px 0 96px;text-align:center;font-size:.72rem;color:var(--t3);line-height:2">
       <a href="/terms" style="color:var(--t3);text-decoration:underline" data-i18n="terms">İstifadə Şərtləri</a> ·
       <a href="/privacy" style="color:var(--t3);text-decoration:underline" data-i18n="privacy">Məxfilik</a> ·
@@ -1414,6 +1414,9 @@ Object.assign(TX.az,{"close": "Bağla", "menu": "Menyu", "mainMenu": "Əsas meny
 Object.assign(TX.en,{"close": "Close", "menu": "Menu", "mainMenu": "Main menu", "search": "Search", "changeTheme": "Change theme", "notifications": "Notifications", "pages": "Pages", "appearance": "Appearance", "terms": "Terms of Use", "privacy": "Privacy", "copyright": "Copyright", "clear": "🗑 Clear", "chooseSong": "Select a song...", "back": "Back", "clearQueue": "Clear", "prevSong": "Previous song", "nextSong": "Next song", "playPause": "Play / Pause", "songPosition": "Song position", "downloadSong": "Download song", "shareSong": "Share song", "volume": "Volume", "moreOptions": "More options", "discover": "Discover", "off": "Off", "dark": "🌙 Dark", "light": "☀️ Light", "pickSongFirst": "⚠ Select a song first", "alreadyDownloaded": "📱 Already downloaded", "downloadDone": "✅ Downloaded!", "streamError": "❌ Stream error", "autoplayBlocked": "🔇 Autoplay is blocked — press play", "pressPlay": "🔇 Press play", "noInternet": "📵 No internet — download the song for offline listening", "offlinePlayError": "❌ Offline playback error", "genericError": "❌ Something went wrong. Please try again.", "browserCannotOpen": "Cannot open in {browser}", "browserDownloadHint": "Download the song and listen offline — supported in all browsers", "thisBrowser": "This browser", "songAlreadyDownloaded": "📱 “{title}” is already downloaded", "anotherDownloading": "⏳ Another song is downloading, please wait...", "songDownloading": "⬇ Downloading “{title}”...", "songDownloaded": "✅ “{title}” downloaded — you can listen offline!", "downloadFailed": "❌ Download failed — please try again shortly.", "enterId": "⚠ Enter an ID", "deleteConfirm": "Delete “{name}”?", "deleted": "🗑 “{name}” deleted", "songsCount": "{count} songs", "enterName": "⚠ Enter a name", "created": "✅ “{name}” created", "alreadyInPlaylist": "Already in the playlist", "addedToPlaylist": "✅ “{title}” added", "firebaseNotLoaded": "❌ Firebase failed to load", "firebaseConfig": "⚠ Complete the Firebase configuration", "enterEmail": "⚠ Enter an email", "cannotAddSelf": "⚠ You cannot add yourself", "requestAlreadySent": "⏳ Request already sent", "publishEmailIndex": "❌ Publish users → .indexOn → email in Firebase", "permissionError": "❌ Permission error — check Firebase Rules", "friendRequestFailed": "❌ Friend request was not sent. Please try again.", "nowFriends": "✅ {name} is now your friend!", "friend": "Friend", "rejected": "Declined.", "signInRequired": "Sign in", "selectFriend": "Select a friend", "messageSendFailed": "❌ Message was not sent. Please try again.", "anonymous": "Anonymous", "offline": "offline", "noFriends": "No friends yet.", "noRequests": "No pending requests.", "loading": "Loading...", "noMessages": "No messages yet 👋", "sayHello": "Say hello!", "messagesLoadFailed": "❌ Messages could not be loaded.", "checkFirebaseRules": "Check Firebase Rules", "vipContactToast": "📧 Contact for VIP: {email}", "subscriptionContact": "📧 For subscription: {email}", "cancelVipContact": "To cancel:", "historyDeleteConfirm": "Clear listening history?", "alreadyInQueue": "Already in the queue", "plays": "Plays", "minutes": "Minutes", "downloads": "Downloads", "topSongs": "Top Songs", "playCount": "{count} plays", "crossfadeSub": "Smooth transitions between songs", "eqOfflineSub": "For offline audio", "vipActiveShort": "VIP active", "premiumFeatures": "Premium features", "vipJoin": "Get VIP", "notifUnsupported": "Notifications are not supported in this browser", "notifEnabled": "✅ Notifications enabled", "notifDenied": "⚠ Permission denied", "updateReady": "🔄 Update ready — refresh the page", "installPrompt": "Add to your home screen and use offline", "install": "Install", "installed": "✅ Music Universe installed!", "iosInstall": "📲 Safari → Share → Add to Home Screen", "copyLinkManually": "Copy this link"});
 Object.assign(TX.ru,{"close": "Закрыть", "menu": "Меню", "mainMenu": "Главное меню", "search": "Поиск", "changeTheme": "Сменить тему", "notifications": "Уведомления", "pages": "Страницы", "appearance": "Оформление", "terms": "Условия использования", "privacy": "Конфиденциальность", "copyright": "Авторские права", "clear": "🗑 Очистить", "chooseSong": "Выберите песню...", "back": "Назад", "clearQueue": "Очистить", "prevSong": "Предыдущая песня", "nextSong": "Следующая песня", "playPause": "Играть / Пауза", "songPosition": "Позиция песни", "downloadSong": "Скачать песню", "shareSong": "Поделиться песней", "volume": "Громкость", "moreOptions": "Дополнительные параметры", "discover": "Открыть", "off": "Выкл.", "dark": "🌙 Тёмная", "light": "☀️ Светлая", "pickSongFirst": "⚠ Сначала выберите песню", "alreadyDownloaded": "📱 Уже загружено", "downloadDone": "✅ Загружено!", "streamError": "❌ Ошибка потока", "autoplayBlocked": "🔇 Автовоспроизведение заблокировано — нажмите «Играть»", "pressPlay": "🔇 Нажмите «Играть»", "noInternet": "📵 Нет интернета — скачайте песню для офлайн-прослушивания", "offlinePlayError": "❌ Ошибка офлайн-воспроизведения", "genericError": "❌ Не удалось выполнить действие. Попробуйте ещё раз.", "browserCannotOpen": "Не открывается в {browser}", "browserDownloadHint": "Скачайте песню и слушайте офлайн — это работает во всех браузерах", "thisBrowser": "Этот браузер", "songAlreadyDownloaded": "📱 «{title}» уже загружена", "anotherDownloading": "⏳ Другая песня загружается, подождите...", "songDownloading": "⬇ Загрузка «{title}»...", "songDownloaded": "✅ «{title}» загружена — можно слушать офлайн!", "downloadFailed": "❌ Загрузка не удалась — повторите попытку позже.", "enterId": "⚠ Введите ID", "deleteConfirm": "Удалить «{name}»?", "deleted": "🗑 «{name}» удалено", "songsCount": "Песен: {count}", "enterName": "⚠ Введите название", "created": "✅ «{name}» создано", "alreadyInPlaylist": "Уже есть в плейлисте", "addedToPlaylist": "✅ «{title}» добавлена", "firebaseNotLoaded": "❌ Firebase не загрузился", "firebaseConfig": "⚠ Заполните конфигурацию Firebase", "enterEmail": "⚠ Введите e-mail", "cannotAddSelf": "⚠ Нельзя добавить самого себя", "requestAlreadySent": "⏳ Запрос уже отправлен", "publishEmailIndex": "❌ Опубликуйте users → .indexOn → email в Firebase", "permissionError": "❌ Ошибка доступа — проверьте правила Firebase", "friendRequestFailed": "❌ Запрос в друзья не отправлен. Попробуйте ещё раз.", "nowFriends": "✅ {name} теперь ваш друг!", "friend": "Друг", "rejected": "Отклонено.", "signInRequired": "Войдите", "selectFriend": "Выберите друга", "messageSendFailed": "❌ Сообщение не отправлено. Попробуйте ещё раз.", "anonymous": "Аноним", "offline": "офлайн", "noFriends": "Друзей пока нет.", "noRequests": "Нет ожидающих запросов.", "loading": "Загрузка...", "noMessages": "Сообщений пока нет 👋", "sayHello": "Поздоровайтесь!", "messagesLoadFailed": "❌ Не удалось загрузить сообщения.", "checkFirebaseRules": "Проверьте правила Firebase", "vipContactToast": "📧 Для VIP напишите: {email}", "subscriptionContact": "📧 По вопросам подписки: {email}", "cancelVipContact": "Для отмены:", "historyDeleteConfirm": "Очистить историю прослушиваний?", "alreadyInQueue": "Уже в очереди", "plays": "Прослушивания", "minutes": "Минуты", "downloads": "Загрузки", "topSongs": "Лучшие песни", "playCount": "Прослушиваний: {count}", "crossfadeSub": "Плавный переход между песнями", "eqOfflineSub": "Для офлайн-аудио", "vipActiveShort": "VIP активен", "premiumFeatures": "Премиум-функции", "vipJoin": "Получить VIP", "notifUnsupported": "Этот браузер не поддерживает уведомления", "notifEnabled": "✅ Уведомления включены", "notifDenied": "⚠ Разрешение не предоставлено", "updateReady": "🔄 Обновление готово — перезагрузите страницу", "installPrompt": "Добавьте на главный экран и слушайте офлайн", "install": "Установить", "installed": "✅ Music Universe установлено!", "iosInstall": "📲 Safari → Поделиться → На экран «Домой»", "copyLinkManually": "Скопируйте эту ссылку"});
 
+Object.assign(TX.az,{likedPl:"Bəyənilənlər"});
+Object.assign(TX.en,{likedPl:"Liked Songs"});
+Object.assign(TX.ru,{likedPl:"Понравившиеся"});
 Object.assign(TX.az,{"notifFriend": "dost istəyi göndərdi", "notifLike": "mahnını bəyəndi", "notifMessage": "mesaj yazdı", "removed": "🗑 Silindi", "justNow": "indicə", "minsAgo": "{n} dəq əvvəl", "hoursAgo": "{n} saat əvvəl", "daysAgo": "{n} gün əvvəl"});
 Object.assign(TX.en,{"notifFriend": "sent a friend request", "notifLike": "liked a song", "notifMessage": "sent a message", "removed": "🗑 Deleted", "justNow": "just now", "minsAgo": "{n} min ago", "hoursAgo": "{n} hr ago", "daysAgo": "{n} days ago"});
 Object.assign(TX.ru,{"notifFriend": "отправил(а) запрос в друзья", "notifLike": "оценил(а) песню", "notifMessage": "написал(а) сообщение", "removed": "🗑 Удалено", "justNow": "только что", "minsAgo": "{n} мин назад", "hoursAgo": "{n} ч назад", "daysAgo": "{n} дн назад"});
@@ -1839,12 +1842,21 @@ window.onYouTubeIframeAPIReady = () => {
   } catch(e){ console.warn("[YT] init xəta:", e); }
 };
 
+/* Mahnı bitəndə: təkrar (çağıran tərəfdə həll olunur) → radio → istifadəçinin növbəsi → əks halda DAYAN.
+   Əvvəl radio/təkrar yoxdursa siyahının növbəti (sonda isə ilk) mahnısı açılırdı. */
+function songEnded(){
+  if(window.MU_SONG_ENDED&&window.MU_SONG_ENDED()) return;   // radio açıqdır: radio özü növbətini seçir
+  if(S.queue&&S.queue.length){ nextSong(); return; }          // istifadəçinin əlavə etdiyi növbə
+  S.playing=false; try{stopTimer();}catch(_){}
+  try{setPUI("pause");}catch(_){}
+}
+
 function onYTS(e){
   const P = YT.PlayerState;
   if(e.data===P.PLAYING){ S.playing=true; setPUI("play"); startTimer(); const d=S.ytp.getVideoData?.(); if(d?.title) updPI(d.title,d.author||"",null); }
   else if(e.data===P.PAUSED){ S.playing=false; setPUI("pause"); stopTimer(); }
   else if(e.data===P.BUFFERING){ setPUI("loading"); }
-  else if(e.data===P.ENDED){ S.playing=false; stopTimer(); if(S.repeat){S.ytp.seekTo(0);S.ytp.playVideo();} else if(!(window.MU_SONG_ENDED&&window.MU_SONG_ENDED())) nextSong(); }
+  else if(e.data===P.ENDED){ S.playing=false; stopTimer(); if(S.repeat){S.ytp.seekTo(0);S.ytp.playVideo();} else songEnded(); }
 }
 
 function onYTE(e){
@@ -1903,7 +1915,7 @@ async function streamPlay(song){
     audio.onpause   = ()=>{ S.playing=false; setPUI("pause");   };
     audio.onwaiting = ()=> setPUI("loading");
     audio.onplaying = ()=> setPUI("play");
-    audio.onended   = ()=>{ S.playing=false; if(S.repeat){audio.currentTime=0;audio.play();} else if(!(window.MU_SONG_ENDED&&window.MU_SONG_ENDED())) nextSong(); };
+    audio.onended   = ()=>{ S.playing=false; if(S.repeat){audio.currentTime=0;audio.play();} else songEnded(); };
     audio.onerror   = ()=>{ toast(T("streamError")); setPUI("pause"); showBrowserHint(song); };
     audio.ontimeupdate = ()=>{
       const c=audio.currentTime, d=audio.duration;
@@ -2013,7 +2025,7 @@ function playFromBlob(rec, song){
   S.offAudio.volume = S.vol / 100;
   S.offAudio.onplay    = ()=>{ S.playing=true;  setPUI("play"); };
   S.offAudio.onpause   = ()=>{ S.playing=false; setPUI("pause"); };
-  S.offAudio.onended   = ()=>{ S.playing=false; stopTimer(); if(S.repeat){S.offAudio.currentTime=0;S.offAudio.play();} else if(!(window.MU_SONG_ENDED&&window.MU_SONG_ENDED())) nextSong(); };
+  S.offAudio.onended   = ()=>{ S.playing=false; stopTimer(); if(S.repeat){S.offAudio.currentTime=0;S.offAudio.play();} else songEnded(); };
   S.offAudio.onerror   = ()=> toast(T("offlinePlayError"));
   S.offAudio.ontimeupdate = ()=>{
     if(!S.offAudio) return;
@@ -2178,7 +2190,8 @@ function mkCard(song){
 
 /* ══ DEFAULT GRID ══ */
 function renderDefault(){
-  const g=document.getElementById("mgrid");g.innerHTML="";
+  const g=document.getElementById("mgrid"); if(!g) return;   // "Populyar Mahnılar" bölməsi silinib
+  g.innerHTML="";
   for(let i=0;i<12;i++){const sk=document.createElement("div");sk.className="skel";sk.innerHTML=`<div class="skel-i"></div><div class="skel-l"></div><div class="skel-l s"></div>`;g.appendChild(sk);}
   setTimeout(()=>{g.innerHTML="";S.list.slice(0,12).forEach(s=>g.appendChild(mkCard(s)));},400);
 }
@@ -2249,10 +2262,28 @@ async function renderDownloads(){
 function renderSaved(){ renderDownloads(); }
 
 /* ══ PLAYLISTS ══ */
+const LIKED_PL={id:"liked",liked:true,get name(){return T("likedPl");}};
+async function likedSongs(){
+  const rows=await ldb.likes.toArray().catch(()=>[]);
+  rows.sort((a,b)=>(b.likedAt||0)-(a.likedAt||0));
+  return rows.map(r=>({id:r.id,videoId:r.videoId,title:r.title||"",artist:r.artist||"",thumb:r.thumb||TH(r.videoId)}));
+}
+let _plTok=0;
 async function renderPlaylists(){
-  const c=document.getElementById("pl-list");c.innerHTML="";
+  const tok=++_plTok;                               // ardıcıl çağırışlarda yalnız sonuncu yazır (təkrar sətirlər olmasın)
+  const list=document.getElementById("pl-list"), c=document.createDocumentFragment();
+  const commit=()=>{ if(tok!==_plTok) return false; list.innerHTML=""; list.appendChild(c); return true; };
   const pls=await ldb.playlists.toArray().catch(()=>[]);
-  if(!pls.length){c.innerHTML=`<p style="color:var(--t3);text-align:center;padding:26px 0;font-size:.87rem">${T("nopl")}</p>`;return;}
+  // Sabit "Bəyənilənlər" playlisti həmişə birincidir; bəyənilən bütün mahnılar avtomatik burada olur
+  const likedCnt=await ldb.likes.count().catch(()=>0);
+  const lrow=document.createElement("div");lrow.className="plrow plrow-liked";
+  lrow.innerHTML=`
+<div class="plico plico-liked"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+<div class="plmeta"><div class="plname">${X(T("likedPl"))}</div><div class="plcnt">${TF("songsCount",{count:likedCnt})}</div></div>
+<div class="placts"><button class="act opl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button></div>`;
+  lrow.addEventListener("click",()=>openPL(LIKED_PL));
+  c.appendChild(lrow);
+  if(!pls.length){const p=document.createElement("p");p.style.cssText="color:var(--t3);text-align:center;padding:22px 0;font-size:.87rem";p.textContent=T("nopl");c.appendChild(p);commit();return;}
   for(const pl of pls){
     const cnt=await ldb.pl_songs.where("playlistId").equals(pl.id).count().catch(()=>0);
     const row=document.createElement("div");row.className="plrow";
@@ -2270,24 +2301,27 @@ async function renderPlaylists(){
     row.addEventListener("click", ()=>openPL(pl));
     c.appendChild(row);
   }
+  commit();
 }
 
 async function openPL(pl){
-  const songs=await ldb.pl_songs.where("playlistId").equals(pl.id).toArray().catch(()=>[]);
+  const songs=pl.liked?await likedSongs():await ldb.pl_songs.where("playlistId").equals(pl.id).toArray().catch(()=>[]);
   const b=document.getElementById("m-gen-b");
-  b.innerHTML=`<div class="mtit">${X(pl.name)}</div><p style="color:var(--t2);font-size:.78rem;margin-bottom:15px">${TF("songsCount",{count:songs.length})}</p>${!songs.length?`<p style="color:var(--t3);text-align:center;padding:16px 0">${T("plem")}</p>`:""}<div class="svlist" id="pl-sc"></div><button class="mbg" style="margin-top:13px" onclick="playAllPL(${pl.id})">${T("playall")}</button>`;
+  b.innerHTML=`<div class="mtit">${X(pl.name)}</div><p style="color:var(--t2);font-size:.78rem;margin-bottom:15px">${TF("songsCount",{count:songs.length})}</p>${!songs.length?`<p style="color:var(--t3);text-align:center;padding:16px 0">${T("plem")}</p>`:""}<div class="svlist" id="pl-sc"></div><button class="mbg" style="margin-top:13px" onclick="playAllPL(${pl.liked?"'liked'":pl.id})">${T("playall")}</button>`;
   const sc=b.querySelector("#pl-sc");
   songs.forEach(s=>{
     const row=document.createElement("div");row.className="svrow";
     row.innerHTML=`<div class="svthumb"><img src="${X(s.thumb||PHO)}" onerror="this.onerror=null;this.src='${PHO}'" alt=""/></div><div class="svinfo"><div class="svtit">${X(s.title)}</div><div class="svart">${X(s.artist)}</div></div><div class="svacts"><button class="act"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button><button class="act danger"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>`;
     row.querySelectorAll(".act")[0].addEventListener("click", ()=>playSong({videoId:s.videoId,title:s.title,artist:s.artist,thumb:s.thumb}));
-    row.querySelectorAll(".act")[1].addEventListener("click", async()=>{await ldb.pl_songs.delete(s.id).catch(()=>{});toast(T("removed"));openPL(pl);});
+    row.querySelectorAll(".act")[1].addEventListener("click", async()=>{
+      if(pl.liked){await toggleLike(s);openPL(pl);return;}   // Bəyənilənlərdən çıxarmaq = bəyənməni götürmək
+      await ldb.pl_songs.delete(s.id).catch(()=>{});toast(T("removed"));openPL(pl);});
     sc.appendChild(row);
   });
   openM("m-gen");
 }
 
-window.playAllPL=async plId=>{const songs=await ldb.pl_songs.where("playlistId").equals(plId).toArray().catch(()=>[]);if(!songs.length){toast(T("plem"));return;}songs.forEach(s=>{if(!S.list.find(p=>p.videoId===s.videoId))S.list.push(s);});playSong(songs[0]);closeM("m-gen");};
+window.playAllPL=async plId=>{const songs=plId==="liked"?await likedSongs():await ldb.pl_songs.where("playlistId").equals(plId).toArray().catch(()=>[]);if(!songs.length){toast(T("plem"));return;}songs.forEach(s=>{if(!S.list.find(p=>p.videoId===s.videoId))S.list.push(s);});playSong(songs[0]);closeM("m-gen");};
 
 document.getElementById("newpl-btn").addEventListener("click", async ()=>{
   const canCreate = await checkPLLimit();
@@ -2302,9 +2336,18 @@ async function openAddToPL(song){
   const b=document.getElementById("m-addpl-b");
   const e2=s=>X(String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/[\r\n]+/g," "));
   if(!pls.length){b.innerHTML=`<div class="mtit">📋 ${T("addpl")}</div><p style="color:var(--t2);font-size:.85rem;margin-bottom:13px">${T("nopl")}</p><button class="mbg" onclick="closeM('m-addpl');document.querySelector('.pill[data-pg=playlists]').click();document.getElementById('newpl-btn').click()">${T("newpl")}</button>`;}
-  else{b.innerHTML=`<div class="mtit">📋 ${T("addpl")}</div><p style="color:var(--t2);font-size:.77rem;margin-bottom:13px">${X(song.title)}</p><div class="plwrap">${pls.map(pl=>`<div class="plrow" onclick="addToP(${pl.id},'${e2(song.videoId)}','${e2(song.title)}','${e2(song.artist)}','${e2(song.thumb||TH(song.videoId))}')"><div class="plico" style="width:36px;height:36px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/></svg></div><div class="plmeta"><div class="plname">${X(pl.name)}</div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>`).join("")}</div>`;}
+  else{b.innerHTML=`<div class="mtit">📋 ${T("addpl")}</div><p style="color:var(--t2);font-size:.77rem;margin-bottom:13px">${X(song.title)}</p><div class="plwrap">${likedRowHtml(song,e2)}${pls.map(pl=>`<div class="plrow" onclick="addToP(${pl.id},'${e2(song.videoId)}','${e2(song.title)}','${e2(song.artist)}','${e2(song.thumb||TH(song.videoId))}')"><div class="plico" style="width:36px;height:36px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/></svg></div><div class="plmeta"><div class="plname">${X(pl.name)}</div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>`).join("")}</div>`;}
   openM("m-addpl");
 }
+function likedRowHtml(song,e2){
+  const on=S.likes.has(song.videoId);
+  return `<div class="plrow plrow-liked" onclick="addToLiked('${e2(song.videoId)}','${e2(song.title)}','${e2(song.artist)}','${e2(song.thumb||TH(song.videoId))}')"><div class="plico plico-liked" style="width:36px;height:36px"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="plmeta"><div class="plname">${X(T("likedPl"))}</div></div>${on?'<span style="color:var(--g);font-size:.8rem;font-weight:700">✓</span>':''}</div>`;
+}
+window.addToLiked=async(videoId,title,artist,thumb)=>{
+  closeM("m-addpl");
+  if(S.likes.has(videoId)){toast(T("alreadyInPlaylist"));return;}
+  await toggleLike({videoId,title,artist,thumb});
+};
 window.addToP=async(plId,videoId,title,artist,thumb)=>{try{const ex=await ldb.pl_songs.where({playlistId:plId,videoId}).first();if(ex){toast(T("alreadyInPlaylist"));closeM("m-addpl");return;}await ldb.pl_songs.put({playlistId:plId,videoId,title,artist,thumb,addedAt:Date.now()});toast(TF("addedToPlaylist",{title}));}catch(e){toast(T("genericError"));}closeM("m-addpl");};
 
 /* ══ AUTH ══ */
@@ -2724,6 +2767,8 @@ async function toggleLike(song){
     toast(T("likeAdded"));
   }
   document.querySelectorAll(`.like-btn[data-vid="${vid}"]`).forEach(btn=>btn.classList.toggle("liked",S.likes.has(vid)));
+  // "Bəyənilənlər" playlisti ldb.likes ilə eynidir: səhifə açıqdırsa dərhal yenilənsin
+  try{ if(document.getElementById("page-playlists")?.classList.contains("on")) renderPlaylists(); }catch(_){}
 }
 
 function mkLikeBtn(song){
