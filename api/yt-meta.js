@@ -6,8 +6,8 @@
  */
 const VID = /^[A-Za-z0-9_-]{11}$/;
 const TIMEOUT = 4500;
-const MUSIC_SIGNAL = /official\s+(music\s+)?(video|audio)|\b(lyric|lyrics|visualizer|audio|music\s+video|full\s+song)\b|provided\s+to\s+youtube\s+by/i;
-const MUSIC_CHANNEL = /(^|\s)(vevo|music|records|recordings|official|topic)(\s|$)|-\s*topic$/i;
+const MUSIC_SIGNAL = /official\s+music\s+video|official\s+audio|\blyrics?\b|\bvisualizer\b|\bfull\s+song\b|\bmusic\s+video\b|provided\s+to\s+youtube\s+by/i;
+const MUSIC_CHANNEL = /(^|\s)(vevo|music|records|recordings|topic)(\s|$)|-\s*topic$/i;
 function textOf(v) {
   if (!v) return "";
   if (typeof v === "string") return v;
@@ -42,7 +42,7 @@ function candidates(root, current) {
       const title = textOf(r.title), artist = textOf(r.ownerText || r.shortBylineText || r.longBylineText);
       const duration = durationSec(textOf(r.lengthText || r.thumbnailOverlays?.[0]?.thumbnailOverlayTimeStatusRenderer?.text));
       const badges = JSON.stringify(r.badges || []) + " " + JSON.stringify(r.ownerBadges || []);
-      const strong = MUSIC_SIGNAL.test(title) || MUSIC_CHANNEL.test(artist) || /official artist channel|verified/i.test(badges);
+      const strong = MUSIC_SIGNAL.test(title) || MUSIC_CHANNEL.test(artist) || /official artist channel/i.test(badges);
       // Keep reasonable music-track lengths and require a non-title-only music signal.
       if (title && strong && duration >= 60 && duration <= 1200) out.push({ id: r.videoId, title, artist, duration });
     }

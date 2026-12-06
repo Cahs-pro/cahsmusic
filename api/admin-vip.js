@@ -1,108 +1,61 @@
 /**
- * api/dl.js — Music Universe · Vercel Serverless
- * GET /api/dl?v=VIDEO_ID
- * → RapidAPI youtube-mp36-dən MP3 link alır, JSON cavab verir
- * Client özü həmin linkdən endirir (stream yox, redirect)
+ * api/lyrics.js — Music Universe · Vercel Serverless
+ * GET /api/lyrics?track=AD&artist=IFAÇI[&dur=SANİYƏ]
+ * → { found: true,  title, artist, lyrics: "...", synced: "..." | null }
+ * → { found: false }                                   (tapılmadı)
  *
- * KVOTA QORUMASI:
- *  1) Uğurlu cavab keşlənir (brauzer 10 dəq, Vercel CDN 30 dəq) — eyni mahnı təkrar xərc yaratmır.
- *  2) Başqa saytdan gələn sorğular rədd edilir (Sec-Fetch-Site / Origin / Referer).
- *  3) ID düz 11 simvol olmalıdır və RapidAPI-yə getməzdən əvvəl pulsuz oEmbed ilə
- *     videonun mövcudluğu yoxlanır — uydurma ID-lər kvotanı yeməsin.
- * Link tez ölürsə, CACHE_BROWSER / CACHE_CDN rəqəmlərini azalt.
+ * Mənbə: LRCLIB (https://lrclib.net) — pulsuz, açar tələb etmir.
+ * Cavab Vercel CDN-də 1 gün saxlanır.
  */
-const CACHE_BROWSER = 600;   // saniyə
-const CACHE_CDN     = 1800;  // saniyə
+const TIMEOUT = 7000;
+const UA = "MusicUniverse/5.2 (https://cahsmusic.vercel.app)";
+const clip = (s, n) => String(s == null ? "" : s).slice(0, n);
 
-// Sorğu bizim öz saytımızdan gəlirmi? (Brauzer Sec-Fetch-Site göndərir; köhnə brauzerlərdə Origin/Referer-ə baxırıq)
-function sameSite(req) {
-  const site = req.headers["sec-fetch-site"];
-  if (site) return site === "same-origin" || site === "same-site" || site === "none";
-  const ref = req.headers.origin || req.headers.referer;
-  if (!ref) return true;                              // başlıq yoxdur (çox köhnə brauzer) — keç
-  try { return new URL(ref).host === req.headers.host; } catch (_) { return false; }
+async function lrcGet(track, artist, dur) {
+  const u = "https://lrclib.net/api/get?track_name=" + encodeURIComponent(track) +
+    "&artist_name=" + encodeURIComponent(artist) +
+    (dur ? "&duration=" + Math.round(dur) : "");
+  const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT) });
+  if (!r.ok) return null;
+  const j = await r.json();
+  if (!j || (!j.plainLyrics && !j.syncedLyrics)) return null;
+  return j;
 }
 
-// YouTube-da belə video varmı? Yalnız "tapılmadı" (404/400) rədd edilir; şəbəkə xətasında keçirik.
-async function videoExists(id) {
-  try {
-    const r = await fetch(
-      "https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id),
-      { signal: AbortSignal.timeout(4000) }
-    );
-    return r.status !== 404 && r.status !== 400;
-  } catch (_) { return true; }
+async function lrcSearch(q) {
+  const r = await fetch("https://lrclib.net/api/search?q=" + encodeURIComponent(q),
+    { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT) });
+  if (!r.ok) return null;
+  const arr = await r.json();
+  if (!Array.isArray(arr)) return null;
+  return arr.find(x => x && (x.plainLyrics || x.syncedLyrics)) || null;
 }
 
 module.exports = async function handler(req, res) {
   if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
 
-  if (!sameSite(req)) {
-    res.setHeader("Cache-Control", "no-store");
-    res.status(403).json({ error: "Bu sorğu yalnız Music Universe saytından qəbul olunur" });
-    return;
-  }
+  const track  = clip(req.query.track, 180).trim();
+  const artist = clip(req.query.artist, 120).trim();
+  const dur    = Number(req.query.dur) > 0 ? Number(req.query.dur) : 0;
+  if (!track) { res.status(400).json({ error: "track parametri lazımdır" }); return; }
 
-  const videoId = (req.query.v || "").trim();
-  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
-    res.status(400).json({ error: "Yanlış video ID" });
-    return;
-  }
-
-  const RAPIDAPI_KEY = process.env.RAPIDAPI_KEY;
-  if (!RAPIDAPI_KEY) {
-    res.status(500).json({ error: "RAPIDAPI_KEY təyin edilməyib" });
-    return;
-  }
-
-  if (!(await videoExists(videoId))) {
-    res.setHeader("Cache-Control", "no-store");
-    res.status(404).json({ error: "Video tapılmadı" });
-    return;
-  }
-
+  let j = null;
   try {
-    let link  = null;
-    let title = videoId;
+    if (artist) j = await lrcGet(track, artist, dur);
+    if (!j) j = await lrcSearch(artist ? artist + " " + track : track);
+  } catch (_) { j = null; }
 
-    // Max 5 cəhd, hər biri 4 saniyə fasilə ilə
-    for (let i = 0; i < 5; i++) {
-      if (i > 0) await new Promise(r => setTimeout(r, 4000));
-
-      const r = await fetch(
-        `https://youtube-mp36.p.rapidapi.com/dl?id=${videoId}`,
-        {
-          headers: {
-            "X-RapidAPI-Key":  RAPIDAPI_KEY,
-            "X-RapidAPI-Host": "youtube-mp36.p.rapidapi.com",
-          },
-          signal: AbortSignal.timeout(20000),
-        }
-      );
-
-      const data = await r.json();
-      console.log(`[dl] cəhd ${i+1}: status=${data.status} link=${!!data.link}`);
-
-      if (data.status === "ok" && data.link) {
-        link  = data.link;
-        title = data.title || videoId;
-        break;
-      }
-      if (data.status === "fail") {
-        throw new Error(data.msg || "video əlçatmaz");
-      }
-      // "processing" → davam et
-    }
-
-    if (!link) throw new Error("MP3 hazırlanmadı, yenidən cəhd edin");
-
-    // Linki JSON kimi qaytar — client özü endirir
-    res.setHeader("Cache-Control", `public, max-age=${CACHE_BROWSER}, s-maxage=${CACHE_CDN}`);
-    res.status(200).json({ ok: true, link, title });
-
-  } catch (err) {
-    console.error("[dl] xəta:", err.message);
-    res.setHeader("Cache-Control", "no-store");      // xəta heç vaxt keşlənmir
-    res.status(500).json({ error: "Audio linki hazırlanmadı. Yenidən cəhd edin." });
+  if (!j) {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(200).json({ found: false });
+    return;
   }
+  res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800");
+  res.status(200).json({
+    found: true,
+    title:   clip(j.trackName || track, 200),
+    artist:  clip(j.artistName || artist, 120),
+    lyrics:  clip(j.plainLyrics || "", 30000),
+    synced:  j.syncedLyrics ? clip(j.syncedLyrics, 40000) : null
+  });
 };
