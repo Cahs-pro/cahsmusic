@@ -45,6 +45,9 @@
     },
     "api/yt-meta.js": {
       "maxDuration": 15
+    },
+    "api/yt-playlist.js": {
+      "maxDuration": 20
     }
   },
   "headers": [

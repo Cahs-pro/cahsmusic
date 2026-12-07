@@ -40,10 +40,12 @@ background.js       notification panel and background mode
 stats.js            profile statistics
 plus.js             "My Data" center, listening room, listening report, accessibility
 extras.js           lyrics, radio, room reactions, leaderboard, shared playlists, badges
+social-plus.js      send songs in chat, Blend playlists, YouTube playlist import, moment sharing
 api/lyrics.js       song lyrics (LRCLIB)
 api/related.js      similar music candidates (radio mode)
 api/search.js       YouTube music search (Data API key recommended)
 api/yt-meta.js      YouTube video metadata
+api/yt-playlist.js  public YouTube playlist reader for import (Data API key recommended)
 api/admin-vip.js    admin VIP action (Firebase service account env var)
 api/dl.js           MP3 link provider (RapidAPI key required)
 NE-ETMELIYEM.md     Azerbaijani Vercel/Firebase deployment guide
@@ -100,6 +102,13 @@ The slides are drawn from one scene description (1080x1920) by two renderers: SV
 
 Run `npm run test:radio` for the offline tests (YouTube pages are faked). Live YouTube parsing cannot be verified offline: it depends on YouTube's page structure, like the existing search endpoint.
 
+### Social extras (`social-plus.js`)
+
+- **Send a song to a friend:** the 🎵 button in chat (or the send button in the player / ⋯ menu) opens a picker (now playing, liked, recent), friends, an optional note and "start at current time". The song is stored as an ordinary text message (`🎵 Title — Artist` + share link), so no Firebase schema or rules change is needed and older clients still see a readable link. Newer clients render it as a card with **Play** and **Playlist** buttons.
+- **Blend:** the 🎧 button in a friend's chat builds a playlist from songs you both play (shown first) and your top songs alternating with theirs (`stats/{uid}/songs`). It respects the friend's "statistics" privacy switch and the free-plan playlist limit. You can play it or save it as a playlist.
+- **YouTube playlist import:** *Playlists → Import YouTube playlist*, or paste a `youtube.com/playlist?list=…` link into the search box. `api/yt-playlist.js` reads up to 200 songs (Data API with `YT_API_KEY`; without a key the public page is parsed, usually the first ~100). Only public/unlisted lists work; auto Mixes (`RD…`), Liked (`LL`) and Watch later (`WL`) are rejected.
+- **Moment sharing:** the ⏱ button shares `…/s/VIDEO_ID?s=83`; opening it starts the song at that second (`startAt` is passed to the YouTube player as `startSeconds`). Links without `?s=` behave exactly as before.
+
 ### Firebase files are supplied separately
 
 The main project archive intentionally does not include Firebase configuration files. Copy the separately supplied `firebase-config.js` into the project root for Google sign-in and cloud features. If it is absent, cloud features remain disabled while the local music experience can still load.
@@ -123,8 +132,3 @@ JavaScript syntax and JSON configuration are checked in the packaged project. Li
 To confirm it is active, open DevTools → Application → Service Workers and check that `/sw.js` is activated. Then open Application → Cache Storage and look for `mu-shell-v56`, `mu-runtime-v56`, `mu-images-v56`, `mu-fonts-v56`, and `mu-cdn-v56`. For a practical test, load the site once online, enable Offline in DevTools → Network, then reload the app. The app shell should load from cache; live search, Firebase sign-in/sync, and YouTube playback still need an internet connection.
 
 
-## Deployment checklist
-
-Read [`NE-ETMELIYEM.md`](./NE-ETMELIYEM.md) before uploading the project to GitHub/Vercel. It explains the required Vercel root settings, optional environment variables, the separately supplied Firebase files, Service Worker verification, and how to inspect deploy errors.
-
-Run `npm ci` and then `npm run check` from the project root to perform local checks before deployment.

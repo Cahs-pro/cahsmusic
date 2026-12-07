@@ -177,6 +177,9 @@ async function expectApiStatus(file, req, expected, label) {
   await expectApiStatus('api/lyrics.js', { method: 'GET', query: {} }, 400, 'lyrics rejects missing track');
   await expectApiStatus('api/yt-meta.js', { method: 'GET', query: { ids: 'bad' } }, 400, 'yt-meta rejects invalid IDs');
   await expectApiStatus('api/dl.js', { method: 'GET', query: { v: 'bad' }, headers: {} }, 400, 'download rejects invalid video ID');
+  await expectApiStatus('api/yt-playlist.js', { method: 'POST', query: {} }, 405, 'yt-playlist rejects POST');
+  await expectApiStatus('api/yt-playlist.js', { method: 'GET', query: { list: 'bad' } }, 400, 'yt-playlist rejects invalid list id');
+  await expectApiStatus('api/yt-playlist.js', { method: 'GET', query: { list: 'RDEMabcdefghij' } }, 422, 'yt-playlist rejects auto Mix lists');
 
   // Admin endpoint imports firebase-admin at module load; it is checked after npm install.
   if (fs.existsSync(path.join(ROOT, 'node_modules/firebase-admin'))) {
