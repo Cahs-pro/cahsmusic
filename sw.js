@@ -11,7 +11,7 @@
  *   6) APIs, Firebase, YouTube player/media -> network only; never cached here
  */
 
-const VERSION = 'v62';
+const VERSION = 'v63';
 const CACHE_PREFIX = 'mu-';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${VERSION}`;
@@ -30,6 +30,8 @@ const APP_SHELL = [
   '/extras.js',
   '/music-universe-2026.js',
   '/social-plus.js',
+  '/ui-dialogs.js',
+  '/playback-nav.js',
   '/legal-i18n.js',
   '/terms.html',
   '/privacy.html',

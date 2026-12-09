@@ -58,16 +58,19 @@
     try { await seeding; } finally { seeding = null; }
   }
 
+  // Dəqiqə: Wrapped / hesabat / liderlərlə eyni mənbə (MU_MINUTES). Yüklənməyibsə köhnə 3,5 dəq/dinləmə.
+  const minsFor = async n => { try { if (window.MU_MINUTES) return await window.MU_MINUTES.forPlays(n); } catch (_) {} return Math.round(n * 3.5); };
   async function publish(force) {
     if (!ready() || !navigator.onLine) return;
     if (S.user.uid !== lastUid) { lastUid = S.user.uid; lastSig = ""; totalPlays = null; }
     if (totalPlays != null && Date.now() - seededAt > RESEED_MS) totalPlays = null;   // buluddakı real cəmi yenidən oxu
     await seed();
     const plays = totalPlays || 0, dl = S.downloads ? S.downloads.size : 0;
-    const sig = plays + "|" + dl;
+    const mins = await minsFor(plays);                           // vahid dəqiqə mənbəyi (Wrapped ilə eyni hesablama)
+    const sig = plays + "|" + dl + "|" + mins;
     if (!force && sig === lastSig) return;                       // dəyişməyibsə yazma
     try {
-      await fbD.ref(`users/${S.user.uid}/stats`).set({ plays, mins: Math.round(plays * 3.5), dl, t: Date.now() });
+      await fbD.ref(`users/${S.user.uid}/stats`).set({ plays, mins, dl, t: Date.now() });
       lastSig = sig;
       try { localStorage.setItem("mu_plays_total", String(plays)); } catch (_) {}
     } catch (e) { console.warn("[stats] xülasəni yaza bilmədim (Firebase qaydaları?):", code(e)); }
@@ -119,9 +122,15 @@
     // rəqəmlər: dəqiq mənbə varsa onu, yoxsa dostun xülasəsini götür; bilinmirsə "—"
     let plays = total != null && total > 0 ? total : (sum ? num(sum.plays) : (total != null ? total : null));
     if (self && plays == null && totalPlays != null) plays = totalPlays;
-    const mins = plays == null ? null : Math.round(plays * 3.5);
+    // dəqiqə: öz profilimdə canlı hesablama; dostun profilində o cihazın yayımladığı dəqiqə (say fərqi varsa eyni orta müddətlə miqyaslanır)
+    let mins = null;
+    if (plays != null) {
+      if (self) mins = await minsFor(plays);
+      else if (sum && num(sum.mins) != null && num(sum.plays) > 0) mins = Math.round(num(sum.mins) * plays / num(sum.plays));
+      else mins = window.MU_MINUTES ? window.MU_MINUTES.estimate(plays) : Math.round(plays * 3.5);
+    }
     const dl = self ? (S.downloads ? S.downloads.size : 0) : (sum ? num(sum.dl) : null);
-    const show = v => v == null ? "—" : String(v);
+    const show = v => v == null ? "—" : (window.MU_MINUTES ? window.MU_MINUTES.fmt(v) : String(v));
 
     let html = `<div class="stats-grid">` +
       `<div class="stat-card"><div class="stat-num">${show(plays)}</div><div class="stat-lbl">${X(L("plays"))}</div></div>` +

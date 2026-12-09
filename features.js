@@ -618,7 +618,7 @@ body.mu-off #npw{top:calc(var(--nav) + 38px)}
     // Rəqəmlər
     const yy = y + 50;
     [[totals.plays, L("plays"), 90], [totals.mins, L("mins"), 560]].forEach(([n, lb, x]) => {
-      g.fillStyle = "#1ed760"; g.font = "800 120px " + FONT; g.fillText(String(n), x, yy + 100);
+      g.fillStyle = "#1ed760"; g.font = "800 120px " + FONT; g.fillText(window.MU_MINUTES ? window.MU_MINUTES.fmt(n) : String(n), x, yy + 100);   // eyni yazılış formatı
       g.fillStyle = "rgba(255,255,255,.6)"; g.font = "700 32px " + FONT; g.fillText(lb, x + 4, yy + 152);
     });
 
@@ -783,7 +783,7 @@ body.mu-off #npw{top:calc(var(--nav) + 38px)}
       const rows = (await getTopData()).sort((a, b) => b.count - a.count);
       if (!rows.length) { say(L("noData")); return; }
       const plays = rows.reduce((s, r) => s + r.count, 0);
-      const mins = Math.round(plays * 3.5);                 // tətbiqin mövcud hesablaması ilə eyni
+      const mins = window.MU_MINUTES ? await window.MU_MINUTES.forPlays(plays) : Math.round(plays * 3.5);   // vahid dəqiqə mənbəyi (Wrapped ilə eyni)
       const blob = await makeRecapCard(rows.slice(0, 5), { plays, mins });
       showCard(blob, "music-universe-recap.png", L("recap"), L("recapTitle") + " 🎧\n" + location.origin);
     } catch (e) { console.warn("[recap]", e); say(L("actionFailed")); }

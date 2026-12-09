@@ -62,6 +62,42 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Bəyənilənlər / Liked Songs / Понравившиеся",
+      "short_name": "Bəyənilənlər",
+      "url": "/?do=liked",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "YouTube pleylisti idxal et / Import YouTube playlist / Импорт плейлиста",
+      "short_name": "İdxal",
+      "url": "/?do=import",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Sosial / Friends / Друзья",
+      "short_name": "Sosial",
+      "url": "/?pg=social",
+      "icons": [
+        {
+          "src": "/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

@@ -16,7 +16,7 @@
 - **Listen-together rooms:** friends listen to the same song at the same time (synced with Firebase Realtime Database), joined with a room code and invite link
 - **Share from YouTube → open in the app:** with the PWA share_target, a link shared from YouTube plays directly in Music Universe
 - **Personal listening report:** a chart of the last 7 days, listening by hour, top artists, and a day streak
-- **Accessibility:** full keyboard control (?, Space, ←→, ↑↓, N, P, M, S, R, Y lyrics, A radio, O room, B leaderboard, G badges), screen reader labels, and high-contrast and large-text modes
+- **Accessibility:** full keyboard control (?, Space, ←→, ↑↓, N, P, M, S, R, Y lyrics, A radio, O room, B leaderboard, G badges, plus F send song, T share moment, D Blend, I import YouTube playlist, H like), screen reader labels, and high-contrast and large-text modes
 - **Lyrics:** the lyrics of the current song with one click from the player (LRCLIB)
 - **Radio / smart mix:** when a song ends, a similar song plays automatically. Candidates come from YouTube's own Mix, the "up next" list and an artist search, are scored server-side, and are re-ranked in the browser with your own listening taste, artist variety and skip signals (see "Radio" below)
 - **Room reactions:** floating emoji (❤️🔥👏😂🎉) while listening together
@@ -41,6 +41,8 @@ stats.js            profile statistics
 plus.js             "My Data" center, listening room, listening report, accessibility
 extras.js           lyrics, radio, room reactions, leaderboard, shared playlists, badges
 social-plus.js      send songs in chat, Blend playlists, YouTube playlist import, moment sharing
+ui-dialogs.js       modern confirm / alert / copy dialogs (replace the browser alert, confirm and prompt)
+playback-nav.js     back/forward history, playlist context and the Next button logic
 api/lyrics.js       song lyrics (LRCLIB)
 api/related.js      similar music candidates (radio mode)
 api/search.js       YouTube music search (Data API key recommended)
@@ -108,6 +110,22 @@ Run `npm run test:radio` for the offline tests (YouTube pages are faked). Live Y
 - **Blend:** the 🎧 button in a friend's chat builds a playlist from songs you both play (shown first) and your top songs alternating with theirs (`stats/{uid}/songs`). It respects the friend's "statistics" privacy switch and the free-plan playlist limit. You can play it or save it as a playlist.
 - **YouTube playlist import:** *Playlists → Import YouTube playlist*, or paste a `youtube.com/playlist?list=…` link into the search box. `api/yt-playlist.js` reads up to 200 songs (Data API with `YT_API_KEY`; without a key the public page is parsed, usually the first ~100). Only public/unlisted lists work; auto Mixes (`RD…`), Liked (`LL`) and Watch later (`WL`) are rejected.
 - **Moment sharing:** the ⏱ button shares `…/s/VIDEO_ID?s=83`; opening it starts the song at that second (`startAt` is passed to the YouTube player as `startSeconds`). Links without `?s=` behave exactly as before.
+
+### Minutes everywhere use one source
+
+Profile (yours and friends'), the weekly report, the leaderboard, the recap card and Wrapped all take minutes from `MU_MINUTES` (defined in `music-universe-2026.js`). It runs the same merge as Wrapped (measured player time + your own average for older plays) over **all** local plays, so the profile total equals the Wrapped total whenever the play counts match. The old `plays × 3.5` shortcut remains only as a fallback when the engine is unavailable. Your device publishes the unified number as `stats/{uid}.mins` (and `weekPlays.mins` for the leaderboard; if the database rules reject that new field the app falls back to the old format), so friends see the same figure you do. Numbers are written with the same locale formatting everywhere.
+
+### Dialogs (`ui-dialogs.js`)
+
+`MU_UI.confirm / alert / copy` replace the browser's `confirm`, `alert` and `prompt`: deleting a downloaded song, a playlist or the history, and the "copy this link manually" fallback. Esc cancels, Enter confirms (focus starts on **Cancel** for destructive actions), Tab stays inside, and global shortcuts are paused while a dialog is open. If the file fails to load the old browser dialogs are used.
+
+### Next button (`playback-nav.js`)
+
+**Next** works only when there is something to go to: you are playing from a list (playlist, Liked Songs, Blend, Saved, History, shared playlist), the queue has songs, Radio is on, or you pressed **Previous** earlier (so there is a forward history). Otherwise the button is dimmed and does nothing, so a single song picked from search no longer jumps to an unrelated track. **Previous** now goes back to the song you actually played before (restarting the song when there is nothing to go back to). Next/Previous follow the order of the list you started from.
+
+### App shortcuts
+
+Long-pressing the installed app icon offers Discover, **Liked Songs** (`/?do=liked`), **Import YouTube playlist** (`/?do=import`) and **Friends** (`/?pg=social`). The `do` / `pg` parameters are removed from the address after use.
 
 ### Firebase files are supplied separately
 

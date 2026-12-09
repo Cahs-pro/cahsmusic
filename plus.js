@@ -669,7 +669,7 @@ ${privRow("online", "🟢 " + L("privOnline"), L("privOnlineSub"))}
     const url = inviteLink();
     if (navigator.share) { try { await navigator.share({ title: "Music Universe — " + L("room"), url }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(url); say(L("roomCopied")); }
-    catch (_) { prompt(L("roomInvite"), url); }
+    catch (_) { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title: L("roomInvite"), text: url }); else prompt(L("roomInvite"), url); }
   }
 
   /* ── Otaq modalı ── */
@@ -798,6 +798,7 @@ ${st && st.videoId ? `<div class="mu-note" style="margin-bottom:4px">${esc(L("ro
     };
   }
 
+  const fmtN = n => (window.MU_MINUTES ? window.MU_MINUTES.fmt(n) : String(Math.round(Number(n) || 0)));
   const dayKey = ts => { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 
   async function computeReport() {
@@ -833,7 +834,12 @@ ${st && st.videoId ? `<div class="mu-note" style="margin-bottom:4px">${esc(L("ro
     while (days.has(dayKey(cursor))) { streak++; cursor -= DAY; }
 
     const weekPlays = week.reduce((s, w) => s + w.n, 0);
-    return { week, hours, topArtists, streak, weekPlays, total: ev.length };
+    // həftəlik dəqiqə: Wrapped / profil ilə eyni mənbə (son 7 təqvim günü)
+    let weekMins = null;
+    try {
+      if (window.MU_MINUTES) { const from = new Date(new Date(now - 6 * DAY).setHours(0, 0, 0, 0)).getTime(); weekMins = (await window.MU_MINUTES.range(from)).minutes; }
+    } catch (_) {}
+    return { week, hours, topArtists, streak, weekPlays, weekMins, total: ev.length };
   }
 
   function barsHtml(values, labels, dimEvery) {
@@ -857,8 +863,8 @@ ${st && st.videoId ? `<div class="mu-note" style="margin-bottom:4px">${esc(L("ro
     b.innerHTML = `<div class="mtit">${esc(L("repTitle"))}</div>
 
 <div class="rep-cards">
-  <div class="rep-card"><div class="rep-num">${r.weekPlays}</div><div class="rep-lbl">${esc(L("repPlays"))} / ${esc(L("rep7days"))}</div></div>
-  <div class="rep-card"><div class="rep-num">${Math.round(r.weekPlays * 3.5)}</div><div class="rep-lbl">${esc(L("repMins"))}</div></div>
+  <div class="rep-card"><div class="rep-num">${fmtN(r.weekPlays)}</div><div class="rep-lbl">${esc(L("repPlays"))} / ${esc(L("rep7days"))}</div></div>
+  <div class="rep-card"><div class="rep-num">${fmtN(r.weekMins != null ? r.weekMins : (window.MU_MINUTES ? window.MU_MINUTES.estimate(r.weekPlays) : Math.round(r.weekPlays * 3.5)))}</div><div class="rep-lbl">${esc(L("repMins"))}</div></div>
   <div class="rep-card"><div class="rep-num">🔥 ${r.streak}</div><div class="rep-lbl">${esc(L("repStreak"))}</div></div>
 </div>
 

@@ -2076,8 +2076,8 @@ document.getElementById("b-play").addEventListener("click", () => {
   if(!S.ytOk)return;if(S.idx<0){playSong(S.list[0]);return;}
   S.playing?S.ytp.pauseVideo():S.ytp.playVideo();
 });
-document.getElementById("b-prev").addEventListener("click", ()=>{const i=S.idx>0?S.idx-1:S.list.length-1;if(S.list[i])playSong(S.list[i]);});
-document.getElementById("b-next").addEventListener("click", ()=>nextSong());
+document.getElementById("b-prev").addEventListener("click", ()=>{if(window.MU_NAV&&MU_NAV.prev())return;const i=S.idx>0?S.idx-1:S.list.length-1;if(S.list[i])playSong(S.list[i]);});
+document.getElementById("b-next").addEventListener("click", ()=>{if(window.MU_NAV&&!MU_NAV.canNext())return;nextSong();});   // növbəti mahnı yoxdursa işləmir (playback-nav.js)
 function nextSong(){if(S.shuffle){playSong(S.list[Math.floor(Math.random()*S.list.length)]);return;}const n=S.idx<S.list.length-1?S.idx+1:0;if(S.list[n])playSong(S.list[n]);}
 document.getElementById("b-rep").addEventListener("click", ()=>{S.repeat=!S.repeat;document.getElementById("b-rep").classList.toggle("on",S.repeat);toast(S.repeat?"🔁 "+T("repeat"):T("off"));});
 document.getElementById("b-shuf").addEventListener("click", ()=>{S.shuffle=!S.shuffle;document.getElementById("b-shuf").classList.toggle("on",S.shuffle);toast(S.shuffle?"🔀 "+T("shuffle"):T("off"));});
@@ -2248,9 +2248,9 @@ async function renderDownloads(){
   <button class="act play-a" title="${T("play")}"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
   <button class="act danger del-a" title="${T("del")}"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
 </div>`;
-    row.querySelector(".play-a").addEventListener("click", ()=>playSong({videoId:song.videoId,title:song.title,artist:song.artist,thumb:song.thumb}));
+    row.querySelector(".play-a").addEventListener("click", ()=>{if(window.MU_NAV)MU_NAV.setContext(songs);playSong({videoId:song.videoId,title:song.title,artist:song.artist,thumb:song.thumb});});
     row.querySelector(".del-a").addEventListener("click", async()=>{
-      if(!confirm(TF("deleteConfirm",{name:song.title})))return;
+      if(!(await askConfirm({title:TF("deleteConfirm",{name:song.title}),message:T("delSongHint"),danger:true,confirmText:T("del")})))return;
       await ldb.downloads.where("videoId").equals(song.videoId).delete().catch(()=>{});
       await ldb.offline.where("videoId").equals(song.videoId).delete().catch(()=>{});
       S.downloads.delete(song.videoId);S.offline.delete(song.videoId);
@@ -2262,6 +2262,18 @@ async function renderDownloads(){
 function renderSaved(){ renderDownloads(); }
 
 /* ══ PLAYLISTS ══ */
+/* Müasir dialoqlar (ui-dialogs.js). Modul yüklənməyibsə köhnə brauzer pəncərəsinə qayıdır. */
+function askConfirm(o){
+  if(window.MU_UI&&window.MU_UI.confirm) return window.MU_UI.confirm(o);
+  return Promise.resolve(confirm(o.title+(o.message?"\n\n"+o.message:"")));
+}
+function askCopy(title,url){
+  if(window.MU_UI&&window.MU_UI.copy) return window.MU_UI.copy({title:title,text:url});
+  prompt(title,url); return Promise.resolve();
+}
+Object.assign(TX.az,{delSongHint:"Endirilmiş fayl bu cihazdan silinəcək.",delPlHint:"Playlist və içindəki mahnı siyahısı silinəcək. Bu əməliyyat geri qaytarılmır.",histHint:"Dinləmə tarixçəsi siyahısı təmizlənəcək. Bu əməliyyat geri qaytarılmır."});
+Object.assign(TX.en,{delSongHint:"The downloaded file will be removed from this device.",delPlHint:"The playlist and its song list will be deleted. This can’t be undone.",histHint:"Your listening history list will be cleared. This can’t be undone."});
+Object.assign(TX.ru,{delSongHint:"Загруженный файл будет удалён с этого устройства.",delPlHint:"Плейлист и список его песен будут удалены. Это нельзя отменить.",histHint:"Список истории прослушиваний будет очищен. Это нельзя отменить."});
 const LIKED_PL={id:"liked",liked:true,get name(){return T("likedPl");}};
 async function likedSongs(){
   const rows=await ldb.likes.toArray().catch(()=>[]);
@@ -2297,7 +2309,7 @@ async function renderPlaylists(){
 </div>`;
     row.querySelector(".spl").addEventListener("click", e=>{e.stopPropagation();sharePlaylist(pl);});
     row.querySelector(".opl").addEventListener("click", e=>{e.stopPropagation();openPL(pl);});
-    row.querySelector(".dpl").addEventListener("click", async e=>{e.stopPropagation();if(!confirm(TF("deleteConfirm",{name:pl.name})))return;await ldb.pl_songs.where("playlistId").equals(pl.id).delete().catch(()=>{});await ldb.playlists.delete(pl.id).catch(()=>{});toast(TF("deleted",{name:pl.name}));renderPlaylists();});
+    row.querySelector(".dpl").addEventListener("click", async e=>{e.stopPropagation();if(!(await askConfirm({title:TF("deleteConfirm",{name:pl.name}),message:T("delPlHint"),danger:true,confirmText:T("del")})))return;await ldb.pl_songs.where("playlistId").equals(pl.id).delete().catch(()=>{});await ldb.playlists.delete(pl.id).catch(()=>{});toast(TF("deleted",{name:pl.name}));renderPlaylists();});
     row.addEventListener("click", ()=>openPL(pl));
     c.appendChild(row);
   }
@@ -2312,7 +2324,7 @@ async function openPL(pl){
   songs.forEach(s=>{
     const row=document.createElement("div");row.className="svrow";
     row.innerHTML=`<div class="svthumb"><img src="${X(s.thumb||PHO)}" onerror="this.onerror=null;this.src='${PHO}'" alt=""/></div><div class="svinfo"><div class="svtit">${X(s.title)}</div><div class="svart">${X(s.artist)}</div></div><div class="svacts"><button class="act"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></button><button class="act danger"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>`;
-    row.querySelectorAll(".act")[0].addEventListener("click", ()=>playSong({videoId:s.videoId,title:s.title,artist:s.artist,thumb:s.thumb}));
+    row.querySelectorAll(".act")[0].addEventListener("click", ()=>{if(window.MU_NAV)MU_NAV.setContext(songs);playSong({videoId:s.videoId,title:s.title,artist:s.artist,thumb:s.thumb});});
     row.querySelectorAll(".act")[1].addEventListener("click", async()=>{
       if(pl.liked){await toggleLike(s);openPL(pl);return;}   // Bəyənilənlərdən çıxarmaq = bəyənməni götürmək
       await ldb.pl_songs.delete(s.id).catch(()=>{});toast(T("removed"));openPL(pl);});
@@ -2321,7 +2333,7 @@ async function openPL(pl){
   openM("m-gen");
 }
 
-window.playAllPL=async plId=>{const songs=plId==="liked"?await likedSongs():await ldb.pl_songs.where("playlistId").equals(plId).toArray().catch(()=>[]);if(!songs.length){toast(T("plem"));return;}songs.forEach(s=>{if(!S.list.find(p=>p.videoId===s.videoId))S.list.push(s);});playSong(songs[0]);closeM("m-gen");};
+window.playAllPL=async plId=>{const songs=plId==="liked"?await likedSongs():await ldb.pl_songs.where("playlistId").equals(plId).toArray().catch(()=>[]);if(!songs.length){toast(T("plem"));return;}songs.forEach(s=>{if(!S.list.find(p=>p.videoId===s.videoId))S.list.push(s);});if(window.MU_NAV)MU_NAV.setContext(songs);playSong(songs[0]);closeM("m-gen");};
 
 document.getElementById("newpl-btn").addEventListener("click", async ()=>{
   const canCreate = await checkPLLimit();
@@ -2730,13 +2742,13 @@ async function renderHistory(){
   rows.forEach(r=>{
     const row=document.createElement("div"); row.className="hist-row";
     row.innerHTML=`<div class="hist-thumb"><img src="${X(r.thumb||PHO)}" onerror="this.onerror=null;this.src='${PHO}'" alt=""/></div><div class="hist-info"><div class="hist-tit">${X(r.title)}</div><div class="hist-art">${X(r.artist)}</div></div><span class="hist-time">${fmtAgo(r.playedAt)}</span>`;
-    row.addEventListener("click",()=>playSong({videoId:r.videoId,title:r.title,artist:r.artist,thumb:r.thumb}));
+    row.addEventListener("click",()=>{if(window.MU_NAV)MU_NAV.setContext(rows);playSong({videoId:r.videoId,title:r.title,artist:r.artist,thumb:r.thumb});});
     list.appendChild(row);
   });
 }
 
 async function clearHistory(){
-  if(!confirm(T("historyDeleteConfirm"))) return;
+  if(!(await askConfirm({title:T("historyDeleteConfirm"),message:T("histHint"),danger:true,confirmText:T("del")}))) return;
   await ldb.history.clear().catch(()=>{});
   toast(T("histCleared")); renderHistory();
 }
@@ -2874,7 +2886,7 @@ async function renderStatsInProfile(uid,container){
   if(snap&&snap.exists()) snap.forEach(ch=>songs.push({...ch.val(),videoId:ch.key}));
   songs.sort((a,b)=>b.count-a.count);
   const totalPlays=songs.reduce((s,r)=>s+(r.count||0),0);
-  const totalMin=Math.round(totalPlays*3.5);
+  const totalMin=window.MU_MINUTES?await window.MU_MINUTES.forPlays(totalPlays):Math.round(totalPlays*3.5);   // vahid dəqiqə mənbəyi
   const dlCnt=uid===S.user?.uid?S.downloads.size:0;
   let html=`<div class="stats-grid"><div class="stat-card"><div class="stat-num">${totalPlays}</div><div class="stat-lbl">${T("plays")}</div></div><div class="stat-card"><div class="stat-num">${totalMin}</div><div class="stat-lbl">${T("minutes")}</div></div><div class="stat-card"><div class="stat-num">${dlCnt}</div><div class="stat-lbl">${T("downloads")}</div></div></div>`;
   if(songs.length){
@@ -2983,7 +2995,7 @@ window.openNotifications=openNotifications;
 async function sharePlaylist(pl){
   const url=buildShareUrl("pl_"+pl.id);
   if(navigator.share){ try{ await navigator.share({title:pl.name,url}); return; }catch(e){ if(e.name==="AbortError") return; } }
-  try{ await navigator.clipboard.writeText(url); toast(T("pubPlShare")); }catch(_){ prompt(T("pubPlShare"),url); }
+  try{ await navigator.clipboard.writeText(url); toast(T("pubPlShare")); }catch(_){ askCopy(T("pubPlShare"),url); }
 }
 window.sharePlaylist=sharePlaylist;
 
@@ -3031,7 +3043,7 @@ async function shareSong(song){
     toast("🔗 " + T("linkCopied"));
   }catch(_){
     // Last resort: prompt so user can manually copy
-    prompt(T("copyLinkManually"), url);
+    askCopy(T("copyLinkManually"), url);
   }
 }
 
@@ -3180,6 +3192,7 @@ function handleDeepLink(){
   }
 })();
 </script> 
+<script src="/ui-dialogs.js"></script>
 <script src="/features.js"></script>
 <script src="/background.js"></script>
 <script src="/stats.js"></script>
@@ -3187,6 +3200,7 @@ function handleDeepLink(){
 <script src="/extras.js"></script>
 <script src="/music-universe-2026.js"></script>
 <script src="/social-plus.js"></script>
+<script src="/playback-nav.js"></script>
 <!--MilliNet --> <script type="text/javascript" src="https://millinet.az/banner.js?id=612"></script>
 </body>
 </html>

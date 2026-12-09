@@ -37,7 +37,8 @@
       importBtn: "YouTube pleylisti idxal et", importTitle: "▶ YouTube pleylisti idxal et", importPh: "YouTube pleylist linkini yapışdır…", importCheck: "Yoxla",
       importChecking: "Yoxlanılır…", importBad: "Bu YouTube pleylist linki deyil", importMix: "Avtomatik Mix və şəxsi siyahılar idxal edilə bilmir",
       importFail: "Pleylist alınmadı. Siyahı açıq (public/unlisted) olmalıdır", importFound: "{n} mahnı tapıldı", importTrunc: "İlk {n} mahnı idxal olunacaq",
-      importName: "Playlist adı", importGo: "İdxal et", importDone: "✅ {n} mahnı idxal olundu", importEmptyName: "Playlist adı yaz"
+      importName: "Playlist adı", importGo: "İdxal et", importDone: "✅ {n} mahnı idxal olundu", importEmptyName: "Playlist adı yaz",
+      kSend: "Dosta mahnı göndər", kMoment: "Məqamı paylaş (cari saniyə)", kBlend: "Dostla Blend yarat", kImport: "YouTube pleylisti idxal et", kLike: "Mahnını bəyən / bəyənmə", blendNeedChat: "Blend üçün əvvəlcə söhbətdə dostu aç", kNew: "Yeni"
     },
     en: {
       sendTitle: "🎵 Send a song to a friend", sendTip: "Send a song to a friend", momentTip: "Share this moment", blendTip: "Create a Blend with this friend",
@@ -53,7 +54,8 @@
       importBtn: "Import YouTube playlist", importTitle: "▶ Import a YouTube playlist", importPh: "Paste a YouTube playlist link…", importCheck: "Check",
       importChecking: "Checking…", importBad: "That is not a YouTube playlist link", importMix: "Auto-generated Mixes and private lists can’t be imported",
       importFail: "Could not load the playlist. It must be public or unlisted", importFound: "{n} songs found", importTrunc: "The first {n} songs will be imported",
-      importName: "Playlist name", importGo: "Import", importDone: "✅ {n} songs imported", importEmptyName: "Enter a playlist name"
+      importName: "Playlist name", importGo: "Import", importDone: "✅ {n} songs imported", importEmptyName: "Enter a playlist name",
+      kSend: "Send a song to a friend", kMoment: "Share this moment (current time)", kBlend: "Create a Blend with a friend", kImport: "Import YouTube playlist", kLike: "Like / unlike the song", blendNeedChat: "Open a friend’s chat first to make a Blend", kNew: "New"
     },
     ru: {
       sendTitle: "🎵 Отправить песню другу", sendTip: "Отправить песню другу", momentTip: "Поделиться моментом", blendTip: "Создать Blend с другом",
@@ -69,7 +71,8 @@
       importBtn: "Импорт плейлиста YouTube", importTitle: "▶ Импорт плейлиста YouTube", importPh: "Вставьте ссылку на плейлист YouTube…", importCheck: "Проверить",
       importChecking: "Проверяем…", importBad: "Это не ссылка на плейлист YouTube", importMix: "Автоматические Mix и личные списки импортировать нельзя",
       importFail: "Не удалось загрузить плейлист. Он должен быть открытым или по ссылке", importFound: "Найдено песен: {n}", importTrunc: "Будут импортированы первые {n} песен",
-      importName: "Название плейлиста", importGo: "Импортировать", importDone: "✅ Импортировано песен: {n}", importEmptyName: "Введите название плейлиста"
+      importName: "Название плейлиста", importGo: "Импортировать", importDone: "✅ Импортировано песен: {n}", importEmptyName: "Введите название плейлиста",
+      kSend: "Отправить песню другу", kMoment: "Поделиться моментом (текущая секунда)", kBlend: "Создать Blend с другом", kImport: "Импорт плейлиста YouTube", kLike: "Лайк / убрать лайк", blendNeedChat: "Сначала откройте чат с другом для Blend", kNew: "Новое"
     }
   };
   const tx = (k, vars) => {
@@ -159,7 +162,10 @@
       try { await navigator.share({ title: s.title, text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
     }
     try { await navigator.clipboard.writeText(url); say(sec >= 2 ? tx("momentCopied", { t: fmtT(sec) }) : (typeof T === "function" ? "✅ " + T("linkCopied") : url)); }
-    catch (_) { try { prompt(typeof T === "function" ? T("copyLinkManually") : "", url); } catch (__) {} }
+    catch (_) {
+      const title = typeof T === "function" ? T("copyLinkManually") : "";
+      try { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title, text: url }); else prompt(title, url); } catch (__) {}
+    }
   }
 
   // Mahnını başlanğıc saniyə ilə çal (YouTube qatında startSeconds, oflayn/axın qatında sonradan irəli çək)
@@ -366,6 +372,7 @@
   }
   function playAll(songs) {
     songs.forEach(s => { if (!S.list.find(p => p.videoId === s.videoId)) S.list.push(normSong(s)); });
+    if (window.MU_NAV) window.MU_NAV.setContext(songs);      // Blend siyahısı: növbəti/əvvəlki onun sırası ilə
     playSong(normSong(songs[0]));
   }
   async function openBlend(friend) {
@@ -478,8 +485,10 @@
   const ICON_SEND = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>';
   const ICON_MOMENT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg>';
   const labelled = [];   // dil dəyişəndə yenilənən elementlər
-  function mkTip(el, key) { labelled.push([el, key]); const t = tx(key); el.title = t; el.setAttribute("aria-label", t); }
-  function relabel() { labelled.forEach(([el, key]) => { const t = tx(key); el.title = t; el.setAttribute("aria-label", t); }); const imp = $("mu-sp-import-lbl"); if (imp) imp.textContent = tx("importBtn"); document.querySelectorAll("[data-mu-sp-lbl]").forEach(n => { n.textContent = tx(n.dataset.muSpLbl); }); }
+  const HINT = { sendTip: "F", momentTip: "T", blendTip: "D" };       // klaviatura qısayolları
+  const tipText = key => tx(key) + (HINT[key] ? " (" + HINT[key] + ")" : "");
+  function mkTip(el, key) { labelled.push([el, key]); const t = tipText(key); el.title = t; el.setAttribute("aria-label", tx(key)); }
+  function relabel() { labelled.forEach(([el, key]) => { el.title = tipText(key); el.setAttribute("aria-label", tx(key)); }); const imp = $("mu-sp-import-lbl"); if (imp) imp.textContent = tx("importBtn"); document.querySelectorAll("[data-mu-sp-lbl]").forEach(n => { n.textContent = tx(n.dataset.muSpLbl); }); }
 
   function inject() {
     // Masaüstü oyunçu: Göndər + Məqam
@@ -543,6 +552,57 @@
       el.addEventListener("keydown", e => { if (e.key === "Enter") h(e); }, true);
     });
   }
+  /* ═════════ Klaviatura qısayolları (yeni funksiyalar üçün) ═════════
+     F — dosta mahnı göndər · T — məqamı paylaş · D — Blend · I — YouTube idxalı · H — bəyən
+     Mövcud qısayollarla (Space, K, J, L, N, P, M, S, R, Y, A, O, B, G, /, ?) toqquşmur. */
+  const typing = t => t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable);
+  document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return;
+    if (typing(e.target)) return;
+    if (document.querySelector(".moverlay.open, .mu-dlg-ov")) return;      // açıq pəncərə varsa üst-üstə pəncərə açma
+    const k = String(e.key || "").toLowerCase();
+    if (k === "f") { e.preventDefault(); openSend({ friendUid: S.chatTarget && S.chatTarget.uid }); }
+    else if (k === "t") { e.preventDefault(); shareMoment(); }
+    else if (k === "i") { e.preventDefault(); openImport(); }
+    else if (k === "d") { e.preventDefault(); if (S.chatTarget) openBlend(S.chatTarget); else say(tx("blendNeedChat")); }
+    else if (k === "h") {
+      e.preventDefault();
+      const c = curSong();
+      if (!c) { say(tx("pickSong")); return; }
+      if (typeof toggleLike === "function") toggleLike(normSong(c));
+    }
+  });
+  // "?" pəncərəsinə yeni qısayolları əlavə et (plus.js-ə toxunmadan)
+  const keysBody = $("m-keys-b");
+  if (keysBody) {
+    const row = (k, label) => `<div class="mu-key-row"><span>${esc(label)}</span><span class="mu-kbd"><span>${esc(k)}</span></span></div>`;
+    const addRows = () => {
+      const box = keysBody.querySelector(".mu-keys");
+      if (!box || box.querySelector("[data-mu-sp-keys]")) return;
+      const wrap = document.createElement("div");
+      wrap.setAttribute("data-mu-sp-keys", "1");
+      wrap.innerHTML = row("F", tx("kSend")) + row("T", tx("kMoment")) + row("D", tx("kBlend")) + row("I", tx("kImport")) + row("H", tx("kLike"));
+      const help = [...box.querySelectorAll(".mu-key-row")].pop();          // "?" (Kömək) sətrindən əvvələ qoy
+      if (help) box.insertBefore(wrap, help); else box.appendChild(wrap);
+    };
+    new MutationObserver(addRows).observe(keysBody, { childList: true });
+    addRows();
+  }
+  // PWA qısayolları (ikona uzun basanda): /?do=liked · /?do=import · /?pg=social …
+  function launchAction() {
+    const q = new URLSearchParams(location.search), act = q.get("do"), pg = q.get("pg");
+    if (!act && !pg) return;
+    q.delete("do"); q.delete("pg");
+    try { history.replaceState({}, document.title, location.pathname + (q.toString() ? "?" + q.toString() : "")); } catch (_) {}
+    const goPage = name => { const pill = document.querySelector('.pill[data-pg="' + name + '"]'); if (pill) pill.click(); };
+    setTimeout(() => {
+      if (pg && /^(discover|saved|playlists|social|history)$/.test(pg)) goPage(pg);
+      if (act === "import") { goPage("playlists"); openImport(); }
+      else if (act === "liked") { goPage("playlists"); try { if (typeof openPL === "function" && typeof LIKED_PL !== "undefined") openPL(LIKED_PL); } catch (_) {} }
+    }, 700);
+  }
+  launchAction();
+
   inject();
   document.addEventListener("click", e => { if (e.target.closest && e.target.closest("[data-l]")) setTimeout(relabel, 60); });
   window.addEventListener("mu:languagechange", relabel);

@@ -485,6 +485,13 @@
     return t.getUTCFullYear() + "-W" + String(week).padStart(2, "0");
   }
 
+  // Bu həftənin (bazar ertəsi 00:00-dan) başlanğıcı: liderlik cədvəlindəki dəqiqə üçün
+  function weekStartMs() {
+    const d = new Date(), dow = (d.getDay() + 6) % 7;
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow).getTime();
+  }
+  const fmtN = n => (window.MU_MINUTES ? window.MU_MINUTES.fmt(n) : String(Math.round(Number(n) || 0)));
+
   function bumpWeek() {
     const wk = weekKey();
     let st;
@@ -494,8 +501,13 @@
     try { localStorage.setItem("mu_week", JSON.stringify(st)); } catch (_) {}
     if (hasFB() && me() && privStats() && navigator.onLine) {
       clearTimeout(bumpWeek._t);
-      bumpWeek._t = setTimeout(() => {
-        fbD.ref(`users/${me().uid}/weekPlays`).set({ week: wk, plays: st.n, at: Date.now() }).catch(() => {});
+      bumpWeek._t = setTimeout(async () => {
+        const ref = fbD.ref(`users/${me().uid}/weekPlays`), base = { week: wk, plays: st.n, at: Date.now() };
+        let mins = null;
+        try { if (window.MU_MINUTES && localStorage.getItem("mu_wk_mins") !== "0") mins = (await window.MU_MINUTES.range(weekStartMs())).minutes; } catch (_) {}
+        if (mins == null) { ref.set(base).catch(() => {}); return; }
+        // dəqiqə də yayımlanır ki, dostlar eyni rəqəmi görsün; qaydalar yeni sahəni qəbul etmirsə köhnə formata qayıdır
+        ref.set({ ...base, mins }).catch(() => { try { localStorage.setItem("mu_wk_mins", "0"); } catch (_) {} ref.set(base).catch(() => {}); });
       }, 3000);
     }
   }
@@ -512,7 +524,9 @@
     // özüm
     let mine = 0;
     try { const st = JSON.parse(localStorage.getItem("mu_week") || "{}"); if (st.k === wk) mine = st.n | 0; } catch (_) {}
-    entries.push({ uid: me().uid, name: (me().displayName || "?") + " (" + L("you") + ")", photo: me().photoURL || "", plays: mine, me: true });
+    let myMins = null;
+    try { if (window.MU_MINUTES) myMins = (await window.MU_MINUTES.range(weekStartMs())).minutes; } catch (_) {}
+    entries.push({ uid: me().uid, name: (me().displayName || "?") + " (" + L("you") + ")", photo: me().photoURL || "", plays: mine, mins: myMins, me: true });
     // dostlar
     const fuids = Object.keys(S.friends || {});
     const snaps = await Promise.all(fuids.map(f => fbD.ref(`users/${f}/weekPlays`).get().catch(() => null)));
@@ -521,7 +535,8 @@
       entries.push({
         uid: f, name: (S.friends[f] && (S.friends[f].name || S.friends[f].displayName)) || L("anonymous"),
         photo: (S.friends[f] && S.friends[f].photo) || "",
-        plays: (v && v.week === wk) ? (v.plays | 0) : 0, me: false
+        plays: (v && v.week === wk) ? (v.plays | 0) : 0,
+        mins: (v && v.week === wk && Number.isFinite(Number(v.mins))) ? (Number(v.mins) | 0) : null, me: false
       });
     });
     entries.sort((a, c) => c.plays - a.plays);
@@ -535,7 +550,7 @@
         <span class="mu-brank">${medals[i] || (i + 1)}</span>
         ${e.photo ? `<img class="mu-bav" src="${esc(e.photo)}" alt=""/>` : `<span class="mu-bav" style="display:inline-flex;align-items:center;justify-content:center;background:var(--c3);font-weight:800">${esc((e.name || "?")[0].toUpperCase())}</span>`}
         <span class="mu-bname">${esc(e.name)}</span>
-        <span class="mu-bval">${e.plays} ${esc(L("plays"))} · ${Math.round(e.plays * 3.5)} ${esc(L("mins"))}</span>
+        <span class="mu-bval">${fmtN(e.plays)} ${esc(L("plays"))} · ${fmtN(e.mins != null ? e.mins : (window.MU_MINUTES ? window.MU_MINUTES.estimate(e.plays) : Math.round(e.plays * 3.5)))} ${esc(L("mins"))}</span>
       </div>`).join("");
   }
 
@@ -586,7 +601,8 @@
 
   function copyText(txt, msg) {
     if (navigator.share) { navigator.share({ title: "Music Universe", url: txt }).catch(() => {}); return; }
-    try { navigator.clipboard.writeText(txt); say(msg); } catch (_) { prompt(msg, txt); }
+    const manual = () => { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title: msg, text: txt }); else prompt(msg, txt); };
+    try { navigator.clipboard.writeText(txt).then(() => say(msg), manual); } catch (_) { manual(); }
   }
 
   async function openCollab(id) {
@@ -631,7 +647,7 @@
     $("mu-c-play").addEventListener("click", () => {
       if (!songs.length) return;
       songs.forEach(s => { if (!S.list.find(p => p.videoId === s.videoId)) S.list.push({ videoId: s.videoId, title: s.title, artist: s.artist, thumb: s.thumb || thumbOf(s.videoId) }); });
-      try { playSong(songs[0]); } catch (_) {}
+      try { if (window.MU_NAV) window.MU_NAV.setContext(songs); playSong(songs[0]); } catch (_) {}
       closeM("m-collab");
     });
     $("mu-c-add").addEventListener("click", async () => {
@@ -650,7 +666,7 @@
         if (e.target.closest("[data-del]")) return;
         const vid = row.dataset.v;
         const s = songs.find(x => x.videoId === vid);
-        if (s) { try { playSong({ videoId: s.videoId, title: s.title, artist: s.artist, thumb: s.thumb || thumbOf(s.videoId) }); } catch (_) {} }
+        if (s) { try { if (window.MU_NAV) window.MU_NAV.setContext(songs); playSong({ videoId: s.videoId, title: s.title, artist: s.artist, thumb: s.thumb || thumbOf(s.videoId) }); } catch (_) {} }
       });
     });
     b.querySelectorAll("[data-del]").forEach(btn =>

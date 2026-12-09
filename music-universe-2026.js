@@ -669,12 +669,13 @@
   }
   const toMin = ms => Math.round((Number(ms) || 0) / 60000);
 
-  async function getWrappedData() {
+  async function getWrappedData(range) {
+    const all = !!(range && range.all);   // all:true → bütün vaxt (profil / hesabat / liderlər üçün); arqumentsiz → Wrapped 2026
     let reportRows = [], trackedRows = [], usageRows = [];
     if (reportDb) reportRows = await reportDb.events.toArray().catch(() => []);
     if (db) trackedRows = await db.events.toArray().catch(() => []);
-    if (useDb) { await flushUsage(); usageRows = await useDb.days.toArray().catch(() => []); }
-    const year = ts => { const d = new Date(Number(ts)); return Number.isFinite(d.getTime()) && d.getFullYear() === 2026; };
+    if (useDb && !all) { await flushUsage(); usageRows = await useDb.days.toArray().catch(() => []); }
+    const year = ts => { const d = new Date(Number(ts)); return Number.isFinite(d.getTime()) && (all || d.getFullYear() === 2026); };
     reportRows = reportRows.filter(x => year(x.ts) && VID.test(x.videoId || ""));
     trackedRows = trackedRows.filter(x => year(x.ts) && VID.test(x.videoId || ""));
     usageRows = usageRows.filter(r => /^2026-\d\d-\d\d$/.test(String(r.day)));
@@ -773,6 +774,37 @@
       durationMeasured:trackedRows.length > 0
     };
   }
+
+  /* ── Vahid dəqiqə mənbəyi ──
+     Profil, dostun profili (yayımlanan xülasə), həftəlik hesabat, liderlik cədvəli, recap kartı və Wrapped
+     eyni hesablamadan istifadə edir: ölçülmüş dinləmə müddəti + ölçüdən əvvəlki qeydlər üçün orta müddət. */
+  let minCache = { at: 0, data: null, pending: null };
+  function allData() {
+    if (minCache.data && Date.now() - minCache.at < 8000) return Promise.resolve(minCache.data);
+    if (!minCache.pending) {
+      minCache.pending = getWrappedData({ all: true })
+        .then(d => { minCache = { at: Date.now(), data: d, pending: null }; return d; })
+        .catch(e => { minCache.pending = null; throw e; });
+    }
+    return minCache.pending;
+  }
+  const sumRange = (events, from, to) => { let ms = 0, n = 0; for (const e of events) if (e.ts >= from && e.ts < to) { ms += e.ms; n++; } return { ms, minutes: toMin(ms), plays: n }; };
+  window.MU_MINUTES = {
+    fmt: n => fmt(Math.round(Number(n) || 0)),
+    async total() { const d = await allData(); return { ms: d.durationMs, minutes: toMin(d.durationMs), plays: d.total }; },
+    async range(fromMs, toMs) { const d = await allData(); return sumRange(d.events, Number(fromMs) || 0, toMs == null ? Infinity : Number(toMs)); },
+    // Göstərilən dinləmə sayına uyğun dəqiqə (eyni orta müddətlə). Say lokal qeydlərin sayına bərabərdirsə nəticə Wrapped ilə eynidir.
+    async forPlays(plays) {
+      plays = Math.max(0, Number(plays) || 0);
+      try { const d = await allData(); if (d.total && plays) return Math.round(d.durationMs * plays / d.total / 60000); } catch (_) {}
+      return Math.round(plays * AVG_TRACK_MS / 60000);
+    },
+    // Sinxron təxmin (başqa istifadəçinin dinləmə sayı üçün): bu cihazın orta dinləmə müddəti, yoxdursa 3,5 dəq
+    estimate(plays) {
+      const d = minCache.data, avg = d && d.total ? d.durationMs / d.total : AVG_TRACK_MS;
+      return Math.round(Math.max(0, Number(plays) || 0) * avg / 60000);
+    }
+  };
 
   /* ═══════════════════════════════════════════════════════════════
      WRAPPED 2026 — görünüş
