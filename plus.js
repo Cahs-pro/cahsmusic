@@ -835,11 +835,15 @@ ${st && st.videoId ? `<div class="mu-note" style="margin-bottom:4px">${esc(L("ro
 
     const weekPlays = week.reduce((s, w) => s + w.n, 0);
     // həftəlik dəqiqə: Wrapped / profil ilə eyni mənbə (son 7 təqvim günü)
-    let weekMins = null;
+    let weekMins = null, weekPlaysShown = weekPlays;
     try {
-      if (window.MU_MINUTES) { const from = new Date(new Date(now - 6 * DAY).setHours(0, 0, 0, 0)).getTime(); weekMins = (await window.MU_MINUTES.range(from)).minutes; }
+      if (window.MU_MINUTES) {
+        const from = new Date(new Date(now - 6 * DAY).setHours(0, 0, 0, 0)).getTime();
+        const all = await window.MU_MINUTES.total({ fresh: true });
+        if (all.plays > 0) { const r = await window.MU_MINUTES.range(from); weekMins = r.minutes; weekPlaysShown = r.plays; }   // say da, dəqiqə də Wrapped ilə eyni
+      }
     } catch (_) {}
-    return { week, hours, topArtists, streak, weekPlays, weekMins, total: ev.length };
+    return { week, hours, topArtists, streak, weekPlays: weekPlaysShown, weekMins, total: ev.length };
   }
 
   function barsHtml(values, labels, dimEvery) {

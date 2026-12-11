@@ -504,7 +504,12 @@
       bumpWeek._t = setTimeout(async () => {
         const ref = fbD.ref(`users/${me().uid}/weekPlays`), base = { week: wk, plays: st.n, at: Date.now() };
         let mins = null;
-        try { if (window.MU_MINUTES && localStorage.getItem("mu_wk_mins") !== "0") mins = (await window.MU_MINUTES.range(weekStartMs())).minutes; } catch (_) {}
+        try {
+          if (window.MU_MINUTES) {
+            const r = await window.MU_MINUTES.range(weekStartMs(), null, { fresh: true });      // Wrapped ilə eyni say və dəqiqə
+            if (r.plays > 0) { base.plays = r.plays; if (localStorage.getItem("mu_wk_mins") !== "0") mins = r.minutes; }
+          }
+        } catch (_) {}
         if (mins == null) { ref.set(base).catch(() => {}); return; }
         // dəqiqə də yayımlanır ki, dostlar eyni rəqəmi görsün; qaydalar yeni sahəni qəbul etmirsə köhnə formata qayıdır
         ref.set({ ...base, mins }).catch(() => { try { localStorage.setItem("mu_wk_mins", "0"); } catch (_) {} ref.set(base).catch(() => {}); });
@@ -524,9 +529,11 @@
     // özüm
     let mine = 0;
     try { const st = JSON.parse(localStorage.getItem("mu_week") || "{}"); if (st.k === wk) mine = st.n | 0; } catch (_) {}
-    let myMins = null;
-    try { if (window.MU_MINUTES) myMins = (await window.MU_MINUTES.range(weekStartMs())).minutes; } catch (_) {}
-    entries.push({ uid: me().uid, name: (me().displayName || "?") + " (" + L("you") + ")", photo: me().photoURL || "", plays: mine, mins: myMins, me: true });
+    let myMins = null, myPlays = mine;
+    try {
+      if (window.MU_MINUTES) { const r = await window.MU_MINUTES.range(weekStartMs(), null, { fresh: true }); if (r.plays > 0) { myPlays = r.plays; myMins = r.minutes; } }
+    } catch (_) {}
+    entries.push({ uid: me().uid, name: (me().displayName || "?") + " (" + L("you") + ")", photo: me().photoURL || "", plays: myPlays, mins: myMins, me: true });
     // dostlar
     const fuids = Object.keys(S.friends || {});
     const snaps = await Promise.all(fuids.map(f => fbD.ref(`users/${f}/weekPlays`).get().catch(() => null)));

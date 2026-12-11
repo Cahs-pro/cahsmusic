@@ -782,8 +782,12 @@ body.mu-off #npw{top:calc(var(--nav) + 38px)}
     try {
       const rows = (await getTopData()).sort((a, b) => b.count - a.count);
       if (!rows.length) { say(L("noData")); return; }
-      const plays = rows.reduce((s, r) => s + r.count, 0);
-      const mins = window.MU_MINUTES ? await window.MU_MINUTES.forPlays(plays) : Math.round(plays * 3.5);   // vahid dəqiqə mənbəyi (Wrapped ilə eyni)
+      let plays = rows.reduce((s, r) => s + r.count, 0), mins = Math.round(plays * 3.5);
+      try {                                                                                   // Wrapped ilə eyni say və dəqiqə
+        const t = window.MU_MINUTES ? await window.MU_MINUTES.total({ fresh: true }) : null;
+        if (t && t.plays > 0) { plays = t.plays; mins = t.minutes; }
+        else if (window.MU_MINUTES) mins = await window.MU_MINUTES.forPlays(plays);
+      } catch (_) {}
       const blob = await makeRecapCard(rows.slice(0, 5), { plays, mins });
       showCard(blob, "music-universe-recap.png", L("recap"), L("recapTitle") + " 🎧\n" + location.origin);
     } catch (e) { console.warn("[recap]", e); say(L("actionFailed")); }

@@ -778,21 +778,22 @@
   /* ── Vahid dəqiqə mənbəyi ──
      Profil, dostun profili (yayımlanan xülasə), həftəlik hesabat, liderlik cədvəli, recap kartı və Wrapped
      eyni hesablamadan istifadə edir: ölçülmüş dinləmə müddəti + ölçüdən əvvəlki qeydlər üçün orta müddət. */
-  let minCache = { at: 0, data: null, pending: null };
-  function allData() {
-    if (minCache.data && Date.now() - minCache.at < 8000) return Promise.resolve(minCache.data);
-    if (!minCache.pending) {
-      minCache.pending = getWrappedData({ all: true })
-        .then(d => { minCache = { at: Date.now(), data: d, pending: null }; return d; })
-        .catch(e => { minCache.pending = null; throw e; });
-    }
-    return minCache.pending;
+  const minCache = { at: 0, data: null, pending: null };
+  function allData(fresh) {
+    if (!fresh && minCache.data && Date.now() - minCache.at < 2000) return Promise.resolve(minCache.data);
+    if (!fresh && minCache.pending) return minCache.pending;
+    const p = getWrappedData({ all: true })
+      .then(d => { minCache.data = d; minCache.at = Date.now(); if (minCache.pending === p) minCache.pending = null; return d; })
+      .catch(e => { if (minCache.pending === p) minCache.pending = null; throw e; });
+    minCache.pending = p;
+    return p;
   }
   const sumRange = (events, from, to) => { let ms = 0, n = 0; for (const e of events) if (e.ts >= from && e.ts < to) { ms += e.ms; n++; } return { ms, minutes: toMin(ms), plays: n }; };
   window.MU_MINUTES = {
     fmt: n => fmt(Math.round(Number(n) || 0)),
-    async total() { const d = await allData(); return { ms: d.durationMs, minutes: toMin(d.durationMs), plays: d.total }; },
-    async range(fromMs, toMs) { const d = await allData(); return sumRange(d.events, Number(fromMs) || 0, toMs == null ? Infinity : Number(toMs)); },
+    // { fresh:true } → keşi keçib Wrapped kartı ilə eyni anda yenidən hesablayır
+    async total(o) { const d = await allData(o && o.fresh); return { ms: d.durationMs, minutes: toMin(d.durationMs), plays: d.total }; },
+    async range(fromMs, toMs, o) { const d = await allData(o && o.fresh); return sumRange(d.events, Number(fromMs) || 0, toMs == null ? Infinity : Number(toMs)); },
     // Göstərilən dinləmə sayına uyğun dəqiqə (eyni orta müddətlə). Say lokal qeydlərin sayına bərabərdirsə nəticə Wrapped ilə eynidir.
     async forPlays(plays) {
       plays = Math.max(0, Number(plays) || 0);

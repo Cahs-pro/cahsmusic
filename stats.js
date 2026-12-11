@@ -60,13 +60,19 @@
 
   // Dəqiqə: Wrapped / hesabat / liderlərlə eyni mənbə (MU_MINUTES). Yüklənməyibsə köhnə 3,5 dəq/dinləmə.
   const minsFor = async n => { try { if (window.MU_MINUTES) return await window.MU_MINUTES.forPlays(n); } catch (_) {} return Math.round(n * 3.5); };
+  // Öz ümumi rəqəmlərim: Wrapped ilə EYNİ hesablama (dinləmə sayı + dəqiqə). Lokal qeyd yoxdursa null.
+  const ownTotals = async fresh => {
+    try { if (window.MU_MINUTES) { const t = await window.MU_MINUTES.total({ fresh: !!fresh }); if (t.plays > 0) return { plays: t.plays, mins: t.minutes }; } } catch (_) {}
+    return null;
+  };
   async function publish(force) {
     if (!ready() || !navigator.onLine) return;
     if (S.user.uid !== lastUid) { lastUid = S.user.uid; lastSig = ""; totalPlays = null; }
     if (totalPlays != null && Date.now() - seededAt > RESEED_MS) totalPlays = null;   // buluddakı real cəmi yenidən oxu
     await seed();
-    const plays = totalPlays || 0, dl = S.downloads ? S.downloads.size : 0;
-    const mins = await minsFor(plays);                           // vahid dəqiqə mənbəyi (Wrapped ilə eyni hesablama)
+    const own = await ownTotals();                                // Wrapped ilə eyni rəqəmlər; yoxdursa köhnə (Firebase sayı)
+    const plays = own ? own.plays : (totalPlays || 0), dl = S.downloads ? S.downloads.size : 0;
+    const mins = own ? own.mins : await minsFor(plays);
     const sig = plays + "|" + dl + "|" + mins;
     if (!force && sig === lastSig) return;                       // dəyişməyibsə yazma
     try {
@@ -122,11 +128,13 @@
     // rəqəmlər: dəqiq mənbə varsa onu, yoxsa dostun xülasəsini götür; bilinmirsə "—"
     let plays = total != null && total > 0 ? total : (sum ? num(sum.plays) : (total != null ? total : null));
     if (self && plays == null && totalPlays != null) plays = totalPlays;
-    // dəqiqə: öz profilimdə canlı hesablama; dostun profilində o cihazın yayımladığı dəqiqə (say fərqi varsa eyni orta müddətlə miqyaslanır)
     let mins = null;
-    if (plays != null) {
+    const own = self ? await ownTotals(true) : null;
+    if (own) { plays = own.plays; mins = own.mins; }                                        // öz profilim = Wrapped (eyni say, eyni dəqiqə)
+    else if (!self && sum && num(sum.plays) != null && num(sum.mins) != null) { plays = num(sum.plays); mins = num(sum.mins); }   // dost = onun öz yayımladığı Wrapped rəqəmləri
+    // dəqiqə: öz profilimdə canlı hesablama; dostun profilində o cihazın yayımladığı dəqiqə (say fərqi varsa eyni orta müddətlə miqyaslanır)
+    if (mins == null && plays != null) {                                                    // ehtiyat: lokal qeyd / yayım yoxdur
       if (self) mins = await minsFor(plays);
-      else if (sum && num(sum.mins) != null && num(sum.plays) > 0) mins = Math.round(num(sum.mins) * plays / num(sum.plays));
       else mins = window.MU_MINUTES ? window.MU_MINUTES.estimate(plays) : Math.round(plays * 3.5);
     }
     const dl = self ? (S.downloads ? S.downloads.size : 0) : (sum ? num(sum.dl) : null);
