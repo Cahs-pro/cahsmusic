@@ -1,6 +1,6 @@
 /*
  * Music Universe — Service Worker / PWA cache
- * Version: 57
+ * Version: 64
  *
  * Cache strategies:
  *   1) App shell       -> precache during installation
@@ -11,7 +11,7 @@
  *   6) APIs, Firebase, YouTube player/media -> network only; never cached here
  */
 
-const VERSION = 'v63';
+const VERSION = 'v64';
 const CACHE_PREFIX = 'mu-';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${VERSION}`;

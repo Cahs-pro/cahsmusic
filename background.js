@@ -124,7 +124,7 @@
     const a = curAudio();
     if (a) { if (a.paused) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } else a.pause(); return; }
     if (S.ytOk && S.ytp) {
-      if (S.idx < 0) { try { playSong(S.list[0]); } catch (_) {} return; }
+      if (!(S.list && S.list[S.idx])) return;                  // mahnı seçilməyibsə heç nə etmir
       try { S.playing ? S.ytp.pauseVideo() : S.ytp.playVideo(); } catch (_) {}
     }
   }

@@ -37,10 +37,10 @@ async function viaOembed(id, out) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
+  if (req.method !== "GET") { res.status(405).json({ error: "GET only", code: "method_not_allowed" }); return; }
 
   const ids = [...new Set(String(req.query.ids || "").split(",").map(s => s.trim()).filter(s => ID.test(s)))].slice(0, 20);
-  if (!ids.length) { res.status(400).json({ error: "Yanlış video ID" }); return; }
+  if (!ids.length) { res.status(400).json({ error: "Yanlış video ID", code: "bad_id" }); return; }
 
   const out = {};
   const key = process.env.YT_API_KEY;

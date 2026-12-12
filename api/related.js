@@ -216,10 +216,10 @@ async function category10(ids, key) {
 const clean = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 
 async function handler(req, res) {
-  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
+  if (req.method !== "GET") { res.status(405).json({ error: "GET only", code: "method_not_allowed" }); return; }
   const q = req.query || {};
   const v = String(q.v || "");
-  if (!VID.test(v)) { res.status(400).json({ error: "Yanlış video ID" }); return; }
+  if (!VID.test(v)) { res.status(400).json({ error: "Yanlış video ID", code: "bad_id" }); return; }
   const seed = { title: clean(q.t, 160), artist: clean(q.a, 100) };
   const useArtist = artistKey(seed.artist).length >= 2 && !/^(youtube|unknown|youtube music)$/i.test(seed.artist);
   try {

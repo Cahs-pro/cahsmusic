@@ -589,7 +589,7 @@
       rememberCollab(ref.key, name);
       renderCollabSection();
       openCollab(ref.key);
-      copyText(location.origin + "/collab/" + ref.key, L("collabCopied"));
+      copyText(location.origin + "/collab/" + ref.key, () => L("collabCopied"));
     } catch (e) { console.warn("[collab] yaratma:", e); say(L("actionFailed")); }
   }
 
@@ -608,8 +608,9 @@
 
   function copyText(txt, msg) {
     if (navigator.share) { navigator.share({ title: "Music Universe", url: txt }).catch(() => {}); return; }
-    const manual = () => { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title: msg, text: txt }); else prompt(msg, txt); };
-    try { navigator.clipboard.writeText(txt).then(() => say(msg), manual); } catch (_) { manual(); }
+    const m = () => (typeof msg === "function" ? msg() : msg);      // msg: sətir və ya () => sətir (açıq dialoq dil dəyişəndə yenilənsin)
+    const manual = () => { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title: msg, text: txt }); else prompt(m(), txt); };
+    try { navigator.clipboard.writeText(txt).then(() => say(m()), manual); } catch (_) { manual(); }
   }
 
   async function openCollab(id) {
@@ -650,7 +651,7 @@
 </div>
 <button class="${isOwner ? "mu-danger-btn" : "mu-ghost-btn"}" id="mu-c-exit" style="margin-top:10px">${esc(isOwner ? L("collabDel") : L("collabLeave"))}</button>`;
 
-    $("mu-c-share").addEventListener("click", () => copyText(location.origin + "/collab/" + id, L("collabCopied")));
+    $("mu-c-share").addEventListener("click", () => copyText(location.origin + "/collab/" + id, () => L("collabCopied")));
     $("mu-c-play").addEventListener("click", () => {
       if (!songs.length) return;
       songs.forEach(s => { if (!S.list.find(p => p.videoId === s.videoId)) S.list.push({ videoId: s.videoId, title: s.title, artist: s.artist, thumb: s.thumb || thumbOf(s.videoId) }); });

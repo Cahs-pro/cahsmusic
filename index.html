@@ -865,7 +865,7 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
   <!-- Desktop search -->
   <div class="sbox">
     <svg class="s-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42C1 8.14 1 11.71 1 11.71s0 3.57.46 5.29a2.78 2.78 0 0 0 1.95 1.95C5.12 19.42 12 19.42 12 19.42s6.88 0 8.59-.47a2.78 2.78 0 0 0 1.95-1.95C23 15.28 23 11.71 23 11.71s0-3.57-.46-5.29z"/><polygon points="9.75 15.02 15.5 11.71 9.75 8.4 9.75 15.02" fill="currentColor" stroke="none"/></svg>
-    <input id="sinp" type="text" autocomplete="off" placeholder="YouTube linki yapıştır..."/>
+    <input id="sinp" type="text" autocomplete="off" placeholder="Mahnı, ifaçı və ya janr axtar…"/>
   </div>
 
   <!-- Mobile: hamburger button -->
@@ -920,7 +920,7 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
 <div id="mobile-search-bar">
   <div class="msbox">
     <svg class="s-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-    <input id="sinp-mobile" type="text" autocomplete="off" placeholder="YouTube linki yapıştır..."/>
+    <input id="sinp-mobile" type="text" autocomplete="off" placeholder="Mahnı, ifaçı və ya janr axtar…"/>
   </div>
   <button class="close-search" id="close-search-btn">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -1286,7 +1286,7 @@ const TX = {
     plh:"Mənim Playlistlərim",newpl:"Yeni Playlist Yarat",
     wallh:"Dostlarla Söhbət",wallp:"Dost siyahına əlavə et, DM yaz, onların dinlədiklərinə bax.",
     gsign:"Google ilə daxil ol",fr:"Dostlar",rq:"İstəklər",add:"Əlavə et",
-    frph:"E-mail ilə dost axtar...",sph:"YouTube linki yapıştır...",
+    frph:"E-mail ilə dost axtar...",sph:"Mahnı, ifaçı və ya janr axtar…",
     signin:"Giriş",signout:"Çıxış",
     play:"▶ Oynat",dosave:"⬇ Endir",saved:"✓ Endirildi",addpl:"+ Playlist",
     rec:"⬇ Endir",rec_ing:"⬇ Endirilir...",rec_ok:"✓ Endirildi",
@@ -1329,7 +1329,7 @@ const TX = {
     plh:"My Playlists",newpl:"Create New Playlist",
     wallh:"Chat with Friends",wallp:"Add friends, send DMs, see what they're listening to.",
     gsign:"Continue with Google",fr:"Friends",rq:"Requests",add:"Add",
-    frph:"Search by email...",sph:"Paste YouTube link...",
+    frph:"Search by email...",sph:"Search songs, artists or genres…",
     signin:"Sign In",signout:"Sign Out",
     play:"▶ Play",dosave:"⬇ Download",saved:"✓ Downloaded",addpl:"+ Playlist",
     rec:"⬇ Download",rec_ing:"⬇ Downloading...",rec_ok:"✓ Downloaded",
@@ -1372,7 +1372,7 @@ const TX = {
     plh:"Мои Плейлисты",newpl:"Создать Плейлист",
     wallh:"Чат с Друзьями",wallp:"Добавляй друзей, пиши ЛС, смотри что слушают.",
     gsign:"Войти через Google",fr:"Друзья",rq:"Запросы",add:"Добавить",
-    frph:"Поиск по e-mail...",sph:"Вставьте ссылку YouTube...",
+    frph:"Поиск по e-mail...",sph:"Поиск песен, исполнителей или жанров…",
     signin:"Войти",signout:"Выйти",
     play:"▶ Играть",dosave:"⬇ Скачать",saved:"✓ Скачано",addpl:"+ Плейлист",
     rec:"⬇ Скачать",rec_ing:"⬇ Скачивается...",rec_ok:"✓ Скачано",
@@ -1424,6 +1424,14 @@ Object.assign(TX.ru,{"notifFriend": "отправил(а) запрос в дру
 Object.assign(TX.az,{"metaDesc": "Music Universe — pulsuz musiqi tətbiqi: mahnıları dinlə, playlist yarat, dostlarınla paylaş."});
 Object.assign(TX.en,{"metaDesc": "Music Universe — free music app: listen to songs, create playlists and share with friends."});
 Object.assign(TX.ru,{"metaDesc": "Music Universe — бесплатное музыкальное приложение: слушайте песни, создавайте плейлисты и делитесь с друзьями."});
+Object.assign(TX.az,{"metaTitle":"Music Universe — Musiqi Dünyası"});
+Object.assign(TX.en,{"metaTitle":"Music Universe — Music World"});
+Object.assign(TX.ru,{"metaTitle":"Music Universe — Мир музыки"});
+/* Server (api/*.js) xəta / bildiriş kodları → istifadəçinin dilində mətn. Server mətni yalnız ehtiyat (fallback) kimi qalır. */
+Object.assign(TX.az,{"api_method_not_allowed":"Yanlış sorğu metodu","api_bad_params":"Yanlış və ya çatışmayan parametrlər","api_forbidden":"Yalnız admin istifadə edə bilər","api_forbidden_origin":"Bu sorğu yalnız Music Universe saytından qəbul olunur","api_session_invalid":"Sessiya etibarsızdır. Yenidən giriş edin.","api_failed":"Əməliyyat alınmadı. Yenidən cəhd edin.","api_bad_id":"Yanlış video ID","api_no_key":"Server konfiqurasiyası tamamlanmayıb","api_not_found":"Tapılmadı və ya gizlidir","api_convert_failed":"Audio linki hazırlanmadı. Yenidən cəhd edin.","api_query_too_short":"Axtarış üçün ən azı 2 simvol daxil edin.","api_unavailable":"YouTube hazırda əlçatan deyil.","api_bad_list":"Pleylist linki düzgün deyil.","api_unsupported_list":"Avtomatik Mix və şəxsi siyahılar idxal edilə bilmir.","api_empty":"Pleylistdə oxunan mahnı tapılmadı (siyahı gizli ola bilər).","api_no_more_pages":"API açarı olmadan əlavə səhifələr mövcud deyil."});
+Object.assign(TX.en,{"api_method_not_allowed":"Unsupported request method","api_bad_params":"Missing or invalid parameters","api_forbidden":"Admin only","api_forbidden_origin":"Requests are only accepted from the Music Universe site","api_session_invalid":"Your session is invalid. Please sign in again.","api_failed":"The operation failed. Please try again.","api_bad_id":"Invalid video ID","api_no_key":"The server is not fully configured","api_not_found":"Not found or private","api_convert_failed":"Couldn’t prepare the audio link. Please try again.","api_query_too_short":"Enter at least 2 characters to search.","api_unavailable":"YouTube is currently unavailable.","api_bad_list":"The playlist link is not valid.","api_unsupported_list":"Auto-generated mixes and private lists can’t be imported.","api_empty":"No readable songs found in the playlist (it may be private).","api_no_more_pages":"More pages are not available without an API key."});
+Object.assign(TX.ru,{"api_method_not_allowed":"Неподдерживаемый метод запроса","api_bad_params":"Неверные или отсутствующие параметры","api_forbidden":"Только для администратора","api_forbidden_origin":"Запросы принимаются только с сайта Music Universe","api_session_invalid":"Сессия недействительна. Войдите снова.","api_failed":"Не удалось выполнить операцию. Попробуйте ещё раз.","api_bad_id":"Неверный ID видео","api_no_key":"Сервер настроен не полностью","api_not_found":"Не найдено или скрыто","api_convert_failed":"Не удалось подготовить ссылку на аудио. Попробуйте ещё раз.","api_query_too_short":"Введите не менее 2 символов для поиска.","api_unavailable":"YouTube сейчас недоступен.","api_bad_list":"Недопустимая ссылка на плейлист.","api_unsupported_list":"Автоматические миксы и личные списки импортировать нельзя.","api_empty":"В плейлисте не найдено доступных песен (возможно, он скрыт).","api_no_more_pages":"Без API-ключа дополнительные страницы недоступны."});
+window.MU_API_MSG=(j,fb)=>{const c=j&&(j.code||j.noticeCode);const v=c&&TX[LANG]&&TX[LANG]["api_"+c];return v||(j&&(j.error||j.notice))||fb||"";};
 
 let LANG  = localStorage.getItem("mu_lang")  || "az";
 let THEME = localStorage.getItem("mu_theme") || "dark";
@@ -1742,6 +1750,9 @@ function applyLang(){
   document.querySelector('meta[name="description"]')?.setAttribute("content",T("metaDesc"));
   document.querySelector('meta[property="og:description"]')?.setAttribute("content",T("metaDesc"));
   document.querySelector('meta[name="twitter:description"]')?.setAttribute("content",T("metaDesc"));
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content",T("metaTitle"));
+  document.querySelector('meta[name="twitter:title"]')?.setAttribute("content",T("metaTitle"));
+  document.querySelector('meta[property="og:locale"]')?.setAttribute("content",({az:"az_AZ",en:"en_US",ru:"ru_RU"})[LANG]||"az_AZ");
   document.getElementById("llbl").textContent = LANG.toUpperCase();
   const s=(id,k,html=false)=>{ const e=document.getElementById(id); if(!e) return; html ? e.innerHTML=T(k) : e.textContent=T(k); };
   s("n-disc","disc"); s("n-save","save"); s("n-pl","pls"); s("n-soc","soc");
@@ -1788,6 +1799,8 @@ function refreshLanguageUI(){
   if(document.getElementById("m-settings")?.classList.contains("open"))openSettings();
   if(document.getElementById("m-vip")?.classList.contains("open"))openVIPModal();
   if(document.getElementById("m-notif")?.classList.contains("open"))openNotifications();
+  if(document.getElementById("m-gen")?.classList.contains("open")&&S._genView)S._genView();
+  if(document.getElementById("m-addpl")?.classList.contains("open")&&S._addplView)S._addplView();
   window.dispatchEvent(new CustomEvent("mu:languagechange",{detail:{lang:LANG}}));
 }
 
@@ -1901,7 +1914,7 @@ async function streamPlay(song){
     const res = await fetch(`/api/dl?v=${song.videoId}`, {signal: AbortSignal.timeout(55000)});
     if(!res.ok) throw new Error("API "+res.status);
     const j = await res.json();
-    if(!j.ok || !j.link) throw new Error(j.error||"link yoxdur");
+    if(!j.ok || !j.link) throw new Error(MU_API_MSG(j,"link yoxdur"));
     if(j.title && j.title !== song.videoId){
       song.title = j.title;
       updPI(j.title, song.artist, song.thumb||TH(song.videoId));
@@ -2072,11 +2085,12 @@ function setPUI(s){
 
 /* ══ CONTROLS ══ */
 document.getElementById("b-play").addEventListener("click", () => {
+  if(!S.list[S.idx])return;   // mahnı seçilməyibsə heç nə etmir (düymə söndürülüb, playback-nav.js)
   if(S.offAudio){S.offAudio.paused?S.offAudio.play():S.offAudio.pause();return;}
-  if(!S.ytOk)return;if(S.idx<0){playSong(S.list[0]);return;}
+  if(!S.ytOk)return;
   S.playing?S.ytp.pauseVideo():S.ytp.playVideo();
 });
-document.getElementById("b-prev").addEventListener("click", ()=>{if(window.MU_NAV&&MU_NAV.prev())return;const i=S.idx>0?S.idx-1:S.list.length-1;if(S.list[i])playSong(S.list[i]);});
+document.getElementById("b-prev").addEventListener("click", ()=>{if(!S.list[S.idx])return;if(window.MU_NAV&&MU_NAV.prev())return;const i=S.idx>0?S.idx-1:S.list.length-1;if(S.list[i])playSong(S.list[i]);});
 document.getElementById("b-next").addEventListener("click", ()=>{if(window.MU_NAV&&!MU_NAV.canNext())return;nextSong();});   // növbəti mahnı yoxdursa işləmir (playback-nav.js)
 function nextSong(){if(S.shuffle){playSong(S.list[Math.floor(Math.random()*S.list.length)]);return;}const n=S.idx<S.list.length-1?S.idx+1:0;if(S.list[n])playSong(S.list[n]);}
 document.getElementById("b-rep").addEventListener("click", ()=>{S.repeat=!S.repeat;document.getElementById("b-rep").classList.toggle("on",S.repeat);toast(S.repeat?"🔁 "+T("repeat"):T("off"));});
@@ -2108,9 +2122,9 @@ document.getElementById("b-bar-sh").addEventListener("click", async()=>{
 /* ══ DOWNLOAD ══ */
 async function downloadAndSave(song,setProgress){
   const apiRes=await fetch(`/api/dl?v=${song.videoId}`,{signal:AbortSignal.timeout(58000)});
-  if(!apiRes.ok){const j=await apiRes.json().catch(()=>({}));throw new Error(`Server ${apiRes.status}: ${j.detail||j.error||"xəta"}`);}
+  if(!apiRes.ok){const j=await apiRes.json().catch(()=>({}));throw new Error(`Server ${apiRes.status}: ${j.detail||MU_API_MSG(j,"error")}`);}
   const apiJson=await apiRes.json();
-  if(!apiJson.ok||!apiJson.link){throw new Error(apiJson.error||"MP3 linki alınmadı");}
+  if(!apiJson.ok||!apiJson.link){throw new Error(MU_API_MSG(apiJson,"MP3 link not received"));}
   setProgress(10);
   const audioRes=await fetch(apiJson.link,{signal:AbortSignal.timeout(120000)});
   if(!audioRes.ok)throw new Error(`Audio fetch ${audioRes.status}`);
@@ -2250,7 +2264,7 @@ async function renderDownloads(){
 </div>`;
     row.querySelector(".play-a").addEventListener("click", ()=>{if(window.MU_NAV)MU_NAV.setContext(songs);playSong({videoId:song.videoId,title:song.title,artist:song.artist,thumb:song.thumb});});
     row.querySelector(".del-a").addEventListener("click", async()=>{
-      if(!(await askConfirm({title:TF("deleteConfirm",{name:song.title}),message:T("delSongHint"),danger:true,confirmText:T("del")})))return;
+      if(!(await askConfirm({title:()=>TF("deleteConfirm",{name:song.title}),message:()=>T("delSongHint"),danger:true,confirmText:()=>T("del")})))return;
       await ldb.downloads.where("videoId").equals(song.videoId).delete().catch(()=>{});
       await ldb.offline.where("videoId").equals(song.videoId).delete().catch(()=>{});
       S.downloads.delete(song.videoId);S.offline.delete(song.videoId);
@@ -2263,13 +2277,15 @@ function renderSaved(){ renderDownloads(); }
 
 /* ══ PLAYLISTS ══ */
 /* Müasir dialoqlar (ui-dialogs.js). Modul yüklənməyibsə köhnə brauzer pəncərəsinə qayıdır. */
+/* title / message / confirmText / cancelText: sətir və ya () => sətir (funksiya olarsa açıq dialoq dil dəyişəndə yenilənir) */
+const _dv=v=>typeof v==="function"?v():v;
 function askConfirm(o){
   if(window.MU_UI&&window.MU_UI.confirm) return window.MU_UI.confirm(o);
-  return Promise.resolve(confirm(o.title+(o.message?"\n\n"+o.message:"")));
+  return Promise.resolve(confirm(_dv(o.title)+(o.message?"\n\n"+_dv(o.message):"")));
 }
 function askCopy(title,url){
   if(window.MU_UI&&window.MU_UI.copy) return window.MU_UI.copy({title:title,text:url});
-  prompt(title,url); return Promise.resolve();
+  prompt(_dv(title),url); return Promise.resolve();
 }
 Object.assign(TX.az,{delSongHint:"Endirilmiş fayl bu cihazdan silinəcək.",delPlHint:"Playlist və içindəki mahnı siyahısı silinəcək. Bu əməliyyat geri qaytarılmır.",histHint:"Dinləmə tarixçəsi siyahısı təmizlənəcək. Bu əməliyyat geri qaytarılmır."});
 Object.assign(TX.en,{delSongHint:"The downloaded file will be removed from this device.",delPlHint:"The playlist and its song list will be deleted. This can’t be undone.",histHint:"Your listening history list will be cleared. This can’t be undone."});
@@ -2303,13 +2319,13 @@ async function renderPlaylists(){
 <div class="plico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/></svg></div>
 <div class="plmeta"><div class="plname">${X(pl.name)}</div><div class="plcnt">${TF("songsCount",{count:cnt})}</div></div>
 <div class="placts">
-  <button class="act spl" title="Paylaş" data-i18n-title="share"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+  <button class="act spl" title="${T("share")}" data-i18n-title="share"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
   <button class="act opl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></button>
   <button class="act danger dpl"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
 </div>`;
     row.querySelector(".spl").addEventListener("click", e=>{e.stopPropagation();sharePlaylist(pl);});
     row.querySelector(".opl").addEventListener("click", e=>{e.stopPropagation();openPL(pl);});
-    row.querySelector(".dpl").addEventListener("click", async e=>{e.stopPropagation();if(!(await askConfirm({title:TF("deleteConfirm",{name:pl.name}),message:T("delPlHint"),danger:true,confirmText:T("del")})))return;await ldb.pl_songs.where("playlistId").equals(pl.id).delete().catch(()=>{});await ldb.playlists.delete(pl.id).catch(()=>{});toast(TF("deleted",{name:pl.name}));renderPlaylists();});
+    row.querySelector(".dpl").addEventListener("click", async e=>{e.stopPropagation();if(!(await askConfirm({title:()=>TF("deleteConfirm",{name:pl.name}),message:()=>T("delPlHint"),danger:true,confirmText:()=>T("del")})))return;await ldb.pl_songs.where("playlistId").equals(pl.id).delete().catch(()=>{});await ldb.playlists.delete(pl.id).catch(()=>{});toast(TF("deleted",{name:pl.name}));renderPlaylists();});
     row.addEventListener("click", ()=>openPL(pl));
     c.appendChild(row);
   }
@@ -2330,15 +2346,23 @@ async function openPL(pl){
       await ldb.pl_songs.delete(s.id).catch(()=>{});toast(T("removed"));openPL(pl);});
     sc.appendChild(row);
   });
+  S._genView=()=>openPL(pl);   // açıq ikən dil dəyişəndə yenidən çəkilir (refreshLanguageUI)
   openM("m-gen");
 }
 
 window.playAllPL=async plId=>{const songs=plId==="liked"?await likedSongs():await ldb.pl_songs.where("playlistId").equals(plId).toArray().catch(()=>[]);if(!songs.length){toast(T("plem"));return;}songs.forEach(s=>{if(!S.list.find(p=>p.videoId===s.videoId))S.list.push(s);});if(window.MU_NAV)MU_NAV.setContext(songs);playSong(songs[0]);closeM("m-gen");};
 
+/* "Yeni playlist" formu: dil dəyişəndə (açıq ikən) yenidən çəkilir, yazılmış ad qorunur */
+function renderNewPLForm(){
+  const keep=document.getElementById("pl-ni")?.value||"";
+  document.getElementById("m-gen-b").innerHTML=`<div class="mtit">${T("newpl")}</div><input class="mfi" id="pl-ni" type="text" placeholder="${T("plph")}"/><button class="mbg" onclick="createPL()">${T("create")}</button><button class="mbm" onclick="closeM('m-gen')">${T("cancel")}</button>`;
+  const i=document.getElementById("pl-ni"); if(i&&keep) i.value=keep;
+  S._genView=renderNewPLForm;
+}
 document.getElementById("newpl-btn").addEventListener("click", async ()=>{
   const canCreate = await checkPLLimit();
   if(!canCreate) return;
-  document.getElementById("m-gen-b").innerHTML=`<div class="mtit">${T("newpl")}</div><input class="mfi" id="pl-ni" type="text" placeholder="${T("plph")}"/><button class="mbg" onclick="createPL()">${T("create")}</button><button class="mbm" onclick="closeM('m-gen')">${T("cancel")}</button>`;
+  renderNewPLForm();
   openM("m-gen");setTimeout(()=>document.getElementById("pl-ni")?.focus(),100);
 });
 window.createPL=async()=>{const name=document.getElementById("pl-ni")?.value.trim();if(!name){toast(T("enterName"));return;}await ldb.playlists.put({name,createdAt:Date.now()}).catch(()=>{});toast(TF("created",{name}));closeM("m-gen");document.querySelector('.pill[data-pg="playlists"]').click();renderPlaylists();};
@@ -2349,6 +2373,7 @@ async function openAddToPL(song){
   const e2=s=>X(String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/[\r\n]+/g," "));
   if(!pls.length){b.innerHTML=`<div class="mtit">📋 ${T("addpl")}</div><p style="color:var(--t2);font-size:.85rem;margin-bottom:13px">${T("nopl")}</p><button class="mbg" onclick="closeM('m-addpl');document.querySelector('.pill[data-pg=playlists]').click();document.getElementById('newpl-btn').click()">${T("newpl")}</button>`;}
   else{b.innerHTML=`<div class="mtit">📋 ${T("addpl")}</div><p style="color:var(--t2);font-size:.77rem;margin-bottom:13px">${X(song.title)}</p><div class="plwrap">${likedRowHtml(song,e2)}${pls.map(pl=>`<div class="plrow" onclick="addToP(${pl.id},'${e2(song.videoId)}','${e2(song.title)}','${e2(song.artist)}','${e2(song.thumb||TH(song.videoId))}')"><div class="plico" style="width:36px;height:36px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/></svg></div><div class="plmeta"><div class="plname">${X(pl.name)}</div></div><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>`).join("")}</div>`;}
+  S._addplView=()=>openAddToPL(song);   // açıq ikən dil dəyişəndə yenidən çəkilir
   openM("m-addpl");
 }
 function likedRowHtml(song,e2){
@@ -2393,7 +2418,7 @@ if(FB){
     if(user){
       av.src=user.photoURL||PHO;av.style.display="block";av.onclick=()=>showMyProfile();
       if(wrap){ wrap.classList.add("show"); wrap.onclick=()=>showMyProfile(); }
-      btn.innerHTML=`<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>${T("signout")}</span>`;
+      btn.innerHTML=`<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span id="auth-lbl" class="auth-txt">${T("signout")}</span>`;
       const _shOn=window.MU_PRIV_ON("online");
       fbD.ref(`users/${user.uid}`).update({uid:user.uid,name:user.displayName,email:(user.email||"").toLowerCase(),photo:user.photoURL||"",online:_shOn?true:false,lastSeen:Date.now()});
       fbD.ref(`users/${user.uid}/online`).onDisconnect().set(false);
@@ -2414,7 +2439,7 @@ if(FB){
       av.style.display="none";
       if(wrap) wrap.classList.remove("show");
       const notifBtn=document.getElementById("notif-btn"); if(notifBtn) notifBtn.style.display="none";
-      btn.innerHTML=`<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg><span>${T("signin")}</span>`;
+      btn.innerHTML=`<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg><span id="auth-lbl" class="auth-txt">${T("signin")}</span>`;
       document.getElementById("login-wall").style.display="block";
       document.getElementById("soc-main").style.display="none";
       S.vip=false;
@@ -2748,7 +2773,7 @@ async function renderHistory(){
 }
 
 async function clearHistory(){
-  if(!(await askConfirm({title:T("historyDeleteConfirm"),message:T("histHint"),danger:true,confirmText:T("del")}))) return;
+  if(!(await askConfirm({title:()=>T("historyDeleteConfirm"),message:()=>T("histHint"),danger:true,confirmText:()=>T("del")}))) return;
   await ldb.history.clear().catch(()=>{});
   toast(T("histCleared")); renderHistory();
 }
@@ -2995,7 +3020,7 @@ window.openNotifications=openNotifications;
 async function sharePlaylist(pl){
   const url=buildShareUrl("pl_"+pl.id);
   if(navigator.share){ try{ await navigator.share({title:pl.name,url}); return; }catch(e){ if(e.name==="AbortError") return; } }
-  try{ await navigator.clipboard.writeText(url); toast(T("pubPlShare")); }catch(_){ askCopy(T("pubPlShare"),url); }
+  try{ await navigator.clipboard.writeText(url); toast(T("pubPlShare")); }catch(_){ askCopy(()=>T("pubPlShare"),url); }
 }
 window.sharePlaylist=sharePlaylist;
 
@@ -3043,7 +3068,7 @@ async function shareSong(song){
     toast("🔗 " + T("linkCopied"));
   }catch(_){
     // Last resort: prompt so user can manually copy
-    askCopy(T("copyLinkManually"), url);
+    askCopy(()=>T("copyLinkManually"), url);
   }
 }
 
@@ -3114,7 +3139,7 @@ function handleDeepLink(){
   const savedCF = localStorage.getItem("mu_crossfade");
   if(savedCF) S.crossfade = parseInt(savedCF)||0;
   try{ const savedEQ=localStorage.getItem("mu_eq"); if(savedEQ) S.eq={...S.eq,...JSON.parse(savedEQ)}; }catch(_){}
-  applyLang();applyTheme();renderDefault();
+  applyLang();applyTheme();renderDefault();renderQueue();
   document.getElementById("vfill").style.width=S.vol+"%";
   syncHamActive("discover");
   updateHamTheme();

@@ -100,6 +100,9 @@
   const normSong = s => ({ videoId: s.videoId, title: s.title || "", artist: s.artist || "", thumb: s.thumb || TH_(s.videoId) });
   const placeholderTitle = t => !t || /^YouTube:\s/i.test(t);
 
+  // Açıq pəncərələrin dil dəyişəndə yenidən çəkilməsi üçün qeydiyyat (send / blend / import)
+  const rerender = {};
+  const isOpenM = id => { const o = $(id); return !!(o && o.classList.contains("open")); };
   function ensureOverlay(id, maxW) {
     let ov = $(id);
     if (ov) return ov;
@@ -163,8 +166,8 @@
     }
     try { await navigator.clipboard.writeText(url); say(sec >= 2 ? tx("momentCopied", { t: fmtT(sec) }) : (typeof T === "function" ? "✅ " + T("linkCopied") : url)); }
     catch (_) {
-      const title = typeof T === "function" ? T("copyLinkManually") : "";
-      try { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title, text: url }); else prompt(title, url); } catch (__) {}
+      const title = typeof T === "function" ? () => T("copyLinkManually") : "";
+      try { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title, text: url }); else prompt(typeof title === "function" ? title() : title, url); } catch (__) {}
     }
   }
 
@@ -290,6 +293,7 @@
       $("mu-sp-note").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
       $("mu-sp-go").addEventListener("click", go);
     }
+    rerender.send = () => { if (isOpenM("m-mu-send") && !busy) render(false); };
     async function go() {
       if (busy) return;
       if (!st.song) { say(tx("pickSong")); return; }
@@ -390,20 +394,24 @@
     const common = songs.filter(s => s.from === "both").length;
     const mCnt = songs.filter(s => s.from === "me").length, fCnt = songs.filter(s => s.from === "friend").length;
     ensureOverlay("m-mu-blend", 460);
-    $("m-mu-blend-b").innerHTML = `<div class="mtit">${esc(tx("blendTitle", { name }))}</div>
-      <div class="mu-sp-stat">${esc(tx("blendStats", { c: common, m: mCnt, f: fCnt }))}</div>
-      <div class="mu-sp-bl">${songs.map(s => `<div class="mu-sp-row"><img src="${esc(s.thumb)}" alt="" loading="lazy"/><div class="mu-sp-meta"><div class="mu-sp-t">${esc(s.title)}</div><div class="mu-sp-a">${esc(s.artist)}</div></div>${s.from === "both" ? `<span class="mu-sp-tag">${esc(tx("blendBoth"))}</span>` : ""}</div>`).join("")}</div>
-      <button class="mbg" id="mu-bl-play">${esc(tx("blendPlay"))}</button>
-      <button class="mu-sp-ghost" id="mu-bl-save">${esc(tx("blendSave"))}</button>`;
-    $("mu-bl-play").addEventListener("click", () => { playAll(songs); closeM("m-mu-blend"); });
-    $("mu-bl-save").addEventListener("click", async e => {
-      e.target.disabled = true;
-      try {
-        const id = await createPlaylistWith(tx("blendName", { name }).slice(0, 60), songs);
-        if (id != null) { closeM("m-mu-blend"); say(tx("blendSaved", { n: songs.length })); }
-      } catch (err) { console.warn("[social-plus] blend save", err); say(T("genericError")); }
-      e.target.disabled = false;
-    });
+    const renderBlend = () => {
+      $("m-mu-blend-b").innerHTML = `<div class="mtit">${esc(tx("blendTitle", { name }))}</div>
+        <div class="mu-sp-stat">${esc(tx("blendStats", { c: common, m: mCnt, f: fCnt }))}</div>
+        <div class="mu-sp-bl">${songs.map(s => `<div class="mu-sp-row"><img src="${esc(s.thumb)}" alt="" loading="lazy"/><div class="mu-sp-meta"><div class="mu-sp-t">${esc(s.title)}</div><div class="mu-sp-a">${esc(s.artist)}</div></div>${s.from === "both" ? `<span class="mu-sp-tag">${esc(tx("blendBoth"))}</span>` : ""}</div>`).join("")}</div>
+        <button class="mbg" id="mu-bl-play">${esc(tx("blendPlay"))}</button>
+        <button class="mu-sp-ghost" id="mu-bl-save">${esc(tx("blendSave"))}</button>`;
+      $("mu-bl-play").addEventListener("click", () => { playAll(songs); closeM("m-mu-blend"); });
+      $("mu-bl-save").addEventListener("click", async e => {
+        e.target.disabled = true;
+        try {
+          const id = await createPlaylistWith(tx("blendName", { name }).slice(0, 60), songs);
+          if (id != null) { closeM("m-mu-blend"); say(tx("blendSaved", { n: songs.length })); }
+        } catch (err) { console.warn("[social-plus] blend save", err); say(T("genericError")); }
+        e.target.disabled = false;
+      });
+    };
+    renderBlend();
+    rerender.blend = () => { if (isOpenM("m-mu-blend")) renderBlend(); };
     openM("m-mu-blend");
   }
 
@@ -436,6 +444,14 @@
       const b = $("mu-imp-check"); if (b) b.addEventListener("click", check);
       $("mu-imp-url").addEventListener("input", () => { if (st.items) { st.items = null; shell(); $("mu-imp-url").focus(); } });
     }
+    function renderFound() {
+        shell(`<div class="mu-sp-stat">${esc(tx("importFound", { n: st.items.length }))}${st.truncated ? " · " + esc(tx("importTrunc", { n: st.items.length })) : ""}</div>
+          <div class="mu-sp-bl">${st.items.slice(0, 6).map(s => `<div class="mu-sp-row"><img src="${esc(s.thumb || TH_(s.videoId))}" alt="" loading="lazy"/><div class="mu-sp-meta"><div class="mu-sp-t">${esc(s.title)}</div><div class="mu-sp-a">${esc(s.artist || "")}</div></div></div>`).join("")}</div>
+          <div class="mu-sp-lbl">${esc(tx("importName"))}</div>
+          <input class="mfi" id="mu-imp-name" type="text" maxlength="60" value="${esc(st.title)}"/>
+          <button class="mbg" id="mu-imp-go">${esc(tx("importGo"))}</button>`);
+        $("mu-imp-go").addEventListener("click", doImport);
+    }
     const msg = (t, err) => { const m = $("mu-imp-msg"); if (m) { m.textContent = t || ""; m.classList.toggle("err", !!err); } };
     async function check() {
       if (st.busy) return;
@@ -448,17 +464,12 @@
         const r = await fetch("/api/yt-playlist?list=" + encodeURIComponent(id), { headers: { Accept: "application/json" } });
         const j = await r.json().catch(() => ({}));
         if (r.status === 422) { st.busy = false; shell(); msg(tx("importMix"), true); return; }
-        if (!r.ok || !Array.isArray(j.items) || !j.items.length) throw new Error((j && j.error) || "HTTP " + r.status);
+        if (!r.ok || !Array.isArray(j.items) || !j.items.length) throw new Error((window.MU_API_MSG ? MU_API_MSG(j) : (j && j.error)) || "HTTP " + r.status);
         st.items = j.items.filter(x => x && VID.test(x.videoId || "") && x.title).slice(0, MAX_IMPORT);
         st.title = clean(j.title || "YouTube", 60);
         st.truncated = !!j.truncated || j.items.length > MAX_IMPORT;
         st.busy = false;
-        shell(`<div class="mu-sp-stat">${esc(tx("importFound", { n: st.items.length }))}${st.truncated ? " · " + esc(tx("importTrunc", { n: st.items.length })) : ""}</div>
-          <div class="mu-sp-bl">${st.items.slice(0, 6).map(s => `<div class="mu-sp-row"><img src="${esc(s.thumb || TH_(s.videoId))}" alt="" loading="lazy"/><div class="mu-sp-meta"><div class="mu-sp-t">${esc(s.title)}</div><div class="mu-sp-a">${esc(s.artist || "")}</div></div></div>`).join("")}</div>
-          <div class="mu-sp-lbl">${esc(tx("importName"))}</div>
-          <input class="mfi" id="mu-imp-name" type="text" maxlength="60" value="${esc(st.title)}"/>
-          <button class="mbg" id="mu-imp-go">${esc(tx("importGo"))}</button>`);
-        $("mu-imp-go").addEventListener("click", doImport);
+        renderFound();
       } catch (e) {
         st.busy = false; console.warn("[social-plus] import", e);
         shell(); msg(tx("importFail"), true);
@@ -475,6 +486,12 @@
         const pill = document.querySelector('.pill[data-pg="playlists"]'); if (pill) pill.click();
       } catch (e) { console.warn("[social-plus] import save", e); say(T("genericError")); btn.disabled = false; }
     }
+    rerender.import = () => {
+      if (!isOpenM("m-mu-import") || st.busy) return;
+      const u = $("mu-imp-url"); if (u) st.url = u.value;
+      const nm = $("mu-imp-name"); if (nm) st.title = nm.value;
+      st.items ? renderFound() : shell();
+    };
     st.url = prefill || "";
     shell();
     openM("m-mu-import");
@@ -488,7 +505,7 @@
   const HINT = { sendTip: "F", momentTip: "T", blendTip: "D" };       // klaviatura qısayolları
   const tipText = key => tx(key) + (HINT[key] ? " (" + HINT[key] + ")" : "");
   function mkTip(el, key) { labelled.push([el, key]); const t = tipText(key); el.title = t; el.setAttribute("aria-label", tx(key)); }
-  function relabel() { labelled.forEach(([el, key]) => { el.title = tipText(key); el.setAttribute("aria-label", tx(key)); }); const imp = $("mu-sp-import-lbl"); if (imp) imp.textContent = tx("importBtn"); document.querySelectorAll("[data-mu-sp-lbl]").forEach(n => { n.textContent = tx(n.dataset.muSpLbl); }); }
+  function relabel() { document.querySelectorAll(".moverlay > .mbox > .mcls").forEach(b => { if (b.closest("#m-mu-send,#m-mu-blend,#m-mu-import")) b.setAttribute("aria-label", tx("close")); }); Object.values(rerender).forEach(f => { try { f(); } catch (_) {} }); labelled.forEach(([el, key]) => { el.title = tipText(key); el.setAttribute("aria-label", tx(key)); }); const imp = $("mu-sp-import-lbl"); if (imp) imp.textContent = tx("importBtn"); document.querySelectorAll("[data-mu-sp-lbl]").forEach(n => { n.textContent = tx(n.dataset.muSpLbl); }); }
 
   function inject() {
     // Masaüstü oyunçu: Göndər + Məqam

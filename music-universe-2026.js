@@ -14,19 +14,19 @@
     az: {
       search: "Mahnı, ifaçı və ya janr axtar…", categorySearch: "Bu kateqoriyada axtar…", filterEmpty: "Yüklənmiş nəticələrdə uyğun mahnı tapılmadı.", loadMore: "Daha çox yüklə", searching: "YouTube-da musiqi axtarılır…", searchFail: "Axtarış hazırda mümkün deyil. İnterneti və API sazlamalarını yoxlayın.", noResults: "Uyğun musiqi nəticəsi tapılmadı.", apiHint: "Daha geniş və səhifələnən axtarış üçün Vercel-də YT_API_KEY əlavə edin.",
       discover: "Musiqi kəşf et", discoverSub: "Janr seç və yeni mahnılar tap", popular: "Populyar mahnılar", popSub: "YouTube axtarış nəticələri; rəsmi qlobal chart deyil", genres: ["Populyar", "Pop", "Rap və Hip-Hop", "Rock", "Electronic və EDM", "R&B və Soul", "Klassik", "Lo-Fi və Chill", "Türk musiqiləri", "Azərbaycan musiqiləri"],
-      holiday: "Holiday Experience 2026/2027", holidaySub: "Yeni il musiqisi, kolleksiyalar və geri sayım", countdown: "2027-yə qalan", holidayPlaylist: "New Year Playlist", dailySong: "Günün mahnısı", holidayPicks: "Bayram tövsiyələri", themeOn: "Bayram temasını aktiv et", themeOff: "Bayram temasını söndür", makePlaylist: "Playlist yarat", seasonalLoading: "Bayram mahnıları axtarılır…", seasonalEmpty: "Uyğun bayram mahnısı tapılmadı.", seasonalExpired: "Yeni il tədbiri başa çatıb.",
+      holiday: "Holiday Experience 2026/2027", holidaySub: "Yeni il musiqisi, kolleksiyalar və geri sayım", countdown: "2027-yə qalan", holidayPlaylist: "Yeni il playlisti", dailySong: "Günün mahnısı", holidayPicks: "Bayram tövsiyələri", themeOn: "Bayram temasını aktiv et", themeOff: "Bayram temasını söndür", makePlaylist: "Playlist yarat", seasonalLoading: "Bayram mahnıları axtarılır…", seasonalEmpty: "Uyğun bayram mahnısı tapılmadı.", seasonalExpired: "Yeni il tədbiri başa çatıb.",
       wrapped: "Music Wrapped 2026", wrappedSub: "2026-cı ildəki dinləmə tarixçənin vizual xülasəsi", openWrapped: "Xülasəyə bax", noWrapped: "2026-cı il üçün saxlanılmış dinləmə qeydi tapılmadı.", wrappedLoading: "2026 statistikası hesablanır…", plays: "Dinləmə", duration: "Ölçülmüş müddət", topSong: "Ən çox dinlənilən mahnı", topArtist: "Ən çox dinlənilən ifaçı", top5: "Top 5 mahnı", activeDay: "Ən aktiv gün", activeHour: "Ən aktiv saat", monthly: "Aylar üzrə dinləmə", unknown: "Məlumat yoxdur", minutes: "dəq.", hours: "saat", story: "Hekayə", previous: "Əvvəlki", next: "Növbəti", downloadPNG: "PNG endir", share: "Paylaş", downloadAll: "Bütün slaydları endir", downloadStory: "Bütün xülasəni bir PNG-də", close: "Bağla", slide: "Slayd", note: "Qeyd: tarixçə yalnız cihazda mövcud olan 2026 hadisələrini əhatə edir. Köhnə və ya silinmiş qeydlər bərpa edilmir. Müddət yalnız tətbiqin ölçə bildiyi real aktiv pleyer vaxtıdır.", noDuration: "Dinləmə müddəti əvvəlki tarixçədə saxlanılmayıb", noArtist: "İfaçı məlumatı yoxdur", noSong: "Mahnı məlumatı yoxdur", noMore: "Əlavə səhifə yoxdur. API açarı olmadan YouTube axtarış nəticələri məhduddur.", cache: "Keşdən göstərilir", updated: "Yenilənib", addLike: "Sevimlilərə əlavə et", added: "Playlist yaradıldı", searchHistory: "Son axtarışlar", clear: "Təmizlə"
     },
     en: {
       search: "Search songs, artists or genres…", categorySearch: "Search this category…", filterEmpty: "No matching song in the loaded results.", loadMore: "Load more", searching: "Searching music on YouTube…", searchFail: "Search is unavailable. Check your connection and API settings.", noResults: "No matching music results found.", apiHint: "Add YT_API_KEY to Vercel for broader, paginated official search.",
       discover: "Discover music", discoverSub: "Choose a genre and find something new", popular: "Popular songs", popSub: "YouTube search results; not an official chart or verified popularity ranking", genres: ["Popular", "Pop", "Rap & Hip-Hop", "Rock", "Electronic & EDM", "R&B & Soul", "Classical", "Lo-Fi & Chill", "Turkish music", "Azerbaijani music"],
-      holiday: "Holiday Experience 2026/2027", holidaySub: "New Year music, collections and a countdown", countdown: "Until 2027", holidayPlaylist: "New Year Playlist", dailySong: "Song of the day", holidayPicks: "Holiday picks", themeOn: "Enable holiday theme", themeOff: "Disable holiday theme", makePlaylist: "Create playlist", seasonalLoading: "Searching holiday music…", seasonalEmpty: "No suitable holiday tracks found.",
+      holiday: "Holiday Experience 2026/2027", holidaySub: "New Year music, collections and a countdown", countdown: "Until 2027", holidayPlaylist: "New Year Playlist", dailySong: "Song of the day", holidayPicks: "Holiday picks", themeOn: "Enable holiday theme", themeOff: "Disable holiday theme", makePlaylist: "Create playlist", seasonalLoading: "Searching holiday music…", seasonalEmpty: "No suitable holiday tracks found.", seasonalExpired: "The New Year event has ended.",
       wrapped: "Music Wrapped 2026", wrappedSub: "A visual recap of your listening history in 2026", openWrapped: "View recap", noWrapped: "No saved listening events were found for 2026.", wrappedLoading: "Calculating your 2026 stats…", plays: "Plays", duration: "Measured listening time", topSong: "Most-played song", topArtist: "Top artist", top5: "Top 5 songs", activeDay: "Most active day", activeHour: "Most active hour", monthly: "Monthly listening", unknown: "Not available", minutes: "min", hours: "hours", story: "Story", previous: "Previous", next: "Next", downloadPNG: "Download PNG", share: "Share", downloadAll: "Download all slides", downloadStory: "Export full recap as one PNG", close: "Close", slide: "Slide", note: "Note: this recap includes only 2026 events still available on this device. Deleted or older missing records cannot be recovered. Listening time measures actual active player time tracked by this app.", noDuration: "Listening time was not stored in older history", noArtist: "Artist information unavailable", noSong: "Song information unavailable", noMore: "No further page. YouTube results are limited without an API key.", cache: "Showing cached results", updated: "Updated", addLike: "Add to favourites", added: "Playlist created", searchHistory: "Recent searches", clear: "Clear"
     },
     ru: {
       search: "Поиск песен, исполнителей или жанров…", categorySearch: "Поиск в этой категории…", filterEmpty: "В загруженных результатах совпадений нет.", loadMore: "Загрузить ещё", searching: "Ищем музыку на YouTube…", searchFail: "Поиск недоступен. Проверьте интернет и настройки API.", noResults: "Подходящая музыка не найдена.", apiHint: "Добавьте YT_API_KEY в Vercel для расширенного поиска с пагинацией.",
       discover: "Откройте музыку", discoverSub: "Выберите жанр и найдите что-то новое", popular: "Популярные песни", popSub: "Результаты поиска YouTube; не официальный чарт и не проверенный рейтинг популярности", genres: ["Популярное", "Поп", "Рэп и хип-хоп", "Рок", "Электроника и EDM", "R&B и соул", "Классика", "Lo-Fi и Chill", "Турецкая музыка", "Азербайджанская музыка"],
-      holiday: "Holiday Experience 2026/2027", holidaySub: "Новогодняя музыка, подборки и обратный отсчёт", countdown: "До 2027 года", holidayPlaylist: "New Year Playlist", dailySong: "Песня дня", holidayPicks: "Праздничные рекомендации", themeOn: "Включить праздничную тему", themeOff: "Выключить праздничную тему", makePlaylist: "Создать плейлист", seasonalLoading: "Ищем праздничную музыку…", seasonalEmpty: "Подходящие праздничные треки не найдены.",
+      holiday: "Holiday Experience 2026/2027", holidaySub: "Новогодняя музыка, подборки и обратный отсчёт", countdown: "До 2027 года", holidayPlaylist: "Новогодний плейлист", dailySong: "Песня дня", holidayPicks: "Праздничные рекомендации", themeOn: "Включить праздничную тему", themeOff: "Выключить праздничную тему", makePlaylist: "Создать плейлист", seasonalLoading: "Ищем праздничную музыку…", seasonalEmpty: "Подходящие праздничные треки не найдены.", seasonalExpired: "Новогоднее мероприятие завершилось.",
       wrapped: "Music Wrapped 2026", wrappedSub: "Визуальный обзор вашей истории прослушивания за 2026 год", openWrapped: "Открыть обзор", noWrapped: "Сохранённые прослушивания за 2026 год не найдены.", wrappedLoading: "Считаем статистику за 2026 год…", plays: "Прослушивания", duration: "Измеренное время", topSong: "Самая прослушиваемая песня", topArtist: "Топ исполнитель", top5: "Топ-5 песен", activeDay: "Самый активный день", activeHour: "Самый активный час", monthly: "По месяцам", unknown: "Нет данных", minutes: "мин", hours: "часов", story: "История", previous: "Назад", next: "Далее", downloadPNG: "Скачать PNG", share: "Поделиться", downloadAll: "Скачать все слайды", downloadStory: "Весь обзор одним PNG", close: "Закрыть", slide: "Слайд", note: "Примечание: обзор включает только сохранившиеся на этом устройстве события 2026 года. Удалённые или отсутствующие записи восстановить нельзя. Время прослушивания измеряет только активное время плеера, отслеживаемое приложением.", noDuration: "В старой истории время прослушивания не сохранялось", noArtist: "Нет данных об исполнителе", noSong: "Нет данных о песне", noMore: "Других страниц нет. Без API-ключа результаты YouTube ограничены.", cache: "Показаны сохранённые результаты", updated: "Обновлено", addLike: "В избранное", added: "Плейлист создан", searchHistory: "Недавние запросы", clear: "Очистить"
     }
   };
@@ -208,7 +208,7 @@
       <section class="mu26-card mu26-wrapped"><div class="mu26-wbody"><h2>${esc(L("wrapped"))}</h2><p>${esc(L("wrappedSub"))}</p><div class="mu26-wteaser" id="mu26-wteaser" aria-live="polite"></div><div class="mu26-actions"><button class="mu26-btn primary" data-mu-action="wrapped">${esc(L("openWrapped"))} →</button></div></div><div class="mu26-rec" aria-hidden="true"></div></section>
       <div class="mu26-section-head"><div class="sh"><span class="dot"></span><span>${esc(L("discover"))}</span></div><p style="font-size:.72rem;color:var(--t2);margin:-5px 0 7px">${esc(L("discoverSub"))}</p></div>
       <div class="mu26-grid" id="mu26-categories"></div>
-      <div class="mu26-results" id="mu26-results" style="display:none"><div class="mu26-results-head"><h3 id="mu26-results-title"></h3><div style="display:flex;align-items:center;gap:8px"><span id="mu26-results-extra" class="mu26-status"></span><button id="mu26-refresh" class="mu26-btn" type="button">↻</button></div></div><input id="mu26-category-search" class="mu26-filter" type="search" autocomplete="off"/><div id="mu26-filter-status" class="mu26-status" aria-live="polite"></div><div id="mu26-results-grid" class="grid"></div><div id="mu26-results-status" class="mu26-status" aria-live="polite"></div><div id="mu26-sentinel" style="height:1px"></div><button id="mu26-more" class="mu26-btn mu26-more" type="button" style="display:none">Daha çox yüklə</button></div>
+      <div class="mu26-results" id="mu26-results" style="display:none"><div class="mu26-results-head"><h3 id="mu26-results-title"></h3><div style="display:flex;align-items:center;gap:8px"><span id="mu26-results-extra" class="mu26-status"></span><button id="mu26-refresh" class="mu26-btn" type="button">↻</button></div></div><input id="mu26-category-search" class="mu26-filter" type="search" autocomplete="off"/><div id="mu26-filter-status" class="mu26-status" aria-live="polite"></div><div id="mu26-results-grid" class="grid"></div><div id="mu26-results-status" class="mu26-status" aria-live="polite"></div><div id="mu26-sentinel" style="height:1px"></div><button id="mu26-more" class="mu26-btn mu26-more" type="button" style="display:none">${esc(L("loadMore"))}</button></div>
     `;
     setTimeout(() => { try { refreshTeaser(); } catch (_) {} }, 0);
     const categoryBox = $("mu26-categories");
@@ -261,7 +261,7 @@
       ...(signal ? { signal } : {})
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.detail || j.error || "search failed");
+    if (!r.ok) throw new Error(j.detail || (window.MU_API_MSG ? MU_API_MSG(j, "search failed") : j.error) || "search failed");
     const updatedAt = Date.now();
     j._cacheUpdatedAt = updatedAt;
     if (db) await storeSearchCache({ key, updatedAt, data: j });
@@ -315,7 +315,7 @@
       if (searchAbort.signal.aborted) return;
       const songs = (data.results || []).map(normalizeSong).filter(Boolean);
       drawCards(grid, songs, false);
-      if (!songs.length) setStatus(status, L("noResults") + " " + (data.notice || (!data.needsApiKey ? "" : L("apiHint"))));
+      if (!songs.length) setStatus(status, L("noResults") + " " + ((window.MU_API_MSG && data.noticeCode ? MU_API_MSG(data) : data.notice) || (!data.needsApiKey ? "" : L("apiHint"))));
       else setStatus(status, (data.fromCache ? L("cache") + " · " : "") + (data.source === "youtube-data-api" ? "YouTube Data API · Music category" : "YouTube results · conservative music filter") + (data.nextPageToken ? "" : ""));
       addRecentSearch(q);
       activeResults = { q, region, order:"relevance", token:data.nextPageToken || null, grid, status, seen:new Set(songs.map(x=>x.videoId)), loading:false, search:true };
@@ -406,9 +406,9 @@
       const songs = (data.results || []).map(normalizeSong).filter(Boolean);
       if (!pageToken) grid.innerHTML = "";
       drawCards(grid, songs, !!pageToken);
-      if (!grid.querySelector(".card")) setStatus(status, L("noResults") + " " + (data.notice || (!data.needsApiKey ? "" : L("apiHint"))));
+      if (!grid.querySelector(".card")) setStatus(status, L("noResults") + " " + ((window.MU_API_MSG && data.noticeCode ? MU_API_MSG(data) : data.notice) || (!data.needsApiKey ? "" : L("apiHint"))));
       else setStatus(status, (data.fromCache ? L("cache") + " · " : "") + (data.source === "youtube-data-api" ? "YouTube Data API · category 10" : "YouTube results · filtered music matches"));
-      extra.textContent = data._cacheUpdatedAt ? `${L("updated")}: ${new Date(data._cacheUpdatedAt).toLocaleDateString()}` : "";
+      extra.textContent = data._cacheUpdatedAt ? `${L("updated")}: ${new Date(data._cacheUpdatedAt).toLocaleDateString(locale())}` : "";
       activeResults = { q:cat.q, region:cat.region, order:cat.order || "relevance", token:data.nextPageToken || null, grid, status, seen:new Set([...grid.querySelectorAll(".card")].map(x=>x.dataset.vid)), loading:false, category:cat };
       applyCategoryFilter();
       setupPagination();
@@ -500,6 +500,7 @@
   function enableHolidayTheme() {
     if (!eventActive()) return;
     document.body.classList.add("mu-holiday"); try { localStorage.setItem("mu_holiday_theme", "1"); } catch (_) {}
+    syncHolidayBtn();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const weak = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
     if (reduce) return;
@@ -514,10 +515,16 @@
       }
     }
   }
+  // Qar düyməsinin mətni həmişə cari vəziyyətə uyğun olsun (avtomatik aktivləşmə, dil dəyişikliyi, əl ilə dəyişmə)
+  function syncHolidayBtn() {
+    const on = document.body.classList.contains("mu-holiday");
+    document.querySelectorAll('[data-mu-action="holiday-theme"]').forEach(b => { b.textContent = on ? L("themeOff") : L("themeOn"); });
+  }
   function disableHolidayTheme(remember = true) {
     document.body.classList.remove("mu-holiday");
     if (remember) { try { localStorage.setItem("mu_holiday_theme", "0"); } catch (_) {} }
     snowLayer?.remove(); snowLayer = null;
+    syncHolidayBtn();
   }
   try { if (eventActive() && localStorage.getItem("mu_holiday_theme") !== "0") enableHolidayTheme(); } catch (_) {}
   async function holidayTracks(q) {
@@ -1103,6 +1110,21 @@
   const modal = document.createElement("div"); modal.className = "mu26-modal"; modal.id = "mu26-wrapped-modal"; modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); modal.setAttribute("aria-label", "Music Wrapped 2026");
   modal.innerHTML = `<div class="mu26-dialog" tabindex="-1"><div class="mu26-dialog-head"><strong>${esc(L("wrapped"))}</strong><button class="mu26-btn" data-mu-action="close-wrapped">✕ ${esc(L("close"))}</button></div><div class="mu26-story-wrap"><div class="mu26-story" id="mu26-story"><div id="mu26-stage" class="mu26-stage"></div><div class="mu26-progress" id="mu26-progress" aria-hidden="true"></div><button class="mu26-tap prev" data-mu-action="prev" type="button" aria-label="${esc(L("previous"))}"></button><button class="mu26-tap next" data-mu-action="next" type="button" aria-label="${esc(L("next"))}"></button></div></div><div class="mu26-story-controls"><button class="mu26-btn" data-mu-action="prev">← ${esc(L("previous"))}</button><span id="mu26-slide-count" class="mu26-status" aria-live="polite"></span><button class="mu26-btn" data-mu-action="next">${esc(L("next"))} →</button></div><div class="mu26-story-actions"><button class="mu26-btn primary" data-mu-action="download-slide">${esc(L("downloadPNG"))}</button><button class="mu26-btn" data-mu-action="share-slide">${esc(L("share"))}</button><button class="mu26-btn" data-mu-action="download-all">${esc(L("downloadAll"))}</button><button class="mu26-btn" data-mu-action="download-story">${esc(L("downloadStory"))}</button><button class="mu26-btn primary" data-mu-action="download-video">${esc(L("downloadVideo"))}</button></div><p class="mu26-note" id="mu26-wrapped-note"></p></div>`;
   document.body.appendChild(modal);
+  // Dil dəyişəndə pəncərənin statik mətnləri (başlıq, düymələr, aria-label) yenilənir; slayd məzmunu renderStorySlide() ilə yenilənir.
+  function relabelModal() {
+    modal.setAttribute("aria-label", L("wrapped"));
+    const set = (sel, txt) => modal.querySelectorAll(sel).forEach(e => { e.textContent = txt; });
+    const aria = (sel, txt) => modal.querySelectorAll(sel).forEach(e => e.setAttribute("aria-label", txt));
+    set(".mu26-dialog-head strong", L("wrapped"));
+    set('[data-mu-action="close-wrapped"]', "✕ " + L("close"));
+    aria(".mu26-tap.prev", L("previous")); aria(".mu26-tap.next", L("next"));
+    set('.mu26-story-controls [data-mu-action="prev"]', "← " + L("previous"));
+    set('.mu26-story-controls [data-mu-action="next"]', L("next") + " →");
+    set('[data-mu-action="download-slide"]', L("downloadPNG")); set('[data-mu-action="share-slide"]', L("share"));
+    set('[data-mu-action="download-all"]', L("downloadAll")); set('[data-mu-action="download-story"]', L("downloadStory"));
+    set('[data-mu-action="download-video"]', L("downloadVideo"));
+  }
+  relabelModal();
   const stage = () => $("mu26-stage");
   function showMessage(html) { stage().innerHTML = `<div class="mu26-empty">${html}</div>`; $("mu26-progress").innerHTML = ""; $("mu26-slide-count").textContent = ""; }
 
@@ -1320,9 +1342,12 @@
   });
 
   // Re-render language-dependent surfaces without modifying existing translation objects.
+  const setSearchPlaceholder = () => [$("sinp"),$("sinp-mobile")].filter(Boolean).forEach(x=>x.placeholder=L("search"));
+  setSearchPlaceholder();   // ilk yükləmədə də dil dəyişəndəki ilə eyni mətn (əvvəl yalnız dil dəyişəndə tətbiq olunurdu)
   window.addEventListener("mu:languagechange", () => {
-    renderHome(); tickCountdown();
-    [$("sinp"),$("sinp-mobile")].filter(Boolean).forEach(x=>x.placeholder=L("search"));
+    renderHome(); tickCountdown(); syncHolidayBtn(); relabelModal();
+    [$("mu26-more"), $("mu-search-more")].forEach(b => { if (b) b.textContent = L("loadMore"); });
+    setSearchPlaceholder();
     if (modal.classList.contains("open") && wrapped) renderStorySlide();
   });
   window.MU2026 = {

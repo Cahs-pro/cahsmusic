@@ -9,6 +9,11 @@
      • istifadəçi "Əvvəlki"yə basıb geri qayıdıb (irəli getmək üçün tarixçə var).
    Tək mahnı axtarışdan / kəşfetdən çalınıbsa, rastgələ başqa mahnıya (məsələn siyahının əvvəlinə) keçmir.
 
+   "Əvvəlki" (#b-prev) və "Oynat / Dayandır" (#b-play) düymələri mahnı seçilməyibsə (S.list[S.idx] yoxdur)
+   "Növbəti" ilə eyni mexanizmlə söndürülür: disabled + aria-disabled + solğun görünüş + izah edən title.
+   Klik, qısayollar (Space, K, P) və MediaSession (play, pause, previoustrack, nexttrack) heç nə etmir.
+   Mahnı seçiləndə (S.idx təyin olunan anda) düymələr dərhal aktivləşir.
+
    "Əvvəlki" artıq həqiqətən əvvəl dinlənilən mahnıya qayıdır (brauzerdəki geri/irəli kimi).
    Tarixçə və kontekst yalnız yaddaşdadır (səhifə yenilənəndə sıfırlanır).
    Heç bir mövcud funksiya silinmir: playSong və nextSong sarılır.
@@ -21,10 +26,23 @@
   const st = { back: [], fwd: [], ctx: null, intent: null };
   const lang = () => (typeof LANG === "string" && /^(az|en|ru)$/.test(LANG)) ? LANG : "az";
   const TXT = {
-    az: "Növbəti mahnı yoxdur: playlistdən çal və ya növbəyə mahnı əlavə et",
-    en: "No next song: play from a playlist or add songs to the queue",
-    ru: "Нет следующей песни: включите плейлист или добавьте песни в очередь"
+    az: {
+      next: "Növbəti mahnı yoxdur: playlistdən çal və ya növbəyə mahnı əlavə et",
+      prev: "Əvvəlki mahnı yoxdur: əvvəlcə mahnı seç",
+      play: "Əvvəlcə mahnı seç"
+    },
+    en: {
+      next: "No next song: play from a playlist or add songs to the queue",
+      prev: "No previous song: pick a song first",
+      play: "Pick a song first"
+    },
+    ru: {
+      next: "Нет следующей песни: включите плейлист или добавьте песни в очередь",
+      prev: "Нет предыдущей песни: сначала выберите песню",
+      play: "Сначала выберите песню"
+    }
   };
+  const tt = k => (TXT[lang()] || TXT.az)[k] || TXT.az[k] || "";
   const cur = () => (S.list && S.list[S.idx]) || null;
   const thumb = id => "https://img.youtube.com/vi/" + id + "/mqdefault.jpg";
   const norm = s => ({ videoId: s.videoId, title: s.title || "", artist: s.artist || "", thumb: s.thumb || thumb(s.videoId) });
@@ -51,15 +69,24 @@
     return !!ctxPos();                                     // siyahıdan çalır
   }
 
-  function refresh() {
-    const b = document.getElementById("b-next");
+  const canPlay = () => !!cur();                           // mahnı seçilməyibsə oynat/dayandır işləmir
+  const canPrev = () => !!cur();                           // mahnı seçilməyibsə əvvəlki işləmir
+
+  // Düyməni "Növbəti" ilə eyni qaydada aç/bağla (disabled + aria-disabled + class + title)
+  function setBtn(id, can, key) {
+    const b = document.getElementById(id);
     if (!b) return;
-    const can = canNext();
-    if (b.disabled === !can && b.classList.contains("mu-nav-off") === !can) return;
     b.disabled = !can;
     b.setAttribute("aria-disabled", String(!can));
     b.classList.toggle("mu-nav-off", !can);
-    if (can) b.removeAttribute("title"); else b.title = TXT[lang()] || TXT.az;
+    if (can) { if (b.hasAttribute("title")) b.removeAttribute("title"); }
+    else { const t = tt(key); if (b.title !== t) b.title = t; }
+  }
+
+  function refresh() {
+    setBtn("b-next", canNext(), "next");
+    setBtn("b-prev", canPrev(), "prev");
+    setBtn("b-play", canPlay(), "play");
   }
 
   function move(song, type) {                              // type: "back" | "fwd" — tarixçə daxilində hərəkət
@@ -125,14 +152,43 @@
       restart();                                           // geri getməyə yer yoxdur: mahnı başdan çalınır
       return true;
     },
-    canNext, refresh,
+    canNext, canPrev, canPlay, refresh,
     _state: st
   };
 
   const css = document.createElement("style");
-  css.textContent = "#b-next.mu-nav-off,#b-next:disabled{opacity:.32;cursor:not-allowed;filter:grayscale(.4)}#b-next.mu-nav-off:hover,#b-next:disabled:hover{background:transparent;color:inherit;transform:none;box-shadow:none}";
+  css.textContent = "#b-next.mu-nav-off,#b-next:disabled,#b-prev.mu-nav-off,#b-prev:disabled{opacity:.32;cursor:not-allowed;filter:grayscale(.4)}" +
+    "#b-next.mu-nav-off:hover,#b-next:disabled:hover,#b-prev.mu-nav-off:hover,#b-prev:disabled:hover{background:transparent;color:inherit;transform:none;box-shadow:none}" +
+    "#b-play.mu-nav-off,#b-play:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.55)}" +
+    "#b-play.mu-nav-off:hover,#b-play:disabled:hover{background:var(--g);transform:none;box-shadow:none}";
   document.head.appendChild(css);
 
+  // MediaSession (kilid ekranı / bildiriş düymələri): mahnı seçilməyibsə play, pause, previoustrack heç nə etmir
+  try {
+    const ms = navigator.mediaSession;
+    if (ms && typeof ms.setActionHandler === "function" && !ms.__muNavGuard) {
+      const orig = ms.setActionHandler.bind(ms);
+      const guards = { play: canPlay, pause: canPlay, previoustrack: canPrev, nexttrack: canNext };
+      ms.setActionHandler = function (action, handler) {
+        const ok = guards[action];
+        if (ok && typeof handler === "function") return orig(action, function () { if (!ok()) return; return handler.apply(this, arguments); });
+        return orig(action, handler);
+      };
+      ms.__muNavGuard = true;
+    }
+  } catch (_) {}
+
+  // S.idx təyin olunan anda (playSong-un sinxron hissəsi) düymələr dərhal yenilənsin — 500 ms gözləmədən
+  try {
+    let _idx = S.idx;
+    Object.defineProperty(S, "idx", {
+      configurable: true, enumerable: true,
+      get() { return _idx; },
+      set(v) { _idx = v; refresh(); }
+    });
+  } catch (_) {}
+
+  window.addEventListener("mu:languagechange", refresh);   // title mətnləri dərhal yeni dildə olsun
   setInterval(refresh, 500);                                // növbə / shuffle / radio dəyişiklikləri üçün yüngül yoxlama
   document.addEventListener("visibilitychange", refresh);
   refresh();

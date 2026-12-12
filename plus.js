@@ -503,7 +503,7 @@ ${privRow("online", "🟢 " + L("privOnline"), L("privOnlineSub"))}
       if (S.ytOk && S.ytp && typeof S.ytp.seekTo === "function") S.ytp.seekTo(sec, true);
     } catch (_) {}
   }
-  const togglePlayUI = () => { const b = $("b-play"); if (b) b.click(); };
+  const togglePlayUI = () => { const b = $("b-play"); if (b && !b.disabled) b.click(); };
   const expectedPos = st => st.playing ? st.pos + (Date.now() - st.at) / 1000 : st.pos;
 
   function localSnap() {
@@ -669,7 +669,7 @@ ${privRow("online", "🟢 " + L("privOnline"), L("privOnlineSub"))}
     const url = inviteLink();
     if (navigator.share) { try { await navigator.share({ title: "Music Universe — " + L("room"), url }); return; } catch (e) { if (e.name === "AbortError") return; } }
     try { await navigator.clipboard.writeText(url); say(L("roomCopied")); }
-    catch (_) { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title: L("roomInvite"), text: url }); else prompt(L("roomInvite"), url); }
+    catch (_) { if (window.MU_UI && window.MU_UI.copy) window.MU_UI.copy({ title: () => L("roomInvite"), text: url }); else prompt(L("roomInvite"), url); }
   }
 
   /* ── Otaq modalı ── */
@@ -911,11 +911,13 @@ ${r.topArtists.length ? `<div class="rep-sect">🎤 ${esc(L("repTopArtists"))}</
     d.setAttribute("aria-live", "polite");
     document.body.appendChild(d);
   }
+  let lastAnn = null;   // { title, artist } — dil dəyişəndə elan yeni dildə yenidən yazılır
+  const writeAnn = () => { try { const el = $("mu-sr-live"); if (el && lastAnn) el.textContent = L("nowPlayingAnn") + " " + lastAnn.title + " — " + lastAnn.artist; } catch (_) {} };
   if (typeof window.updPI === "function") {
     const _upd = window.updPI;
     window.updPI = function (title, artist, src) {
       const r = _upd.apply(this, arguments);
-      try { const el = $("mu-sr-live"); if (el) el.textContent = L("nowPlayingAnn") + " " + title + " — " + artist; } catch (_) {}
+      lastAnn = { title, artist }; writeAnn();
       return r;
     };
   }
@@ -973,7 +975,7 @@ ${r.topArtists.length ? `<div class="rep-sect">🎤 ${esc(L("repTopArtists"))}</
     const t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
     const k = e.key;
-    const click = id => { const el = $(id); if (el) el.click(); };
+    const click = id => { const el = $(id); if (el && !el.disabled) el.click(); };
     switch (k) {
       case " ": case "k": case "K":
         e.preventDefault(); click("b-play"); break;
@@ -1163,6 +1165,7 @@ ${r.topArtists.length ? `<div class="rep-sect">🎤 ${esc(L("repTopArtists"))}</
       const rb=$("mu-room-open")?.querySelector("span"); if(rb)rb.textContent=L("room");
       const rep=$("mu-report-btn"); if(rep)rep.textContent="📈 "+L("report");
       document.querySelectorAll(".mcls").forEach(b => b.setAttribute("aria-label", L("close")));
+      writeAnn();
     } catch (_) {}
   });
 

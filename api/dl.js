@@ -35,29 +35,29 @@ async function videoExists(id) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
+  if (req.method !== "GET") { res.status(405).json({ error: "GET only", code: "method_not_allowed" }); return; }
 
   if (!sameSite(req)) {
     res.setHeader("Cache-Control", "no-store");
-    res.status(403).json({ error: "Bu sorğu yalnız Music Universe saytından qəbul olunur" });
+    res.status(403).json({ error: "Bu sorğu yalnız Music Universe saytından qəbul olunur", code: "forbidden_origin" });
     return;
   }
 
   const videoId = (req.query.v || "").trim();
   if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
-    res.status(400).json({ error: "Yanlış video ID" });
+    res.status(400).json({ error: "Yanlış video ID", code: "bad_id" });
     return;
   }
 
   const RAPIDAPI_KEY = process.env.RAPIDAPI_KEY;
   if (!RAPIDAPI_KEY) {
-    res.status(500).json({ error: "RAPIDAPI_KEY təyin edilməyib" });
+    res.status(500).json({ error: "RAPIDAPI_KEY təyin edilməyib", code: "no_key" });
     return;
   }
 
   if (!(await videoExists(videoId))) {
     res.setHeader("Cache-Control", "no-store");
-    res.status(404).json({ error: "Video tapılmadı" });
+    res.status(404).json({ error: "Video tapılmadı", code: "not_found" });
     return;
   }
 
@@ -104,6 +104,6 @@ module.exports = async function handler(req, res) {
   } catch (err) {
     console.error("[dl] xəta:", err.message);
     res.setHeader("Cache-Control", "no-store");      // xəta heç vaxt keşlənmir
-    res.status(500).json({ error: "Audio linki hazırlanmadı. Yenidən cəhd edin." });
+    res.status(500).json({ error: "Audio linki hazırlanmadı. Yenidən cəhd edin.", code: "convert_failed" });
   }
 };

@@ -1,7 +1,7 @@
 {
   "name": "music-universe",
   "version": "5.2.0",
-  "description": "Music Universe \u2014 YouTube music PWA",
+  "description": "Music Universe — YouTube music PWA",
   "engines": {
     "node": ">=18"
   },
@@ -10,6 +10,17 @@
   },
   "scripts": {
     "check": "node scripts/verify-project.js",
-    "test:radio": "node scripts/test-radio.js"
+    "build:legal": "node scripts/build-legal.js",
+    "test:radio": "node scripts/test-radio.js",
+    "test:nav": "node scripts/test-playback-nav.js",
+    "test:legal": "node scripts/test-legal.js",
+    "test:i18n": "node scripts/test-i18n-dom.js",
+    "test": "npm run test:radio && npm run test:nav && npm run test:legal && npm run test:i18n"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.2",
+    "dexie": "^3.2.4",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^31.2.0"
   }
 }

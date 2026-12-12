@@ -32,12 +32,12 @@ async function lrcSearch(q) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
+  if (req.method !== "GET") { res.status(405).json({ error: "GET only", code: "method_not_allowed" }); return; }
 
   const track  = clip(req.query.track, 180).trim();
   const artist = clip(req.query.artist, 120).trim();
   const dur    = Number(req.query.dur) > 0 ? Number(req.query.dur) : 0;
-  if (!track) { res.status(400).json({ error: "track parametri lazımdır" }); return; }
+  if (!track) { res.status(400).json({ error: "track parametri lazımdır", code: "bad_params" }); return; }
 
   let j = null;
   try {

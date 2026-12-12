@@ -1,152 +1,297 @@
-# 🎵 Music Universe
+# Music Universe
 
-**Music Universe** is a free, ad-free web app (PWA) for listening to music, creating playlists, and sharing them with friends. It can be installed on your phone and controlled from the notification panel.
+Music Universe is a free web app (PWA) for listening to music, building playlists and sharing songs with friends. Playback uses YouTube's embedded IFrame player. The app is written in vanilla JavaScript, runs on Vercel and uses Firebase for accounts and social features.
 
-🌐 Live demo: **https://cahsmusic.vercel.app**
+Live: <https://cahsmusic.vercel.app>
+
+> The legal pages (`/terms`, `/privacy`, `/copyright`) are drafts generated from the code and the Firebase rules. They are **not legal advice** and must be reviewed by a lawyer. Several facts are marked `[TODO-…]` in them (see [Legal pages](#legal-pages)).
+
+## Contents
+
+1. [Features](#features)
+2. [Tech stack](#tech-stack)
+3. [Architecture and file map](#architecture-and-file-map)
+4. [Run locally](#run-locally)
+5. [Deploy to Vercel](#deploy-to-vercel)
+6. [Firebase setup](#firebase-setup)
+7. [API endpoints](#api-endpoints)
+8. [PWA and offline behaviour](#pwa-and-offline-behaviour)
+9. [Shortcuts](#shortcuts)
+10. [Internationalisation (i18n)](#internationalisation-i18n)
+11. [Legal pages](#legal-pages)
+12. [Tests and checks](#tests-and-checks)
+13. [Security and privacy notes](#security-and-privacy-notes)
+14. [Contributing](#contributing)
+15. [License](#license)
 
 ## Features
-- **Music playback:** a ready-made catalog, plus adding songs by pasting a YouTube link (using YouTube's embedded player)
-- **Playlists, favorites, and listening history**
-- **Friends and chat:** add friends, see what your friends are listening to, and view profile statistics (plays, minutes)
-- **Audio features:** tempo (0.75x–1.5x), equalizer, crossfade, and sleep timer
-- **Notification panel / lock screen:** play-pause, previous-next, and forward-back controls (Media Session API)
-- **Share card** and a **"My most played"** summary image
-- **Backup:** export and import playlists, favorites, and settings as a JSON file
-- **"My Data" center:** export all your data, choose what friends can see (now playing, statistics, online status), and fully delete your account and data
-- **Listen-together rooms:** friends listen to the same song at the same time (synced with Firebase Realtime Database), joined with a room code and invite link
-- **Share from YouTube → open in the app:** with the PWA share_target, a link shared from YouTube plays directly in Music Universe
-- **Personal listening report:** a chart of the last 7 days, listening by hour, top artists, and a day streak
-- **Accessibility:** full keyboard control (?, Space, ←→, ↑↓, N, P, M, S, R, Y lyrics, A radio, O room, B leaderboard, G badges, plus F send song, T share moment, D Blend, I import YouTube playlist, H like), screen reader labels, and high-contrast and large-text modes
-- **Lyrics:** the lyrics of the current song with one click from the player (LRCLIB)
-- **Radio / smart mix:** when a song ends, a similar song plays automatically. Candidates come from YouTube's own Mix, the "up next" list and an artist search, are scored server-side, and are re-ranked in the browser with your own listening taste, artist variety and skip signals (see "Radio" below)
-- **Room reactions:** floating emoji (❤️🔥👏😂🎉) while listening together
-- **Weekly leaderboard:** this week's listening ranking among friends
-- **Shared playlists:** invite friends with a link, and everyone can add songs
-- **107 badges in 21 categories:** streak (🔥 2–365 days), listening (🎧 10–10000), weekly/daily records, artist/song variety, night and morning listening, friends, messages, rooms, reactions, playlists, likes, downloads, shares, account age, radio, lyrics, and shared playlists, shown on the profile with progress per category
-- **Badge notifications:** a toast and a system notification (if permission is granted) when you earn a new badge
-- **Enriched profile:** song/artist counts, streak, most active hour and day, first listening date, and earned badges
-- **Friend streaks and taste match:** in the social section, each friend shows a 🔥 streak of consecutive chat days and a 🎧 percentage of shared music taste (respecting the friend's privacy settings)
-- **PWA:** offline mode, installation, and 3 languages (AZ, EN, RU)
 
-## Technologies
-Vanilla JavaScript (no build step), Dexie (IndexedDB), Firebase Authentication and Realtime Database, YouTube IFrame Player API, Service Worker, Vercel Serverless Functions.
+| Area | What it does |
+| --- | --- |
+| Playback | YouTube IFrame player, search (`/api/search`), related songs, queue, shuffle, repeat, playback speed, equalizer, crossfade, sleep timer, radio mode (continues with related songs). |
+| Library | Playlists, liked songs, listening history (last 50 songs), saved songs. Stored on the device in IndexedDB. |
+| Offline | "Download" stores an audio copy in the browser (IndexedDB). Free accounts: up to 20 offline songs and 3 playlists; VIP: unlimited. |
+| Backup | Export and import playlists, likes and settings as a JSON file. |
+| Lyrics | Synced lyrics from LRCLIB (`/api/lyrics`). |
+| Accounts | Google sign-in through Firebase Authentication. Not required for basic playback. |
+| Social | Friends and requests, notifications, direct messages, profiles with statistics and badges, weekly leaderboard, personal weekly report. |
+| Sharing | Send a song to a friend in chat, share a "moment" (song + second), share links, share card, PWA share target (a link shared from YouTube opens in the app). |
+| Blend | Builds a joint playlist from your listening statistics and a friend's (not available if the friend hides statistics). |
+| YouTube import | Imports a public YouTube playlist (`/api/yt-playlist`, up to 200 songs) as a local playlist. |
+| Rooms | Listen together: synced playback state in Firebase Realtime Database, invite code and link `/room/{id}`, floating reactions. |
+| Shared playlists | Collaborative playlists stored in Firebase, link `/collab/{id}`. |
+| Wrapped | Yearly recap built in the browser from local listening records: image slides and a generated video (the melody is synthesised with Web Audio). |
+| Holiday experience | Seasonal home section and optional snow theme. |
+| Privacy controls | "My Data" centre: choose what is visible to others (now playing, profile statistics, online status), export data as JSON, delete the account and data. |
+| System integration | Media Session (lock screen / notification controls), background playback modes, keyboard shortcuts, installable PWA, home-screen shortcuts. |
+| Languages | Azerbaijani, English, Russian; switching is instant (no reload). |
+| VIP | Granted manually by the administrator (`/api/admin-vip`); the app has no payment flow. |
 
-## Structure
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Front end | Vanilla JavaScript, HTML, CSS (no framework, no bundler). The core script is inline in `index.html`; feature modules are plain scripts. |
+| Local storage | Dexie 3.2.4 (IndexedDB, loaded from jsDelivr), `localStorage` (`mu_*` keys), Cache Storage (service worker). |
+| Player | YouTube IFrame API. |
+| Back end | Vercel serverless functions in `api/` (Node.js ≥ 18, CommonJS). |
+| Accounts and data | Firebase Authentication and Realtime Database (compat SDK 10.12.0 from gstatic). `firebase-admin` is used only by `api/admin-vip.js`. |
+| External services | YouTube (Data API v3 with optional key, public results page as fallback for search), LRCLIB, an audio conversion API on RapidAPI (`youtube-mp36`, used by downloads). |
+| Fonts | Google Fonts (Plus Jakarta Sans, Poppins). |
+| Dev tooling | `jsdom`, `fake-indexeddb`, `dexie` (test harness), `acorn` (i18n checker). |
+
+## Architecture and file map
+
+There is no build step. Vercel serves the repository root as static files and turns each file in `api/` into a function.
+
+| Path | Role |
+| --- | --- |
+| `index.html` | Markup, styles and the core inline script: state object `S`, playback, search, playlists, friends, chat, settings and the i18n core (`TX`, `T()`, `TF()`, `applyLang()`, `refreshLanguageUI()`). |
+| `features.js` | Playback speed, offline bar, export / import, share card, summary, song-name helpers and settings button. |
+| `background.js` | Background / lock-screen playback (modes: off, saver, full), Media Session handlers, streamed and offline audio control. |
+| `stats.js` | Profile statistics; writes the summary to `users/{uid}/stats`. |
+| `plus.js` | Keyboard shortcuts, My Data centre (export, delete, privacy toggles), listen-together rooms, weekly report, accessibility helpers. |
+| `extras.js` | Lyrics, radio mode, room reactions, leaderboard, collaborative playlists, badges. |
+| `music-universe-2026.js` | Home sections, categories, holiday theme, Wrapped (slides, PNG, video export). |
+| `social-plus.js` | Send a song, shared "moments", Blend, YouTube playlist import, extra shortcuts. |
+| `ui-dialogs.js` | `MU_UI.confirm / alert / copy` dialogs (replace native `confirm` / `prompt`). |
+| `playback-nav.js` | `MU_NAV`: Previous / Next logic and the enabled / disabled state of the Previous, Play and Next buttons. |
+| `legal-i18n.js`, `terms.html`, `privacy.html`, `copyright.html` | Legal pages. **Generated** from `scripts/legal/*.js` (see [Legal pages](#legal-pages)). |
+| `sw.js` | Service worker (precache, runtime caching, offline fallback). |
+| `manifest.json` | PWA manifest (icons, share target, shortcuts). |
+| `vercel.json` | Rewrites, function time limits, headers. |
+| `firebase-config.js` | Firebase web config. **Supplied separately**; not part of the archive. |
+| `api/*.js` | Serverless functions (see [API endpoints](#api-endpoints)). |
+| `scripts/verify-project.js` | Implementation of `npm run check`. |
+| `scripts/check-i18n.js`, `scripts/i18n-allow.json` | i18n consistency checker and its allow-list. |
+| `scripts/build-legal.js`, `scripts/legal/` | Sources and generator for the legal pages. |
+| `scripts/test-*.js`, `scripts/lib/`, `scripts/fixtures/` | Tests, the jsdom harness (with an in-memory fake Firebase) and a reference copy of the database rules used by tests. |
+
+Script order in `index.html` matters: the inline core script first, then `features.js`, `background.js`, `stats.js`, `plus.js`, `extras.js`, `music-universe-2026.js`, `social-plus.js`, `ui-dialogs.js`, `playback-nav.js`. Modules talk to the core through globals (`S`, `T`, `playSong`, …) and `window.MU_*` objects.
+
+Device-only data: IndexedDB database `MUv10` (saved songs, downloads, playlists, history, likes) plus small databases for statistics and Wrapped; `localStorage` keys start with `mu_`.
+
+## Run locally
+
+Requirements: Node.js 18 or newer.
+
+```bash
+npm ci                 # installs dependencies (firebase-admin and dev tools)
+npm run check          # static verification
+npm test               # all tests (jsdom, no browser needed)
 ```
-index.html          main app (HTML + CSS + JS)
-music-universe-2026.js  2026 search, Discover, New Year events and Wrapped
-features.js         tempo, offline bar, export/import, share card, summary, song title cleanup
-background.js       notification panel and background mode
-stats.js            profile statistics
-plus.js             "My Data" center, listening room, listening report, accessibility
-extras.js           lyrics, radio, room reactions, leaderboard, shared playlists, badges
-social-plus.js      send songs in chat, Blend playlists, YouTube playlist import, moment sharing
-ui-dialogs.js       modern confirm / alert / copy dialogs (replace the browser alert, confirm and prompt)
-playback-nav.js     back/forward history, playlist context and the Next button logic
-api/lyrics.js       song lyrics (LRCLIB)
-api/related.js      similar music candidates (radio mode)
-api/search.js       YouTube music search (Data API key recommended)
-api/yt-meta.js      YouTube video metadata
-api/yt-playlist.js  public YouTube playlist reader for import (Data API key recommended)
-api/admin-vip.js    admin VIP action (Firebase service account env var)
-api/dl.js           MP3 link provider (RapidAPI key required)
-NE-ETMELIYEM.md     Azerbaijani Vercel/Firebase deployment guide
-scripts/verify-project.js  local syntax/structure/API guard checks
-Firebase files      supplied separately; not included in the main archive
-sw.js               service worker (PWA precache + runtime cache strategies)
-manifest.json       PWA settings
-api/dl.js           audio link for offline storage / streaming (optional)
-api/yt-meta.js      song title and channel information
-api/admin-vip.js    admin grants VIP status
-terms.html · privacy.html · copyright.html   legal pages
+
+The app relies on Vercel routing for `/api/*`, `/s/…`, `/room/…`, `/collab/…`, `/terms`, `/privacy` and `/copyright`. Use the Vercel CLI for a full local run:
+
+```bash
+npm i -g vercel
+vercel dev
 ```
 
+A plain static server is enough for the UI, but API calls (search, lyrics, downloads) will not work. Without `firebase-config.js` the app runs with Firebase disabled (local features only).
 
-## Privacy and legal
-- [Terms of Use](https://cahsmusic.vercel.app/terms) · [Privacy Policy](https://cahsmusic.vercel.app/privacy) · [Copyright](https://cahsmusic.vercel.app/copyright)
-- We do not store or distribute music files on our servers. Content is displayed through YouTube's player, and all rights belong to their owners.
-- The service is free, with no ads and no payments.
+## Deploy to Vercel
 
-## Contact
-alahsukur120@gmail.com
+1. Import the repository into Vercel (framework preset **Other**, no build command, output directory = repository root).
+2. Add `firebase-config.js` next to `index.html` (see [Firebase setup](#firebase-setup)).
+3. Set the environment variables:
 
-© 2026 Music Universe
+| Variable | Used by | Required | Purpose |
+| --- | --- | --- | --- |
+| `YT_API_KEY` | `api/search.js`, `api/related.js`, `api/yt-meta.js`, `api/yt-playlist.js` | Recommended | YouTube Data API v3 key. Without it `/api/search` falls back to parsing YouTube's public results page (best effort, no extra result pages) and responses carry `needsApiKey: true`. |
+| `RAPIDAPI_KEY` | `api/dl.js` | Needed for downloads and streamed playback | Key for the `youtube-mp36` RapidAPI service. Without it `/api/dl` returns `no_key`. |
+| `FIREBASE_SERVICE_ACCOUNT` | `api/admin-vip.js` | Only for VIP management | Service-account JSON used by `firebase-admin`. |
 
-## Music Universe 2026 update
+4. Deploy. `vercel.json` sets function time limits (`dl` 60 s, `admin-vip` 30 s, `search` and `yt-playlist` 20 s, the others 15 s), rewrites for the legal pages and deep links, and headers (`sw.js` is served with `no-cache`).
+5. After changing any cached static file, increase `VERSION` in `sw.js`. `npm run check` verifies that the value exists and agrees with the "Version" line in the file header.
 
-The optional 2026 experience is loaded from `music-universe-2026.js` and adds:
-- YouTube-backed song search (submit song/artist queries with Enter; local recent-search suggestions appear while typing. YouTube links still open directly. Uses the official YouTube Data API when `YT_API_KEY` is configured; otherwise a conservative parser for YouTube's public results page).
-- Ten cached Discover categories, lazy loading and pagination when the Data API provides a page token.
-- A temporary New Year 2026/2027 event that automatically expires at 00:00 on 1 January 2027.
-- Music Wrapped 2026 from locally available `MUreport` events, plus newly measured active player time stored in the local `MU2026` IndexedDB database.
+## Firebase setup
 
-### YouTube search configuration
+The Firebase web config and the database rules are **not** in the archive.
 
-For the best-supported search, set `YT_API_KEY` as a **Vercel server-side environment variable** (Production/Preview as needed). Never put this key in browser code. The official API path filters videos to YouTube's Music category (`categoryId=10`), supports page tokens, and caches responses. YouTube Data API search requests consume quota; the local and CDN caches reduce repeat calls. Without a key, a best-effort results-page parser is used and only keeps results with strong music/channel metadata signals; it may return fewer results and does not provide pagination. The fallback is not an official YouTube API guarantee and may stop working if YouTube changes its page structure.
+1. Create a Firebase project, enable **Authentication → Google** and add your domain to the authorised domains.
+2. Create a **Realtime Database**.
+3. Create `firebase-config.js` (loaded by `index.html` before the core script) with the web config. Without it Firebase features stay disabled.
+4. Publish the database rules. The app writes to `users`, `friends`, `friendRequests`, `dms`, `stats`, `notifications`, `collab` and `rooms`. The app also *attempts* to write `likes/{uid}` and `feed/{uid}`; with the reference rules (no entry for them) Firebase rejects these writes and likes stay local.
+5. Keep the `.indexOn` entries of the reference rules (`users` → `email`, `dms/$room` → `ts`, `stats/$uid/songs` → `count`, `notifications/$uid` → `read`, `ts`); friend search, chat and leaderboards use them.
 
-The Popular category is ordered by YouTube view count where supported. It is **not** represented as an official global chart. Music genre is not inferred for Wrapped because the stored listening records do not contain a verified genre field.
+`scripts/fixtures/database.rules.json` is a reference copy used by tests (for example to check that the Privacy Policy matches who can read what). It is a test fixture, not a deployment file; your deployed rules remain the source of truth, so update the fixture when they change.
 
-### Wrapped data coverage and minutes
+Rules summary (reference copy):
 
-Wrapped filters events to local timestamps in calendar year 2026. It reads the existing `MUreport` play log and the `MU2026` measurements, and shows **minutes on every slide**:
+| Path | Read | Write |
+| --- | --- | --- |
+| `users/{uid}` | any signed-in user | the owner; VIP fields cannot be changed by the owner |
+| `friends/{uid}` | any signed-in user | the owner; either side for `friends/{uid}/{fuid}` |
+| `friendRequests/{uid}` | the owner | the owner; the sender for `…/{from}` |
+| `dms/{uidA_uidB}` | the two participants | the two participants (message validated: text ≤ 2000 characters) |
+| `stats/{uid}` | any signed-in user | the owner |
+| `notifications/{uid}` | the owner | the owner |
+| `collab/{id}` | any signed-in user | the creator; members for `songs` |
+| `rooms/{id}` | any signed-in user | the host; members for `state` and their own entry |
 
-- **Measured minutes:** from this update onward the app measures real player time per play (elapsed wall-clock time while a song is actually playing, so throttled background timers do not lose time).
-- **Estimated minutes:** older plays have no stored duration. Their minutes are estimated with your own measured average per play (when at least 5 plays were measured), otherwise 3.5 minutes per play (the same convention the profile page uses). Estimated totals are always marked "estimated" and the breakdown "measured + estimated" is shown on the first slide.
-- **Time on the site:** a separate daily counter in the `MU2026use` IndexedDB database. It counts time while the tab is visible and you have interacted in the last 5 minutes, or while music plays in the background. It starts with this update; the slide shows the date it has been measured since.
+## API endpoints
 
-The legacy event log may itself be incomplete if it was seeded from the older, limited recent-history list. Data stays on the device; clearing browser site data removes it. `MU2026use` is included in the JSON backup, the "My Data" export and "delete all data". Music genre is not inferred because no verified genre field is stored.
+All functions live in `api/` and return JSON. Errors include a stable `code` (for example `bad_id`) next to the Azerbaijani `error` text; the client translates by `code`.
 
-The slides are drawn from one scene description (1080x1920) by two renderers: SVG on screen and canvas for the PNG export, so the shared image is identical to what you see. The service worker does not intercept CORS-mode requests to YouTube thumbnails, otherwise the cached opaque copy would make the PNG export lose the covers.
+| Endpoint | Method | Parameters | Notes |
+| --- | --- | --- | --- |
+| `/api/search` | GET | `q` (2–120 chars), `region` (2 letters, default `AZ`), `order` (`relevance` or `viewCount`), `pageToken` | YouTube search. Extra pages need `YT_API_KEY`. |
+| `/api/related` | GET | `v` (video ID), `t` (title), `a` (artist) | Related songs for radio and queue. Cached with `s-maxage`. |
+| `/api/lyrics` | GET | `track`, `artist`, `dur` (seconds) | Looks up LRCLIB; returns `{found:false}` when nothing matches. |
+| `/api/yt-meta` | GET | `ids` (comma-separated, up to 20) | Metadata for known video IDs. |
+| `/api/yt-playlist` | GET | `list` (playlist ID) | Public YouTube playlist, up to 200 songs. Auto mixes and private lists return 422 `unsupported_list`. |
+| `/api/dl` | GET | `v` (video ID) | Returns `{ok, link, title}` from the RapidAPI conversion service. Accepts requests from the app's own origin only. The server does not store or proxy the audio file. |
+| `/api/admin-vip` | POST | JSON body: `idToken`, `targetUid`, `vip` | Administrator only; verifies the Firebase ID token and updates the VIP fields. |
 
-### Radio
+Error codes: `method_not_allowed`, `bad_params`, `forbidden`, `forbidden_origin`, `session_invalid`, `failed`, `bad_id`, `no_key`, `not_found`, `convert_failed`, `query_too_short`, `unavailable`, `bad_list`, `unsupported_list`, `empty`. `/api/search` can also return `noticeCode: "no_more_pages"`.
 
-`api/related.js` fetches three sources in parallel (YouTube Mix `list=RD<id>`, the watch-page "up next" list, a search for the same artist), rejects non-songs (mixes, compilations, covers, reactions, 1-hour loops, other uploads of the same song) and scores the rest: source rank, agreement between sources, same artist, script/language affinity and duration. `extras.js` then re-ranks with the listener's taste (last 180 days of plays, likes), avoids repeating songs and artists, uses the last three songs as context, penalises artists you skipped within 30 seconds, and chooses weighted-randomly among the best few instead of always the first. Without network it falls back to your likes and the built-in catalog. With radio on, "Next" at the end of the list continues the radio.
+## PWA and offline behaviour
 
-Run `npm run test:radio` for the offline tests (YouTube pages are faked). Live YouTube parsing cannot be verified offline: it depends on YouTube's page structure, like the existing search endpoint.
+- `manifest.json`: standalone display, `share_target` (GET `/` with `title`, `text`, `url`), regular and maskable icons.
+- Home-screen shortcuts:
 
-### Social extras (`social-plus.js`)
+| Shortcut | URL |
+| --- | --- |
+| Discover | `/` |
+| Liked songs | `/?do=liked` |
+| Import YouTube playlist | `/?do=import` |
+| Social | `/?pg=social` |
 
-- **Send a song to a friend:** the 🎵 button in chat (or the send button in the player / ⋯ menu) opens a picker (now playing, liked, recent), friends, an optional note and "start at current time". The song is stored as an ordinary text message (`🎵 Title — Artist` + share link), so no Firebase schema or rules change is needed and older clients still see a readable link. Newer clients render it as a card with **Play** and **Playlist** buttons.
-- **Blend:** the 🎧 button in a friend's chat builds a playlist from songs you both play (shown first) and your top songs alternating with theirs (`stats/{uid}/songs`). It respects the friend's "statistics" privacy switch and the free-plan playlist limit. You can play it or save it as a playlist.
-- **YouTube playlist import:** *Playlists → Import YouTube playlist*, or paste a `youtube.com/playlist?list=…` link into the search box. `api/yt-playlist.js` reads up to 200 songs (Data API with `YT_API_KEY`; without a key the public page is parsed, usually the first ~100). Only public/unlisted lists work; auto Mixes (`RD…`), Liked (`LL`) and Watch later (`WL`) are rejected.
-- **Moment sharing:** the ⏱ button shares `…/s/VIDEO_ID?s=83`; opening it starts the song at that second (`startAt` is passed to the YouTube player as `startSeconds`). Links without `?s=` behave exactly as before.
+- `sw.js` precaches the app shell (all scripts, the three legal pages, icons), uses stale-while-revalidate for same-origin files, network-first for page navigations with an offline fallback to `index.html`, and cache-first for YouTube artwork (max 250 images) and fonts. API calls, Firebase and the YouTube player are never cached by the worker.
+- Offline playback works only for songs you downloaded (IndexedDB). Search, lyrics, YouTube playback and all Firebase features need a connection.
 
-### Minutes and play counts: one source (the same as Wrapped)
+## Shortcuts
 
-Everything that shows minutes or a play count for **you** takes both numbers from `MU_MINUTES` (defined in `music-universe-2026.js`), which runs exactly the Wrapped calculation: measured player time, plus your own average listening time for older plays that were never measured. This applies to the profile card, the number published for friends (`users/{uid}/stats` → `plays`, `mins`), the weekly report, the weekly leaderboard (`weekPlays.plays`, `weekPlays.mins`) and the recap card. The profile therefore shows the same count and minutes as the Wrapped card, even if the cloud counter (`stats/{uid}/songs`) is higher because of other devices or older plays; that counter is still used for the per-song "top songs" list. A friend's profile shows the numbers that friend's own app published. Only when this device has no local plays does the app fall back to the cloud count × 3.5 min. If the database rules reject the new `mins` field in `weekPlays`, the app falls back to the old format automatically. Numbers use the same locale formatting everywhere.
+Keyboard (ignored while typing in a field or with Ctrl / Cmd / Alt held):
 
-### Dialogs (`ui-dialogs.js`)
+| Key | Action |
+| --- | --- |
+| `Space`, `K` | Play / pause (disabled until a song is selected) |
+| `←`, `J` / `→`, `L` | Seek −10 s / +10 s |
+| `↑` / `↓` | Volume +5 / −5 |
+| `N` | Next song (disabled when there is no next song) |
+| `P` | Previous song or restart (disabled until a song is selected) |
+| `M` | Mute |
+| `S` | Shuffle |
+| `R` | Repeat |
+| `Y` | Lyrics |
+| `A` | Toggle radio mode |
+| `O` | Rooms |
+| `B` | Leaderboard |
+| `G` | Badges |
+| `/` | Focus search |
+| `?` | Show the shortcut list |
+| `F` | Send a song to a friend |
+| `T` | Share the current moment |
+| `D` | Blend with the friend whose chat is open |
+| `I` | Import a YouTube playlist |
+| `H` | Like / unlike the current song |
 
-`MU_UI.confirm / alert / copy` replace the browser's `confirm`, `alert` and `prompt`: deleting a downloaded song, a playlist or the history, and the "copy this link manually" fallback. Esc cancels, Enter confirms (focus starts on **Cancel** for destructive actions), Tab stays inside, and global shortcuts are paused while a dialog is open. If the file fails to load the old browser dialogs are used.
+The same state applies to the Media Session handlers (`previoustrack`, `play`, `pause`, `nexttrack`): they do nothing while no song is selected. PWA home-screen shortcuts are listed in [PWA and offline behaviour](#pwa-and-offline-behaviour).
 
-### Next button (`playback-nav.js`)
+## Internationalisation (i18n)
 
-**Next** works only when there is something to go to: you are playing from a list (playlist, Liked Songs, Blend, Saved, History, shared playlist), the queue has songs, Radio is on, or you pressed **Previous** earlier (so there is a forward history). Otherwise the button is dimmed and does nothing, so a single song picked from search no longer jumps to an unrelated track. **Previous** now goes back to the song you actually played before (restarting the song when there is nothing to go back to). Next/Previous follow the order of the list you started from.
+Languages: `az` (default), `en`, `ru`. The active language is stored in `localStorage.mu_lang`.
 
-### App shortcuts
+How it works:
 
-Long-pressing the installed app icon offers Discover, **Liked Songs** (`/?do=liked`), **Import YouTube playlist** (`/?do=import`) and **Friends** (`/?pg=social`). The `do` / `pg` parameters are removed from the address after use.
+- Core texts live in the `TX` table in `index.html` (`T(key)`, `TF(key, {param})`). Each module (`features.js`, `background.js`, `stats.js`, `plus.js`, `extras.js`, `music-universe-2026.js`, `social-plus.js`, `ui-dialogs.js`, `playback-nav.js`) keeps its own `az` / `en` / `ru` table.
+- `refreshLanguageUI()` is the single entry point. It re-applies the core texts, re-renders the active page, re-renders open core modals and finally dispatches the `window` event **`mu:languagechange`**. Every module listens to it and updates its own DOM (labels, `title`, `aria-label`, placeholders, open modals). The app never reloads the page for a language change.
+- `<html lang>`, the meta description, `og:*` / `twitter:*` tags and `Intl` formats follow the active language.
+- Server messages are not shown as-is: API functions return a `code`, and the client maps it to `TX.<lang>.api_<code>` through `window.MU_API_MSG(json)`.
+- Text passed to `MU_UI` and to `askConfirm` / `askCopy` can be a function (`() => T("key")`), so an open dialog is re-translated on language change.
+- Legal pages: texts live in `scripts/legal/` and are compiled to HTML plus `legal-i18n.js`. They switch instantly, react to the `storage` event of other tabs and accept `?lang=az|en|ru`.
 
-### Firebase files are supplied separately
+Add a new text:
 
-The main project archive intentionally does not include Firebase configuration files. Copy the separately supplied `firebase-config.js` into the project root for Google sign-in and cloud features. If it is absent, cloud features remain disabled while the local music experience can still load.
+1. Add the key to **all three** languages in the right table (same key, same `{param}` names).
+2. Read it with `T("key")` / `TF("key", {…})` (core) or the module's `L("key")` / `tx("key")` **when rendering**, never once at start-up.
+3. If the element is created once at start-up, update it in the module's `mu:languagechange` listener or re-render it from state.
+4. Run `npm run check` (static consistency) and `npm run test:i18n` (live switching).
 
-The separate `database.rules.json` and `firebase.json` are only needed when updating Realtime Database Rules with the Firebase CLI. Place both files in the project root, review the rules against your app's data model, select the correct Firebase project, then run `firebase deploy --only database`. Alternatively, paste `database.rules.json` into Firebase Console → Realtime Database → Rules and Publish. These files do not deploy themselves.
+Add a new language (for example `tr`):
 
-### Verification notes
+1. Add a `tr` table next to `az` / `en` / `ru` in `TX` and in every module table; add the language to the selector in `index.html` (`#ldrop` and the hamburger menu) and to the `LANG` validation.
+2. Add `tr` to `scripts/legal/*.js`, to `MONTHS`, `UPDATED_LABEL`, `NAV` and `TODO` in `scripts/legal/common.js` and to `LANGS` and `DESC` in `scripts/build-legal.js`; run `node scripts/build-legal.js`.
+3. Add `tr` to `LANGS` in `scripts/check-i18n.js`, `scripts/test-i18n-dom.js` and `scripts/test-legal.js`.
+4. Extend the locale maps (`og:locale` in `applyLang()`, `locale()` in `music-universe-2026.js`).
 
-JavaScript syntax and JSON configuration are checked in the packaged project. Live YouTube requests, Firebase authentication/database writes, and Vercel deployment still need to be tested in the configured project. Official YouTube search requires the server-side `YT_API_KEY` environment variable in Vercel; this key is not included in the project archive.
+## Legal pages
 
-### Service worker cache behavior
+`terms.html`, `privacy.html`, `copyright.html` and `legal-i18n.js` are generated. Edit the sources:
 
-`sw.js` implements the PWA cache directly (no separate cache package is required):
-- **Precache on install:** core HTML/JS/CSS-independent assets and icons are saved in the `mu-shell-v56` cache. The separately supplied `/firebase-config.js` is optional and is cached only when present.
-- **Runtime cache:** same-origin static requests use stale-while-revalidate (`mu-runtime-v56`): cached content is returned immediately while a fresh response updates the cache.
-- **Navigation:** pages use network-first; when offline, the worker returns the saved page or `/index.html`.
-- **Images / fonts / CDN:** YouTube thumbnails, web fonts, and approved script CDNs use cache-first strategies with entry limits.
-- **Not cached:** `/api/*`, Firebase/Google API traffic, YouTube player pages, video streams, and other live external requests remain network-only.
-- **Updates:** cache names include `v56`; activating the new worker deletes older `mu-*` caches and claims open tabs.
+| File | Content |
+| --- | --- |
+| `scripts/legal/common.js` | "Last updated" date (one value for all languages), contact e-mail, `[TODO-…]` placeholders |
+| `scripts/legal/terms.js`, `privacy.js`, `copyright.js` | Page text in `az` / `en` / `ru` |
 
-To confirm it is active, open DevTools → Application → Service Workers and check that `/sw.js` is activated. Then open Application → Cache Storage and look for `mu-shell-v56`, `mu-runtime-v56`, `mu-images-v56`, `mu-fonts-v56`, and `mu-cdn-v56`. For a practical test, load the site once online, enable Offline in DevTools → Network, then reload the app. The app shell should load from cache; live search, Firebase sign-in/sync, and YouTube playback still need an internet connection.
+```bash
+node scripts/build-legal.js          # regenerate
+node scripts/build-legal.js --check  # exit 1 when generated files are out of date (part of npm run check)
+```
 
+Open items appear on the pages as `[TODO-OPERATOR]`, `[TODO-ADDRESS]`, `[TODO-REGION]`, `[TODO-LOGS]` and `[TODO-MILLINET]`. The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fails when they differ. Update the date in `common.js` whenever the text changes.
 
+## Tests and checks
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Syntax of all JS, JSON validity, unique HTML ids, service-worker shell paths and version, Vercel rewrites, API guards, i18n tables (`scripts/check-i18n.js`) and legal pages in sync (`build-legal --check`). |
+| `npm test` | Runs the four suites below. |
+| `npm run test:radio` | Radio / related-song logic. |
+| `npm run test:nav` | Previous / Play / Next buttons: disabled state, shortcuts, Media Session, immediate enabling (jsdom, fake YouTube player). |
+| `npm run test:legal` | Legal pages: generated files in sync, three languages, one date, TODO inventory, facts versus code and rules, instant language switch, `storage` event, links from the app. |
+| `npm run test:i18n` | Live language switching (az → en → ru → az) over 33 UI scenarios (pages, open modals, dialogs, chat, player) compared with a fresh load in each language; mixed-script detection; head metadata; locale-aware times; API codes. Takes about one minute. |
+
+`npm run check` reports one failure when `firebase-config.js` is present in the working tree: *External Firebase file must remain separate*. This is expected because the file is supplied separately.
+
+`scripts/check-i18n.js` fails on a key missing in one language, an empty value, different `{param}` sets, or an API `code` without a translation. It warns about values identical in `az` and `en` / `ru` and about text identical in all three languages at run time; intentional cases are listed in `scripts/i18n-allow.json`. `--strict` turns warnings into errors.
+
+The tests run in jsdom with an in-memory Firebase and IndexedDB. They do not replace manual testing in real browsers (audio, lock-screen controls, video export, install prompt).
+
+## Security and privacy notes
+
+- Firebase rules decide access. Any signed-in user can read `users`, `stats`, `friends`, `rooms` and `collab`; only the two participants can read a DM room. The privacy toggles (now playing, statistics, online) are enforced by the app: they stop writing and remove the data, but the rules do not hide existing data from other signed-in users.
+- Messages are not end-to-end encrypted.
+- `api/dl.js` answers only requests from the app's own origin and never stores audio; downloaded copies stay in the user's browser. Keep this feature consistent with YouTube's terms and local copyright law.
+- `api/admin-vip.js` verifies a Firebase ID token and a fixed administrator UID before changing VIP fields; the rules stop users from changing their own VIP fields.
+- The app's own code sets no cookies and has no analytics. YouTube, Google / Firebase and the `millinet.az` script loaded by `index.html` may use their own storage.
+- Never commit `RAPIDAPI_KEY`, `YT_API_KEY` or `FIREBASE_SERVICE_ACCOUNT`; set them as Vercel environment variables.
+- Report vulnerabilities to the contact e-mail shown in the Privacy Policy.
+
+## Contributing
+
+1. Create a branch and keep changes focused.
+2. Do not break existing behaviour: shortcuts, Previous / Next logic (`playback-nav.js`), dialogs (`ui-dialogs.js`), the minutes counter (`MU_MINUTES`) and the Firebase data layout must stay compatible. If a new database field is needed, check it against the rules first and keep a fallback to the old format.
+3. Every user-visible text goes into all three languages (see [i18n](#internationalisation-i18n)).
+4. When you change or add a cached static file, add new files to `APP_SHELL` in `sw.js` and increase `VERSION`.
+5. New script files need a `<script>` tag in `index.html`.
+6. Run `npm run check` and `npm test` before opening a pull request and describe what you tested in a browser.
+7. Keep the green-and-black visual style and avoid adding frameworks or a build step.
+
+## License
+
+TODO: add a license (for example MIT) before publishing. Until a license file exists, all rights are reserved by the author.
+
+Music and video content belongs to its rights holders; Music Universe does not host music files.

@@ -12,6 +12,7 @@
    - Dialoq açıq olanda qlobal qısayollar (N, P, Space…) işləmir.
    - Ekran oxuyucular üçün role="alertdialog", aria-labelledby / aria-describedby.
    - Eyni anda yalnız bir dialoq göstərilir, qalanları növbəyə düşür.
+   - Mətn sahələri (title, message, confirmText, cancelText) sətir və ya () => sətir ola bilər; funksiya verilərsə açıq dialoq dil dəyişəndə yenilənir.
    - Bu fayl yüklənməyibsə çağıran yerlər köhnə native pəncərəyə qayıdır (heç nə sınmır).
    ═══════════════════════════════════════════════════════════ */
 (function () {
@@ -25,6 +26,9 @@
     ru: { cancel: "Отмена", ok: "Ок", confirm: "Подтвердить", del: "Удалить", copy: "Копировать", copied: "Скопировано ✓", close: "Закрыть", sure: "Вы уверены?", link: "Поделиться ссылкой", hint: "Выделите ссылку и скопируйте её" }
   };
   const tx = k => (TXT[lang()] || TXT.az)[k] || TXT.az[k] || k;
+  // Mətn sahələri (title, message, confirmText, cancelText) sətir VƏ YA () => sətir ola bilər.
+  // Funksiya verilərsə dialoq açıq ikən dil dəyişəndə (mu:languagechange) yeni dildə yenidən hesablanır.
+  const val = v => (typeof v === "function" ? v() : v);
   const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
   const ICONS = {
@@ -83,14 +87,14 @@
     const ov = document.createElement("div");
     ov.className = "mu-dlg-ov"; ov.setAttribute("role", "presentation");
     const acts = [];
-    if (spec.cancelText !== false && spec.kind !== "alert" && spec.kind !== "copy") acts.push(`<button type="button" class="mu-dlg-btn ghost" data-r="0">${esc(spec.cancelText || tx("cancel"))}</button>`);
+    if (spec.cancelText !== false && spec.kind !== "alert" && spec.kind !== "copy") acts.push(`<button type="button" class="mu-dlg-btn ghost" data-r="0">${esc(val(spec.cancelText) || tx("cancel"))}</button>`);
     if (spec.kind === "copy") acts.push(`<button type="button" class="mu-dlg-btn ghost" data-r="0">${esc(tx("close"))}</button>`);
-    if (spec.kind !== "copy") acts.push(`<button type="button" class="mu-dlg-btn ${spec.danger ? "danger" : "primary"}" data-r="1">${esc(spec.confirmText || (spec.kind === "alert" ? tx("ok") : tx("confirm")))}</button>`);
+    if (spec.kind !== "copy") acts.push(`<button type="button" class="mu-dlg-btn ${spec.danger ? "danger" : "primary"}" data-r="1">${esc(val(spec.confirmText) || (spec.kind === "alert" ? tx("ok") : tx("confirm")))}</button>`);
     ov.innerHTML = `<div class="mu-dlg${spec.danger ? " danger" : ""}" role="${spec.kind === "alert" || spec.kind === "confirm" ? "alertdialog" : "dialog"}" aria-modal="true" aria-labelledby="${id}-t"${spec.message || spec.kind === "copy" ? ` aria-describedby="${id}-m"` : ""}>
       <div class="mu-dlg-ico" aria-hidden="true">${ICONS[spec.icon] || ICONS.info}</div>
-      <h3 id="${id}-t">${esc(spec.title || (spec.kind === "copy" ? tx("link") : tx("sure")))}</h3>
-      ${spec.message || spec.kind === "copy" ? `<p id="${id}-m">${esc(spec.message || tx("hint"))}</p>` : ""}
-      ${spec.kind === "copy" ? `<div class="mu-dlg-copy"><input type="text" readonly value="${esc(spec.text)}" aria-label="${esc(spec.title || tx("link"))}"/><button type="button" class="mu-dlg-btn primary" data-copy="1">${esc(tx("copy"))}</button></div>` : ""}
+      <h3 id="${id}-t">${esc(val(spec.title) || (spec.kind === "copy" ? tx("link") : tx("sure")))}</h3>
+      ${spec.message || spec.kind === "copy" ? `<p id="${id}-m">${esc(val(spec.message) || tx("hint"))}</p>` : ""}
+      ${spec.kind === "copy" ? `<div class="mu-dlg-copy"><input type="text" readonly value="${esc(spec.text)}" aria-label="${esc(val(spec.title) || tx("link"))}"/><button type="button" class="mu-dlg-btn primary" data-copy="1">${esc(tx("copy"))}</button></div>` : ""}
       <div class="mu-dlg-acts">${acts.join("")}</div>
     </div>`;
     document.body.appendChild(ov);
@@ -98,8 +102,19 @@
 
     const dlg = ov.querySelector(".mu-dlg");
     let closed = false;
+    // Açıq dialoq dil dəyişəndə yenilənir (kitabxananın öz mətnləri həmişə; çağıranın title / message / düymə mətnləri funksiya verilibsə)
+    const relabel = () => {
+      const t = ov.querySelector("h3"); if (t) t.textContent = val(spec.title) || (spec.kind === "copy" ? tx("link") : tx("sure"));
+      const m = ov.querySelector("p"); if (m) m.textContent = val(spec.message) || tx("hint");
+      const inp = ov.querySelector(".mu-dlg-copy input"); if (inp) inp.setAttribute("aria-label", val(spec.title) || tx("link"));
+      const cb = ov.querySelector("[data-copy]"); if (cb) cb.textContent = tx("copy");
+      ov.querySelectorAll('[data-r="0"]').forEach(b => { b.textContent = spec.kind === "copy" ? tx("close") : (val(spec.cancelText) || tx("cancel")); });
+      ov.querySelectorAll('[data-r="1"]').forEach(b => { b.textContent = val(spec.confirmText) || (spec.kind === "alert" ? tx("ok") : tx("confirm")); });
+    };
+    window.addEventListener("mu:languagechange", relabel);
     const close = v => {
       if (closed) return; closed = true;
+      window.removeEventListener("mu:languagechange", relabel);
       document.removeEventListener("keydown", onKey, true);
       ov.classList.remove("in");
       setTimeout(() => { ov.remove(); try { if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus(); } catch (_) {} }, 160);

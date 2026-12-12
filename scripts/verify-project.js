@@ -129,8 +129,13 @@ async function expectApiStatus(file, req, expected, label) {
     if (p === '/') continue;
     if (!fs.existsSync(path.join(ROOT, p.replace(/^\//, '')))) fail(`Missing service-worker shell file: ${p}`);
   }
-  if (!sw.includes("const VERSION = 'v56'")) fail('Service worker cache version is not v56; update it after changing cached assets.');
-  else pass(`Service worker shell paths exist (${shellPaths.length} paths), cache version v56`);
+  // Cache version is read from sw.js itself (no hard-coded expectation). It must be a vNN string, and the
+  // "Version: NN" line in the file header must agree with it so the two cannot drift apart.
+  const swVersion = (sw.match(/const VERSION = '(v\d+)'/) || [])[1];
+  const swHeaderVersion = (sw.match(/^\s*\*\s*Version:\s*(\d+)\s*$/m) || [])[1];
+  if (!swVersion) fail("Service worker has no `const VERSION = 'vNN'` declaration.");
+  else if (swHeaderVersion && 'v' + swHeaderVersion !== swVersion) fail(`Service worker header says "Version: ${swHeaderVersion}" but VERSION is ${swVersion}.`);
+  else pass(`Service worker shell paths exist (${shellPaths.length} paths), cache version ${swVersion}`);
 
   // Exercise the Service Worker cache guards without registering a real worker.
   try {
@@ -193,6 +198,17 @@ async function expectApiStatus(file, req, expected, label) {
     if (!fs.existsSync(path.join(ROOT, p))) fail(`Required project-root file missing: ${p}`);
   }
   pass('Vercel project uses flat root layout with API function files');
+
+  // 9) i18n tables (az / en / ru) and the generated legal pages must be consistent.
+  const { spawnSync } = require('node:child_process');
+  const sub = (label, args) => {
+    const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
+    const lines = (r.stdout || '').trim().split('\n');
+    if (r.status === 0) pass(`${label}: ${lines.filter(l => /^(check-i18n|PASS)/.test(l)).join(' | ') || 'ok'}`);
+    else fail(`${label} failed:\n${(r.stdout || '') + (r.stderr || '')}`.trim());
+  };
+  sub('i18n consistency (scripts/check-i18n.js)', ['scripts/check-i18n.js']);
+  sub('legal pages in sync with scripts/legal/*.js (scripts/build-legal.js --check)', ['scripts/build-legal.js', '--check']);
 
   console.log('\nMUSIC UNIVERSE — LOCAL VERIFICATION');
   console.log(`Passed: ${passed.length}`);

@@ -135,9 +135,9 @@ async function scrapedPlaylist(listId) {
 }
 
 module.exports = async function handler(req, res) {
-  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
+  if (req.method !== "GET") { res.status(405).json({ error: "GET only", code: "method_not_allowed" }); return; }
   const list = String(req.query?.list || "").trim();
-  if (!LIST_RE.test(list)) { res.status(400).json({ error: "list parametri düzgün deyil." }); return; }
+  if (!LIST_RE.test(list)) { res.status(400).json({ error: "list parametri düzgün deyil.", code: "bad_list" }); return; }
   if (UNSUPPORTED.test(list)) {
     res.status(422).json({ error: "Avtomatik Mix və şəxsi siyahılar idxal edilə bilmir.", code: "unsupported_list" });
     return;
@@ -154,6 +154,6 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");
     if (e && e.status === 404) { res.status(404).json({ error: "Pleylist tapılmadı və ya gizlidir.", code: "not_found" }); return; }
-    res.status(503).json({ error: "YouTube pleylisti hazırda oxunmur.", detail: String(e && e.message || e).slice(0, 220), needsApiKey: !process.env.YT_API_KEY });
+    res.status(503).json({ error: "YouTube pleylisti hazırda oxunmur.", code: "unavailable", detail: String(e && e.message || e).slice(0, 220), needsApiKey: !process.env.YT_API_KEY });
   }
 };

@@ -112,9 +112,9 @@ async function scrapedSearch(q, region, order) {
   return { results: collectRenderers(data), nextPageToken: null, source: "youtube-results-filter" };
 }
 module.exports = async function handler(req, res) {
-  if (req.method !== "GET") { res.status(405).json({ error: "GET only" }); return; }
+  if (req.method !== "GET") { res.status(405).json({ error: "GET only", code: "method_not_allowed" }); return; }
   const q = String(req.query.q || "").trim().slice(0, 120);
-  if (q.length < 2) { res.status(400).json({ error: "Axtarış üçün ən azı 2 simvol daxil edin." }); return; }
+  if (q.length < 2) { res.status(400).json({ error: "Axtarış üçün ən azı 2 simvol daxil edin.", code: "query_too_short" }); return; }
   const region = /^[A-Z]{2}$/.test(String(req.query.region || "AZ")) ? String(req.query.region || "AZ") : "AZ";
   const order = req.query.order === "viewCount" ? "viewCount" : "relevance";
   const pageToken = String(req.query.pageToken || "").slice(0, 500);
@@ -122,7 +122,7 @@ module.exports = async function handler(req, res) {
     let data;
     if (process.env.YT_API_KEY) data = await officialSearch(q, region, order, pageToken, process.env.YT_API_KEY);
     else {
-      if (pageToken) { res.status(200).json({ results: [], nextPageToken: null, source: "youtube-results-filter", notice: "API açarı olmadan əlavə səhifələr mövcud deyil." }); return; }
+      if (pageToken) { res.status(200).json({ results: [], nextPageToken: null, source: "youtube-results-filter", notice: "API açarı olmadan əlavə səhifələr mövcud deyil.", noticeCode: "no_more_pages" }); return; }
       data = await scrapedSearch(q, region, order);
     }
     const maxAge = process.env.YT_API_KEY ? 21600 : 3600;
@@ -130,6 +130,6 @@ module.exports = async function handler(req, res) {
     res.status(200).json({ ...data, query: q, region, cachedFor: maxAge, needsApiKey: !process.env.YT_API_KEY });
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");
-    res.status(503).json({ error: "YouTube axtarışı hazırda əlçatan deyil.", detail: String(e.message || e).slice(0, 220), needsApiKey: !process.env.YT_API_KEY });
+    res.status(503).json({ error: "YouTube axtarışı hazırda əlçatan deyil.", code: "unavailable", detail: String(e.message || e).slice(0, 220), needsApiKey: !process.env.YT_API_KEY });
   }
 };

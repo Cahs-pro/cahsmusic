@@ -1,0 +1,14 @@
+{
+  "_comment": "Values that are intentionally identical across languages (brand names, loanwords, symbols). Keys are 'file:key' or '*:key'; runtime entries are exact visible strings.",
+  "identical": [
+    "extras.js:playlist", "extras.js:radio", "extras.js:radioNow",
+    "music-universe-2026.js:holiday", "music-universe-2026.js:wrapped",
+    "social-plus.js:cardAdd", "social-plus.js:blendName",
+    "index.html:c3", "index.html:addpl", "index.html:vipTitle", "index.html:vipContact", "index.html:eqBass"
+  ],
+  "runtime": [
+    "Music Universe", "© 2026 Music Universe", "Dil / Language",
+    "🇦🇿 Azərbaycan", "🇬🇧 English",
+    "Holiday Experience 2026/2027", "✦ MUSIC UNIVERSE EVENT", "Music Wrapped 2026"
+  ]
+}
