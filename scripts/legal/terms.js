@@ -10,9 +10,9 @@ module.exports = {
     }],
     ['h2', 'h1', { az: '1. Xidmətin təsviri', en: '1. The service', ru: '1. Описание сервиса' }],
     ['p', 'p1', {
-      az: 'Music Universe musiqi dinləmək, playlist yaratmaq, sevimli mahnıları saxlamaq və dostlarla paylaşmaq üçün nəzərdə tutulmuş pulsuz veb tətbiqidir (PWA). Musiqi YouTube-un yerləşdirilmiş (embed) pleyeri vasitəsilə göstərilir. Music Universe musiqi fayllarını öz serverlərində saxlamır və yaymır. Operator: {OPERATOR}, ünvan: {ADDRESS}.',
-      en: 'Music Universe is a free web application (PWA) for listening to music, creating playlists, saving favourite songs and sharing them with friends. Music is played through YouTube’s embedded player. Music Universe does not store or distribute music files on its own servers. Operator: {OPERATOR}, address: {ADDRESS}.',
-      ru: 'Music Universe — бесплатное веб-приложение (PWA) для прослушивания музыки, создания плейлистов, сохранения любимых песен и обмена ими с друзьями. Музыка воспроизводится через встроенный плеер YouTube. Music Universe не хранит и не распространяет музыкальные файлы на своих серверах. Оператор: {OPERATOR}, адрес: {ADDRESS}.'
+      az: 'Music Universe musiqi dinləmək, playlist yaratmaq, sevimli mahnıları saxlamaq və dostlarla paylaşmaq üçün nəzərdə tutulmuş pulsuz veb tətbiqidir (PWA). Musiqi YouTube-un yerləşdirilmiş (embed) pleyeri vasitəsilə göstərilir. Music Universe musiqi fayllarını öz serverlərində saxlamır və yaymır.',
+      en: 'Music Universe is a free web application (PWA) for listening to music, creating playlists, saving favourite songs and sharing them with friends. Music is played through YouTube’s embedded player. Music Universe does not store or distribute music files on its own servers.',
+      ru: 'Music Universe — бесплатное веб-приложение (PWA) для прослушивания музыки, создания плейлистов, сохранения любимых песен и обмена ими с друзьями. Музыка воспроизводится через встроенный плеер YouTube. Music Universe не хранит и не распространяет музыкальные файлы на своих серверах.'
     }],
     ['h2', 'h2', { az: '2. Hesab və yaş həddi', en: '2. Account and minimum age', ru: '2. Аккаунт и возраст' }],
     ['p', 'p2', {
@@ -55,9 +55,9 @@ module.exports = {
     }],
     ['h2', 'h6', { az: '6. Pulsuz istifadə və VIP status', en: '6. Free use and VIP status', ru: '6. Бесплатное использование и VIP-статус' }],
     ['p', 'p6', {
-      az: 'Xidmət pulsuz təqdim olunur və tətbiqin içində ödəniş qəbul edilmir. Music Universe özü reklam satmır; lakin tətbiq üçüncü tərəfin (millinet.az) skriptini yükləyir və onun nə topladığı və göstərdiyi {MILLINET}.',
-      en: 'The service is provided free of charge and no payments are processed inside the app. Music Universe does not sell advertising itself; however, the app loads a third-party script (millinet.az), and what it collects or displays is {MILLINET}.',
-      ru: 'Сервис предоставляется бесплатно, платежи внутри приложения не принимаются. Music Universe сам не продаёт рекламу, однако приложение загружает сторонний скрипт (millinet.az); что именно он собирает и показывает — {MILLINET}.'
+      az: 'Xidmət pulsuz təqdim olunur və tətbiqin içində ödəniş qəbul edilmir. Tətbiq reklam göstərmir.',
+      en: 'The service is provided free of charge and no payments are processed inside the app. The app does not show advertising.',
+      ru: 'Сервис предоставляется бесплатно, платежи внутри приложения не принимаются. Приложение не показывает рекламу.'
     }],
     ['li', 'li61', { az: 'Pulsuz planda: cihazda saxlanan maksimum 20 oflayn mahnı və maksimum 3 playlist', en: 'Free plan: up to 20 offline songs stored on the device and up to 3 playlists', ru: 'Бесплатный план: до 20 офлайн-песен на устройстве и до 3 плейлистов' }],
     ['li', 'li62', { az: 'VIP status (tətbiqdəki təsvirə görə): limitsiz playlist və oflayn mahnı, crossfade, ekvalayzer (EQ) və VIP nişanı', en: 'VIP status (as described in the app): unlimited playlists and offline songs, crossfade, equalizer (EQ) and a VIP badge', ru: 'VIP-статус (по описанию в приложении): неограниченное число плейлистов и офлайн-песен, кроссфейд, эквалайзер (EQ) и VIP-значок' }],
@@ -75,9 +75,9 @@ module.exports = {
     }],
     ['h2', 'h8', { az: '8. Üçüncü tərəf xidmətləri', en: '8. Third-party services', ru: '8. Сторонние сервисы' }],
     ['p', 'p8', {
-      az: 'Music Universe YouTube (IFrame pleyer və Data API), Google / Firebase (Authentication və Realtime Database), Vercel (hosting və serverless funksiyalar), LRCLIB (mahnı sözləri), RapidAPI üzərindəki audio çevirmə xidməti, Google Fonts və millinet.az kimi üçüncü tərəf xidmətlərə əsaslanır. Onların mövcudluğuna və qaydalarına nəzarət etmirik; bu xidmətlərdəki dəyişikliklər tətbiqin işləməsinə təsir edə bilər.',
-      en: 'Music Universe relies on third-party services such as YouTube (IFrame player and Data API), Google / Firebase (Authentication and Realtime Database), Vercel (hosting and serverless functions), LRCLIB (lyrics), an audio-conversion service on RapidAPI, Google Fonts and millinet.az. We do not control their availability or rules; changes to these services may affect how the app works.',
-      ru: 'Music Universe опирается на сторонние сервисы: YouTube (IFrame-плеер и Data API), Google / Firebase (Authentication и Realtime Database), Vercel (хостинг и serverless-функции), LRCLIB (тексты песен), сервис конвертации аудио на RapidAPI, Google Fonts и millinet.az. Мы не контролируем их доступность и правила; изменения в этих сервисах могут повлиять на работу приложения.'
+      az: 'Music Universe YouTube (IFrame pleyer və Data API), Google / Firebase (Authentication və Realtime Database), Vercel (hosting və serverless funksiyalar), LRCLIB (mahnı sözləri), RapidAPI üzərindəki audio çevirmə xidməti, və Google Fonts kimi üçüncü tərəf xidmətlərə əsaslanır. Onların mövcudluğuna və qaydalarına nəzarət etmirik; bu xidmətlərdəki dəyişikliklər tətbiqin işləməsinə təsir edə bilər.',
+      en: 'Music Universe relies on third-party services such as YouTube (IFrame player and Data API), Google / Firebase (Authentication and Realtime Database), Vercel (hosting and serverless functions), LRCLIB (lyrics), an audio-conversion service on RapidAPI, and Google Fonts. We do not control their availability or rules; changes to these services may affect how the app works.',
+      ru: 'Music Universe опирается на сторонние сервисы: YouTube (IFrame-плеер и Data API), Google / Firebase (Authentication и Realtime Database), Vercel (хостинг и serverless-функции), LRCLIB (тексты песен), сервис конвертации аудио на RapidAPI, и Google Fonts. Мы не контролируем их доступность и правила; изменения в этих сервисах могут повлиять на работу приложения.'
     }],
     ['h2', 'h9', { az: '9. Əqli mülkiyyət', en: '9. Intellectual property', ru: '9. Интеллектуальная собственность' }],
     ['p', 'p9', {
@@ -111,9 +111,9 @@ module.exports = {
     }],
     ['h2', 'h14', { az: '14. Əlaqə', en: '14. Contact', ru: '14. Контакты' }],
     ['p', 'contact', {
-      az: 'Suallarınız üçün: {MAIL}. Operator: {OPERATOR}. Ünvan: {ADDRESS}.',
-      en: 'For questions: {MAIL}. Operator: {OPERATOR}. Address: {ADDRESS}.',
-      ru: 'По вопросам: {MAIL}. Оператор: {OPERATOR}. Адрес: {ADDRESS}.'
+      az: 'Suallarınız üçün: {MAIL}.',
+      en: 'For questions: {MAIL}.',
+      ru: 'По вопросам: {MAIL}.'
     }]
   ]
 };

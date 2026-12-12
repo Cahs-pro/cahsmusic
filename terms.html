@@ -22,7 +22,6 @@ a{color:#1ed760;text-decoration:none}
 a:hover{text-decoration:underline}
 .box{background:#0e1521;border:1px solid rgba(100,140,255,.1);border-radius:12px;padding:20px 24px;margin:20px 0}
 .box p{margin:0}
-.todo{background:rgba(255,193,7,.14);color:#ffd666;border-radius:4px;padding:0 4px}
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid rgba(100,140,255,.1);font-size:.82rem;color:#7b90b5}
 .foot a{color:#7b90b5;text-decoration:underline}
 .lang{margin-left:auto;display:flex;align-items:center;gap:7px;color:#7b90b5;font-size:.8rem}
@@ -34,7 +33,7 @@ a:hover{text-decoration:underline}
 <main class="wrap"><h1 data-i18n="title">İstifadə Şərtləri</h1><p class="date" data-i18n="updated">Son yenilənmə: Dekabr 2026</p>
 <div class="box"><p data-i18n="intro">Music Universe-dən istifadə edərək bu şərtləri qəbul etmiş olursunuz. Zəhmət olmasa diqqətlə oxuyun. Şəxsi məlumatların necə emal olunduğu <a href="/privacy">Məxfilik Siyasəti</a> səhifəsində, müəllif hüquqları qaydaları isə <a href="/copyright">Müəllif Hüquqları</a> səhifəsində izah olunur.</p></div>
 <h2 data-i18n="h1">1. Xidmətin təsviri</h2>
-<p data-i18n="p1">Music Universe musiqi dinləmək, playlist yaratmaq, sevimli mahnıları saxlamaq və dostlarla paylaşmaq üçün nəzərdə tutulmuş pulsuz veb tətbiqidir (PWA). Musiqi YouTube-un yerləşdirilmiş (embed) pleyeri vasitəsilə göstərilir. Music Universe musiqi fayllarını öz serverlərində saxlamır və yaymır. Operator: <span class="todo">[TODO-OPERATOR: operatorun adı / hüquqi şəxs]</span>, ünvan: <span class="todo">[TODO-ADDRESS: poçt ünvanı]</span>.</p>
+<p data-i18n="p1">Music Universe musiqi dinləmək, playlist yaratmaq, sevimli mahnıları saxlamaq və dostlarla paylaşmaq üçün nəzərdə tutulmuş pulsuz veb tətbiqidir (PWA). Musiqi YouTube-un yerləşdirilmiş (embed) pleyeri vasitəsilə göstərilir. Music Universe musiqi fayllarını öz serverlərində saxlamır və yaymır.</p>
 <h2 data-i18n="h2">2. Hesab və yaş həddi</h2>
 <p data-i18n="p2">Tətbiqin əsas hissəsi hesabsız da işləyir. Dostlar, söhbət, otaqlar, ortaq playlistlər və statistika kimi sosial funksiyalar üçün Google hesabı ilə (Firebase Authentication vasitəsilə) daxil olmaq lazımdır. Hesabınızın təhlükəsizliyini qorumaq sizin məsuliyyətinizdir. Xidmət 13 yaşdan kiçik uşaqlar üçün nəzərdə tutulmayıb.</p>
 <h2 data-i18n="h3">3. Məzmun və üçüncü tərəf qaydaları</h2>
@@ -53,7 +52,7 @@ a:hover{text-decoration:underline}
 <p data-i18n="p5">Dostlar, şəxsi mesajlar (söhbətdə mahnı və “məqam” göndərmə daxil), birgə dinləmə otaqları, ortaq playlistlər, Blend və YouTube pleylist importu istifadəçilər arasında məlumat bölüşməyi nəzərdə tutur. Adınız, şəkliniz, e-poçtunuz və məxfilik ayarlarınızın icazə verdiyi digər məlumatlar başqa daxil olmuş istifadəçilərə görünə bilər; dəqiq siyahı üçün <a href="/privacy">Məxfilik Siyasəti</a> səhifəsinə baxın. Göndərdiyiniz məzmuna görə siz məsuliyyət daşıyırsınız.</p>
 <p data-i18n="p5b">Qaydaları pozan məzmunu silmək, hesabın imkanlarını məhdudlaşdırmaq və ya hesabı bağlamaq hüququmuzu saxlayırıq.</p>
 <h2 data-i18n="h6">6. Pulsuz istifadə və VIP status</h2>
-<p data-i18n="p6">Xidmət pulsuz təqdim olunur və tətbiqin içində ödəniş qəbul edilmir. Music Universe özü reklam satmır; lakin tətbiq üçüncü tərəfin (millinet.az) skriptini yükləyir və onun nə topladığı və göstərdiyi <span class="todo">[TODO-MILLINET: millinet.az skriptinin hansı məlumatı topladığını və reklam göstərib-göstərmədiyini təsdiqləyin]</span>.</p>
+<p data-i18n="p6">Xidmət pulsuz təqdim olunur və tətbiqin içində ödəniş qəbul edilmir. Tətbiq reklam göstərmir.</p>
 <ul>
 <li data-i18n="li61">Pulsuz planda: cihazda saxlanan maksimum 20 oflayn mahnı və maksimum 3 playlist</li>
 <li data-i18n="li62">VIP status (tətbiqdəki təsvirə görə): limitsiz playlist və oflayn mahnı, crossfade, ekvalayzer (EQ) və VIP nişanı</li>
@@ -63,7 +62,7 @@ a:hover{text-decoration:underline}
 <p data-i18n="p7">“Endir” funksiyası seçdiyiniz mahnının audio nüsxəsini yalnız sizin cihazınızın brauzer yaddaşında (IndexedDB) saxlayır ki, internetsiz dinləyə biləsiniz. Audio linki üçüncü tərəf çevirmə xidməti (RapidAPI üzərindəki “youtube-mp36”) vasitəsilə hazırlanır; faylı Music Universe serverləri saxlamır və yaymır. Bu nüsxələr yalnız sizin şəxsi və qeyri-kommersiya istifadəniz üçündür; onları paylaşmaq, satmaq və ya yaymaq qadağandır.</p>
 <p data-i18n="p7b">Yükləmənin hüquqi və YouTube qaydalarına uyğun olub-olmaması istifadəçinin öz məsuliyyətidir; yalnız yükləmə hüququnuz olan məzmunu endirin. Hüquq sahibinin müraciəti və ya üçüncü tərəfin qaydaları səbəbindən bu funksiyanı istənilən vaxt məhdudlaşdıra və ya söndürə bilərik.</p>
 <h2 data-i18n="h8">8. Üçüncü tərəf xidmətləri</h2>
-<p data-i18n="p8">Music Universe YouTube (IFrame pleyer və Data API), Google / Firebase (Authentication və Realtime Database), Vercel (hosting və serverless funksiyalar), LRCLIB (mahnı sözləri), RapidAPI üzərindəki audio çevirmə xidməti, Google Fonts və millinet.az kimi üçüncü tərəf xidmətlərə əsaslanır. Onların mövcudluğuna və qaydalarına nəzarət etmirik; bu xidmətlərdəki dəyişikliklər tətbiqin işləməsinə təsir edə bilər.</p>
+<p data-i18n="p8">Music Universe YouTube (IFrame pleyer və Data API), Google / Firebase (Authentication və Realtime Database), Vercel (hosting və serverless funksiyalar), LRCLIB (mahnı sözləri), RapidAPI üzərindəki audio çevirmə xidməti, və Google Fonts kimi üçüncü tərəf xidmətlərə əsaslanır. Onların mövcudluğuna və qaydalarına nəzarət etmirik; bu xidmətlərdəki dəyişikliklər tətbiqin işləməsinə təsir edə bilər.</p>
 <h2 data-i18n="h9">9. Əqli mülkiyyət</h2>
 <p data-i18n="p9">Tətbiqin proqram kodu, dizaynı və “Music Universe” adı müəllifə məxsusdur. Musiqi və video məzmunu isə yuxarıda göstərildiyi kimi hüquq sahiblərinə məxsusdur.</p>
 <h2 data-i18n="h10">10. Xidmətin dəyişdirilməsi və hesabın silinməsi</h2>
@@ -75,5 +74,5 @@ a:hover{text-decoration:underline}
 <h2 data-i18n="h13">13. Şərtlərin dəyişdirilməsi</h2>
 <p data-i18n="p13">Bu şərtləri yeniləyə bilərik. Yenilənmə tarixi səhifənin yuxarısında göstərilir; əhəmiyyətli dəyişikliklər barədə tətbiqdə bildiriş verməyə çalışacağıq. Dəyişiklikdən sonra tətbiqdən istifadəni davam etdirmək yeni şərtləri qəbul etmək deməkdir.</p>
 <h2 data-i18n="h14">14. Əlaqə</h2>
-<p data-i18n="contact">Suallarınız üçün: <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a>. Operator: <span class="todo">[TODO-OPERATOR: operatorun adı / hüquqi şəxs]</span>. Ünvan: <span class="todo">[TODO-ADDRESS: poçt ünvanı]</span>.</p>
+<p data-i18n="contact">Suallarınız üçün: <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a>.</p>
 <div class="foot"><a href="/"> ← Music Universe</a> · <a href="/privacy" data-i18n="privacy">Məxfilik Siyasəti</a> · <a href="/copyright" data-i18n="copyright">Müəllif Hüquqları</a></div></main></body></html>

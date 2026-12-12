@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 /* Task 2 tests: legal pages (terms / privacy / copyright) in az / en / ru.
-   Part A (static): generated files are in sync, all keys exist in all languages, one "last updated" date, TODO inventory,
+   Part A (static): generated files are in sync, all keys exist in all languages, one "last updated" date, no placeholders / TODO left,
                     facts in the Privacy Policy match the real code (Firebase paths vs. rules, third parties, e-mail).
    Part B (jsdom):  instant language switch, <html lang>, <title>, storage event, ?lang=, shared language with the app. */
 const fs = require('node:fs');
@@ -58,7 +58,7 @@ function loadLegal(page, { ls = {}, search = '' } = {}) {
     for (const p of PAGES) {
       const cyr = s => /[\u0400-\u04FF]/.test(strip(s));
       for (const k of Object.keys(TEXT[p].en)) { assert.ok(!cyr(TEXT[p].en[k]), `${p}/en/${k} contains Cyrillic`); assert.ok(!cyr(TEXT[p].az[k]), `${p}/az/${k} contains Cyrillic`); }
-      for (const k of Object.keys(TEXT[p].ru)) { const t = strip(TEXT[p].ru[k]).replace(/\[TODO[^\]]*\]/g, ''); if (t.length > 40) assert.ok(cyr(t), `${p}/ru/${k} has no Cyrillic`); }
+      for (const k of Object.keys(TEXT[p].ru)) { const t = strip(TEXT[p].ru[k]); if (t.length > 40) assert.ok(cyr(t), `${p}/ru/${k} has no Cyrillic`); }
     }
   });
   await ok('"Last updated" is the same month and year in all languages and equals the single source date', () => {
@@ -70,18 +70,15 @@ function loadLegal(page, { ls = {}, search = '' } = {}) {
     const m = rd('index.html').match(/const ADMIN_EMAIL\s*=\s*"([^"]+)"/); assert.ok(m); assert.equal(m[1], C.EMAIL);
     for (const p of PAGES) for (const e of rd(p + '.html').match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || []) assert.equal(e, C.EMAIL);
   });
-  const todos = {};
-  await ok('TODO placeholders are visible in all 3 languages and inventoried', () => {
-    for (const p of PAGES) for (const l of LANGS) {
-      const all = Object.values(TEXT[p][l]).join(' ');
-      for (const m of all.matchAll(/\[TODO-([A-Z]+): [^\]]+\]/g)) (todos[m[1]] = todos[m[1]] || new Set()).add(p);
+  await ok('no TODO / placeholder text and no unresolved {TOKEN} is left in any page or language', () => {
+    for (const p of PAGES) {
+      for (const l of LANGS) for (const [k, v] of Object.entries(TEXT[p][l])) { assert.ok(!/TODO|\[[A-Z-]+:/i.test(v), `${p}/${l}/${k} contains a placeholder`); assert.ok(!/\{[A-Z]{3,}\}/.test(v), `${p}/${l}/${k} has an unresolved token`); }
+      assert.ok(!/TODO/i.test(rd(p + '.html')), p + '.html contains TODO');
     }
-    for (const id of Object.keys(C.TODO)) assert.ok(todos[id], 'placeholder ' + id + ' is not used in any page');
-    for (const p of PAGES) for (const id of Object.keys(todos)) {
-      const counts = LANGS.map(l => (Object.values(TEXT[p][l]).join(' ').match(new RegExp('\\[TODO-' + id + ':', 'g')) || []).length);
-      assert.ok(counts.every(c => c === counts[0]), `${p}: TODO-${id} counts differ across languages: ${counts}`);
-    }
-    console.log('      TODO inventory: ' + Object.entries(todos).map(([k, v]) => `${k} (${[...v].join(', ')})`).join('; '));
+    assert.ok(!/TODO/i.test(rd('legal-i18n.js')));
+  });
+  await ok('no trace of millinet anywhere in the app or legal pages', () => {
+    for (const f of ['index.html', 'sw.js', 'vercel.json', 'legal-i18n.js', ...PAGES.map(p => p + '.html')]) assert.ok(!/millinet/i.test(rd(f)), f + ' mentions millinet');
   });
 
   // facts vs. code and rules
@@ -107,9 +104,9 @@ function loadLegal(page, { ls = {}, search = '' } = {}) {
     for (const l of LANGS) for (const f of ['nowPlaying', 'weekPlays', 'badges', 'users/{uid}/stats', 'users/{uid}/privacy']) assert.ok(priv(l).includes(f), `${l}: ${f}`);
   });
   await ok('Privacy Policy names every third party loaded or called by the app', () => {
-    const must = ['Firebase', 'YouTube', 'Vercel', 'LRCLIB', 'RapidAPI', 'Google Fonts', 'jsDelivr', 'gstatic', 'millinet.az'];
+    const must = ['Firebase', 'YouTube', 'Vercel', 'LRCLIB', 'RapidAPI', 'Google Fonts', 'jsDelivr', 'gstatic'];
     for (const l of LANGS) for (const m of must) assert.ok(priv(l).includes(m), `${l}: ${m}`);
-    const idx = rd('index.html'); for (const h of ['fonts.googleapis.com', 'cdn.jsdelivr.net', 'www.gstatic.com/firebasejs', 'millinet.az']) assert.ok(idx.includes(h), h + ' is no longer loaded: update the policy');
+    const idx = rd('index.html'); for (const h of ['fonts.googleapis.com', 'cdn.jsdelivr.net', 'www.gstatic.com/firebasejs']) assert.ok(idx.includes(h), h + ' is no longer loaded: update the policy');
     assert.ok(/youtube-mp36\.p\.rapidapi\.com/.test(rd('api/dl.js')) && /lrclib\.net/.test(rd('api/lyrics.js')));
   });
   await ok('claims match code: no cookies/analytics, IndexedDB names, 50-item history, 13+ age, free limits 20 / 3, "My Data" export + delete exist', () => {
@@ -121,8 +118,10 @@ function loadLegal(page, { ls = {}, search = '' } = {}) {
   await ok('Copyright page covers: YouTube content, takedown procedure, no music files stored/distributed, download feature responsibility', () => {
     for (const l of LANGS) { const t = Object.values(TEXT.copyright[l]).join(' '); for (const s of ['YouTube', 'DMCA', 'youtube-mp36', 'mailto:' + C.EMAIL, 'support.google.com/youtube/answer/2807622']) assert.ok(t.includes(s), `${l}: ${s}`); }
   });
-  await ok('Terms never claim "no ads" while the third-party millinet.az script is loaded', () => {
-    for (const l of LANGS) assert.ok(!/(heç bir ödəniş qəbul edilmir və reklam göstərilmir|no advertising is shown|реклама не показывается)/i.test(Object.values(TEXT.terms[l]).join(' ')));
+  await ok('Terms say the app shows no ads, and index.html really loads scripts only from the known hosts (no ad / banner script)', () => {
+    for (const [l, re] of [['az', /reklam göstərmir/], ['en', /does not show advertising/], ['ru', /не показывает рекламу/]]) assert.match(Object.values(TEXT.terms[l]).join(' '), re, l);
+    const hosts = new Set([...rd('index.html').matchAll(/<script[^>]+\bsrc="(https?:\/\/[^"\/]+)/g)].map(m => m[1]));
+    assert.deepEqual([...hosts].sort(), ['https://cdn.jsdelivr.net', 'https://www.gstatic.com']);
   });
 
   // ───────── Part B: jsdom behaviour ─────────
@@ -140,9 +139,9 @@ function loadLegal(page, { ls = {}, search = '' } = {}) {
       const seq = {};
       for (const l of ['az', 'en', 'ru', 'az']) { sel.value = l; sel.dispatchEvent(new w.Event('change', { bubbles: true })); seq[l] = snap(); assert.equal(seq[l].lang, l); assert.equal(w.localStorage.getItem('mu_lang'), l); assert.equal(seq[l].h1, TEXT[page][l].title); assert.equal(seq[l].title, TEXT[page][l].title + ' — Music Universe'); assert.equal(seq[l].date, TEXT.common[l].updated); assert.equal(seq[l].desc, TEXT[page][l].metaDesc); }
       assert.notEqual(seq.en.body, seq.az.body); assert.notEqual(seq.ru.body, seq.en.body);
-      assert.ok(!/[\u0400-\u04FF]/.test(seq.en.body.replace(/\[TODO[^\]]*\]/g, '')), 'Cyrillic left in en');
-      assert.ok(!/[əöüğışçƏÖÜĞİŞÇ]/.test(seq.en.body.replace(/\[TODO[^\]]*\]/g, '').replace(/Music Universe/g, '')), 'Azerbaijani letters left in en: ' + (seq.en.body.match(/.{0,25}[əöüğışçƏÖÜĞİŞÇ].{0,25}/) || [''])[0]);
-      assert.ok(!/[əğış]/.test(seq.ru.body.replace(/\[TODO[^\]]*\]/g, '')), 'Azerbaijani letters in ru');
+      assert.ok(!/[\u0400-\u04FF]/.test(seq.en.body), 'Cyrillic left in en');
+      assert.ok(!/[əöüğışçƏÖÜĞİŞÇ]/.test(seq.en.body.replace(/Music Universe/g, '')), 'Azerbaijani letters left in en: ' + (seq.en.body.match(/.{0,25}[əöüğışçƏÖÜĞİŞÇ].{0,25}/) || [''])[0]);
+      assert.ok(!/[əğış]/.test(seq.ru.body), 'Azerbaijani letters in ru');
       assert.equal(seq.az.body, snapBase(page));   // az → en → ru → az returns to exactly the original text
       assert.notEqual(seq.en.aria, seq.ru.aria);
       w.close();

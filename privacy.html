@@ -22,7 +22,6 @@ a{color:#1ed760;text-decoration:none}
 a:hover{text-decoration:underline}
 .box{background:#0e1521;border:1px solid rgba(100,140,255,.1);border-radius:12px;padding:20px 24px;margin:20px 0}
 .box p{margin:0}
-.todo{background:rgba(255,193,7,.14);color:#ffd666;border-radius:4px;padding:0 4px}
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid rgba(100,140,255,.1);font-size:.82rem;color:#7b90b5}
 .foot a{color:#7b90b5;text-decoration:underline}
 .lang{margin-left:auto;display:flex;align-items:center;gap:7px;color:#7b90b5;font-size:.8rem}
@@ -34,7 +33,7 @@ a:hover{text-decoration:underline}
 <main class="wrap"><h1 data-i18n="title">Məxfilik Siyasəti</h1><p class="date" data-i18n="updated">Son yenilənmə: Dekabr 2026</p>
 <div class="box"><p data-i18n="intro">Bu səhifə Music Universe-in hansı məlumatları harada saxladığını, kimin görə bildiyini və bu məlumatlara necə nəzarət edə biləcəyinizi izah edir. Qısası: tətbiqin özündə analitika və reklam kukiləri yoxdur; hesabsız istifadədə əsas məlumatlar yalnız cihazınızda qalır; daxil olduqda bəzi məlumatlar Google Firebase-də saxlanır.</p></div>
 <h2 data-i18n="h1">1. Kim məlumatları idarə edir</h2>
-<p data-i18n="p1">Operator: <span class="todo">[TODO-OPERATOR: operatorun adı / hüquqi şəxs]</span>. Poçt ünvanı: <span class="todo">[TODO-ADDRESS: poçt ünvanı]</span>. Əlaqə: <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a>.</p>
+<p data-i18n="p1">Music Universe-in sahibi və məlumatların idarəçisi tətbiqin müəllifidir. Məlumatlarla bağlı bütün müraciətlər üçün: <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a>.</p>
 <h2 data-i18n="h2">2. Yalnız cihazınızda saxlanan məlumatlar</h2>
 <p data-i18n="p2">Bu məlumatlar brauzerinizin yaddaşındadır və Music Universe serverlərinə göndərilmir (aşağıda göstərilən istisnalar xaric):</p>
 <ul>
@@ -71,11 +70,10 @@ a:hover{text-decoration:underline}
 <ul>
 <li data-i18n="li61">Google / Firebase: giriş (Authentication) və Realtime Database. Google profil şəkliniz Google-un serverlərindən yüklənir.</li>
 <li data-i18n="li62">YouTube: yerləşdirilmiş IFrame pleyeri (YouTube öz kuki və yaddaşından istifadə edə bilər), şəkillər (i.ytimg.com, img.youtube.com), serverdən Data API / oEmbed sorğuları. Məlumatlara <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Məxfilik Siyasəti</a> şamil olunur.</li>
-<li data-i18n="li63">Vercel: tətbiqi yerləşdirir və serverless funksiyaları işlədir. Hər sorğu üçün IP ünvanı və sorğu qeydləri texniki olaraq Vercel-də emal oluna bilər; saxlanma müddəti: <span class="todo">[TODO-LOGS: Vercel sorğu qeydlərinin saxlanma müddəti]</span>.</li>
+<li data-i18n="li63">Vercel: tətbiqi yerləşdirir və serverless funksiyaları işlədir. Hər sorğu üçün IP ünvanı və sorğu qeydləri texniki olaraq Vercel-də emal oluna bilər; saxlanma müddəti Vercel-in öz qaydalarına tabedir.</li>
 <li data-i18n="li64">LRCLIB (lrclib.net): mahnı sözləri. Sözlər üçün mahnının adı, ifaçısı və müddəti serverimiz vasitəsilə LRCLIB-ə göndərilir.</li>
 <li data-i18n="li65">RapidAPI üzərindəki “youtube-mp36” çevirmə xidməti: “Endir” funksiyasında yalnız videonun ID-si göndərilir.</li>
 <li data-i18n="li66">Google Fonts (fonts.googleapis.com, fonts.gstatic.com) şriftləri, jsDelivr (Dexie kitabxanası) və gstatic.com (Firebase SDK) skriptləri: yüklənərkən brauzerinizin IP ünvanı həmin xidmətlərə görünür.</li>
-<li data-i18n="li67">millinet.az: tətbiq üçüncü tərəfin banner skriptini yükləyir. Onun hansı məlumatı topladığı və reklam göstərib-göstərmədiyi barədə: <span class="todo">[TODO-MILLINET: millinet.az skriptinin hansı məlumatı topladığını və reklam göstərib-göstərmədiyini təsdiqləyin]</span>.</li>
 </ul>
 <p data-i18n="p6b">Serverimizin API-ləri (/api/search, /api/related, /api/lyrics, /api/yt-meta, /api/yt-playlist, /api/dl) yalnız sorğunu yerinə yetirmək üçün lazım olan parametrləri (axtarış sözü və region, video / pleylist ID-si, mahnı adı və ifaçı) üçüncü tərəfə ötürür və istifadəçi hesabı məlumatı göndərmir. Ayrıca, yalnız administrator üçün olan funksiya (/api/admin-vip) giriş token-ini yoxlayır.</p>
 <h2 data-i18n="h7">7. Yeni funksiyalar və məlumat</h2>
@@ -86,7 +84,7 @@ a:hover{text-decoration:underline}
 <li data-i18n="li74">Wrapped və video eksportu: hesabat cihazdakı dinləmə qeydlərindən brauzerdə hazırlanır; şəkil / video brauzerdə yaradılır (üz qabığı şəkilləri YouTube-dan yüklənir), melodiya Web Audio ilə sintez olunur və nəticə heç bir serverə yüklənmir. Onu harada paylaşacağınızı siz seçirsiniz.</li>
 </ul>
 <h2 data-i18n="h8">8. Kuki və oxşar texnologiyalar</h2>
-<p data-i18n="p8">Tətbiqin öz kodu kuki yazmır və analitika / izləmə alətlərindən (məsələn Google Analytics) istifadə etmir. Brauzer yaddaşından (localStorage, IndexedDB, keş) yuxarıda sadalanan məqsədlər üçün istifadə edirik. Google / Firebase, YouTube və millinet.az öz kukilərindən və ya yaddaşından istifadə edə bilər.</p>
+<p data-i18n="p8">Tətbiqin öz kodu kuki yazmır və analitika / izləmə alətlərindən (məsələn Google Analytics) istifadə etmir. Brauzer yaddaşından (localStorage, IndexedDB, keş) yuxarıda sadalanan məqsədlər üçün istifadə edirik. Google / Firebase və YouTube öz kukilərindən və ya yaddaşından istifadə edə bilər.</p>
 <h2 data-i18n="h9">9. Hüquqlarınız</h2>
 <p data-i18n="p9">Tətbiqdəki “Məlumatlarım” bölməsində (Parametrlər → Məlumatlarım) bunları edə bilərsiniz:</p>
 <ul>
@@ -97,15 +95,15 @@ a:hover{text-decoration:underline}
 </ul>
 <p data-i18n="p9b">Bu üsullar sizə kifayət etmirsə, <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a> ünvanına yazın. Yaşadığınız ölkənin qanunvericiliyi əlavə hüquqlar verə bilər (məsələn, nəzarət orqanına şikayət).</p>
 <h2 data-i18n="h10">10. Saxlama müddəti</h2>
-<p data-i18n="p10">Cihazdakı məlumat siz silənə (və ya brauzer yaddaşı təmizlənənə) qədər qalır; dinləmə tarixçəsi son 50 mahnı ilə məhdudlaşır. Tətbiqin kodunda Firebase-dəki məlumatlar üçün avtomatik silinmə müddəti yoxdur: məlumat siz silənə (hesabı silməklə) qədər saxlanır. Vercel qeydlərinin müddəti Vercel-in qaydalarına tabedir (<span class="todo">[TODO-LOGS: Vercel sorğu qeydlərinin saxlanma müddəti]</span>).</p>
+<p data-i18n="p10">Cihazdakı məlumat siz silənə (və ya brauzer yaddaşı təmizlənənə) qədər qalır; dinləmə tarixçəsi son 50 mahnı ilə məhdudlaşır. Tətbiqin kodunda Firebase-dəki məlumatlar üçün avtomatik silinmə müddəti yoxdur: məlumat siz silənə (hesabı silməklə) qədər saxlanır. Vercel qeydlərinin müddəti Vercel-in öz qaydalarına tabedir.</p>
 <h2 data-i18n="h11">11. Uşaqlar</h2>
 <p data-i18n="p11">Xidmət 13 yaşdan kiçik uşaqlar üçün nəzərdə tutulmayıb və biz onların məlumatını bilərəkdən toplamırıq. Uşağınızın hesab yaratdığını düşünürsünüzsə, <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a> ünvanına yazın, hesabı sileriz.</p>
 <h2 data-i18n="h12">12. Təhlükəsizlik</h2>
 <p data-i18n="p12">Bağlantılar HTTPS ilə qorunur, giriş Google / Firebase Authentication vasitəsilə aparılır və verilənlər bazasına girişi Firebase qaydaları məhdudlaşdırır. Heç bir sistem tam təhlükəsiz deyil; məlumatın tam qorunacağına zəmanət verə bilmərik. Zəiflik tapsanız <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a> ünvanına yazın.</p>
 <h2 data-i18n="h13">13. Məlumatın başqa ölkələrə ötürülməsi</h2>
-<p data-i18n="p13">Google / Firebase, Vercel, YouTube, RapidAPI və digər üçüncü tərəflər məlumatı Azərbaycandan kənarda emal edə bilər. Dəqiq region: <span class="todo">[TODO-REGION: Firebase verilənlər bazasının və Vercel funksiyalarının region(lar)ını təsdiqləyin]</span>.</p>
+<p data-i18n="p13">Google / Firebase, Vercel, YouTube, RapidAPI və digər üçüncü tərəflər məlumatı Azərbaycandan kənarda emal edə bilər.</p>
 <h2 data-i18n="h14">14. Dəyişikliklər</h2>
 <p data-i18n="p14">Bu siyasəti yeniləyə bilərik. Yenilənmə tarixi səhifənin yuxarısındadır; əhəmiyyətli dəyişikliklər barədə tətbiqdə bildiriş verməyə çalışacağıq.</p>
 <h2 data-i18n="h15">15. Əlaqə</h2>
-<p data-i18n="contact">Məxfilik ilə bağlı suallar: <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a>. Operator: <span class="todo">[TODO-OPERATOR: operatorun adı / hüquqi şəxs]</span>. Ünvan: <span class="todo">[TODO-ADDRESS: poçt ünvanı]</span>.</p>
+<p data-i18n="contact">Məxfilik ilə bağlı suallar: <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a>.</p>
 <div class="foot"><a href="/"> ← Music Universe</a> · <a href="/terms" data-i18n="terms">İstifadə Şərtləri</a> · <a href="/copyright" data-i18n="copyright">Müəllif Hüquqları</a></div></main></body></html>

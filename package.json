@@ -15,7 +15,8 @@
     "test:nav": "node scripts/test-playback-nav.js",
     "test:legal": "node scripts/test-legal.js",
     "test:i18n": "node scripts/test-i18n-dom.js",
-    "test": "npm run test:radio && npm run test:nav && npm run test:legal && npm run test:i18n"
+    "test": "npm run test:radio && npm run test:nav && npm run test:friends && npm run test:legal && npm run test:i18n",
+    "test:friends": "node scripts/test-friends.js"
   },
   "devDependencies": {
     "acorn": "^8.19.2",

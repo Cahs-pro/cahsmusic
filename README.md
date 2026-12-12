@@ -4,7 +4,7 @@ Music Universe is a free web app (PWA) for listening to music, building playlist
 
 Live: <https://cahsmusic.vercel.app>
 
-> The legal pages (`/terms`, `/privacy`, `/copyright`) are drafts generated from the code and the Firebase rules. They are **not legal advice** and must be reviewed by a lawyer. Several facts are marked `[TODO-…]` in them (see [Legal pages](#legal-pages)).
+> The legal pages (`/terms`, `/privacy`, `/copyright`) are generated from the code and the Firebase rules. They are **not legal advice** and should be reviewed by a lawyer before you rely on them (see [Legal pages](#legal-pages)).
 
 ## Contents
 
@@ -34,7 +34,7 @@ Live: <https://cahsmusic.vercel.app>
 | Backup | Export and import playlists, likes and settings as a JSON file. |
 | Lyrics | Synced lyrics from LRCLIB (`/api/lyrics`). |
 | Accounts | Google sign-in through Firebase Authentication. Not required for basic playback. |
-| Social | Friends and requests, notifications, direct messages, profiles with statistics and badges, weekly leaderboard, personal weekly report. |
+| Social | Friends and requests, notifications, direct messages, profiles with statistics and badges, weekly leaderboard, personal weekly report. The friends list shows every friend (online first, then A–Z, with a search box for long lists); the leaderboard and the "send song" picker include all of them. |
 | Sharing | Send a song to a friend in chat, share a "moment" (song + second), share links, share card, PWA share target (a link shared from YouTube opens in the app). |
 | Blend | Builds a joint playlist from your listening statistics and a friend's (not available if the friend hides statistics). |
 | YouTube import | Imports a public YouTube playlist (`/api/yt-playlist`, up to 200 songs) as a local playlist. |
@@ -233,7 +233,7 @@ Add a new text:
 Add a new language (for example `tr`):
 
 1. Add a `tr` table next to `az` / `en` / `ru` in `TX` and in every module table; add the language to the selector in `index.html` (`#ldrop` and the hamburger menu) and to the `LANG` validation.
-2. Add `tr` to `scripts/legal/*.js`, to `MONTHS`, `UPDATED_LABEL`, `NAV` and `TODO` in `scripts/legal/common.js` and to `LANGS` and `DESC` in `scripts/build-legal.js`; run `node scripts/build-legal.js`.
+2. Add `tr` to `scripts/legal/*.js`, to `MONTHS`, `UPDATED_LABEL` and `NAV` in `scripts/legal/common.js` and to `LANGS` and `DESC` in `scripts/build-legal.js`; run `node scripts/build-legal.js`.
 3. Add `tr` to `LANGS` in `scripts/check-i18n.js`, `scripts/test-i18n-dom.js` and `scripts/test-legal.js`.
 4. Extend the locale maps (`og:locale` in `applyLang()`, `locale()` in `music-universe-2026.js`).
 
@@ -243,7 +243,7 @@ Add a new language (for example `tr`):
 
 | File | Content |
 | --- | --- |
-| `scripts/legal/common.js` | "Last updated" date (one value for all languages), contact e-mail, `[TODO-…]` placeholders |
+| `scripts/legal/common.js` | "Last updated" date (one value for all languages), contact e-mail |
 | `scripts/legal/terms.js`, `privacy.js`, `copyright.js` | Page text in `az` / `en` / `ru` |
 
 ```bash
@@ -251,17 +251,18 @@ node scripts/build-legal.js          # regenerate
 node scripts/build-legal.js --check  # exit 1 when generated files are out of date (part of npm run check)
 ```
 
-Open items appear on the pages as `[TODO-OPERATOR]`, `[TODO-ADDRESS]`, `[TODO-REGION]`, `[TODO-LOGS]` and `[TODO-MILLINET]`. The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fails when they differ. Update the date in `common.js` whenever the text changes.
+The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fails when they differ. Update the date in `common.js` whenever the text changes. The pages contain no placeholders: if you add facts such as a company name or postal address, add them to the three source files and rebuild.
 
 ## Tests and checks
 
 | Command | What it does |
 | --- | --- |
 | `npm run check` | Syntax of all JS, JSON validity, unique HTML ids, service-worker shell paths and version, Vercel rewrites, API guards, i18n tables (`scripts/check-i18n.js`) and legal pages in sync (`build-legal --check`). |
-| `npm test` | Runs the four suites below. |
+| `npm test` | Runs all suites below. |
 | `npm run test:radio` | Radio / related-song logic. |
 | `npm run test:nav` | Previous / Play / Next buttons: disabled state, shortcuts, Media Session, immediate enabling (jsdom, fake YouTube player). |
-| `npm run test:legal` | Legal pages: generated files in sync, three languages, one date, TODO inventory, facts versus code and rules, instant language switch, `storage` event, links from the app. |
+| `npm run test:friends` | Friends list: every friend visible (no inner scroll box, profile without `uid`, unreadable profile), online-first sorting, filter box, no duplicate listeners, leaderboard and send picker include everyone. |
+| `npm run test:legal` | Legal pages: generated files in sync, three languages, one date, no placeholders, facts versus code and rules, instant language switch, `storage` event, links from the app. |
 | `npm run test:i18n` | Live language switching (az → en → ru → az) over 33 UI scenarios (pages, open modals, dialogs, chat, player) compared with a fresh load in each language; mixed-script detection; head metadata; locale-aware times; API codes. Takes about one minute. |
 
 `npm run check` reports one failure when `firebase-config.js` is present in the working tree: *External Firebase file must remain separate*. This is expected because the file is supplied separately.
@@ -276,7 +277,7 @@ The tests run in jsdom with an in-memory Firebase and IndexedDB. They do not rep
 - Messages are not end-to-end encrypted.
 - `api/dl.js` answers only requests from the app's own origin and never stores audio; downloaded copies stay in the user's browser. Keep this feature consistent with YouTube's terms and local copyright law.
 - `api/admin-vip.js` verifies a Firebase ID token and a fixed administrator UID before changing VIP fields; the rules stop users from changing their own VIP fields.
-- The app's own code sets no cookies and has no analytics. YouTube, Google / Firebase and the `millinet.az` script loaded by `index.html` may use their own storage.
+- The app's own code sets no cookies, has no analytics and loads no advertising scripts (`test:legal` checks the external script hosts). YouTube and Google / Firebase may use their own storage.
 - Never commit `RAPIDAPI_KEY`, `YT_API_KEY` or `FIREBASE_SERVICE_ACCOUNT`; set them as Vercel environment variables.
 - Report vulnerabilities to the contact e-mail shown in the Privacy Policy.
 
@@ -292,6 +293,6 @@ The tests run in jsdom with an in-memory Firebase and IndexedDB. They do not rep
 
 ## License
 
-TODO: add a license (for example MIT) before publishing. Until a license file exists, all rights are reserved by the author.
+No license file is included, so all rights are reserved by the author. Add a `LICENSE` file if you want to open-source the project.
 
 Music and video content belongs to its rights holders; Music Universe does not host music files.

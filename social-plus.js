@@ -142,7 +142,7 @@
 .mu-sp-fr{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1.5px solid var(--bd);border-radius:12px;cursor:pointer;background:var(--c1)}
 .mu-sp-fr input{accent-color:var(--g);width:16px;height:16px}
 .mu-sp-fr img,.mu-sp-fr .ph{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:var(--c3);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem}
-.mu-sp-frs{display:grid;gap:6px;max-height:150px;overflow-y:auto;margin-bottom:10px}
+.mu-sp-frs{display:grid;gap:6px;margin-bottom:10px}   /* bütün dostlar görünür; pəncərənin özü sürüşür */
 .mu-sp-chk{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--t2);margin:8px 0;cursor:pointer}.mu-sp-chk input{accent-color:var(--g)}
 .mu-sp-stat{font-size:.75rem;color:var(--t3);margin:-6px 0 10px}
 .mu-sp-bl{max-height:260px;overflow-y:auto;display:grid;gap:6px;margin-bottom:12px}

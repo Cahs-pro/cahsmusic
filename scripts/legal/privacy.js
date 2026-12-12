@@ -9,9 +9,9 @@ module.exports = {
     }],
     ['h2', 'h1', { az: '1. Kim məlumatları idarə edir', en: '1. Who controls the data', ru: '1. Кто управляет данными' }],
     ['p', 'p1', {
-      az: 'Operator: {OPERATOR}. Poçt ünvanı: {ADDRESS}. Əlaqə: {MAIL}.',
-      en: 'Operator: {OPERATOR}. Postal address: {ADDRESS}. Contact: {MAIL}.',
-      ru: 'Оператор: {OPERATOR}. Почтовый адрес: {ADDRESS}. Контакт: {MAIL}.'
+      az: 'Music Universe-in sahibi və məlumatların idarəçisi tətbiqin müəllifidir. Məlumatlarla bağlı bütün müraciətlər üçün: {MAIL}.',
+      en: 'Music Universe is operated by its author, who is the controller of the data. For any request about your data: {MAIL}.',
+      ru: 'Music Universe управляется своим автором, который является оператором данных. По любым вопросам о ваших данных: {MAIL}.'
     }],
 
     ['h2', 'h2', { az: '2. Yalnız cihazınızda saxlanan məlumatlar', en: '2. Data stored only on your device', ru: '2. Данные, которые хранятся только на вашем устройстве' }],
@@ -67,11 +67,10 @@ module.exports = {
     ['h2', 'h6', { az: '6. Üçüncü tərəflər və serverlər', en: '6. Third parties and servers', ru: '6. Третьи стороны и серверы' }],
     ['li', 'li61', { az: 'Google / Firebase: giriş (Authentication) və Realtime Database. Google profil şəkliniz Google-un serverlərindən yüklənir.', en: 'Google / Firebase: sign-in (Authentication) and Realtime Database. Your Google profile photo is loaded from Google’s servers.', ru: 'Google / Firebase: вход (Authentication) и Realtime Database. Фото вашего профиля Google загружается с серверов Google.' }],
     ['li', 'li62', { az: 'YouTube: yerləşdirilmiş IFrame pleyeri (YouTube öz kuki və yaddaşından istifadə edə bilər), şəkillər (i.ytimg.com, img.youtube.com), serverdən Data API / oEmbed sorğuları. Məlumatlara <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Məxfilik Siyasəti</a> şamil olunur.', en: 'YouTube: the embedded IFrame player (YouTube may use its own cookies and storage), thumbnails (i.ytimg.com, img.youtube.com), Data API / oEmbed requests made from the server. Data is covered by the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>.', ru: 'YouTube: встроенный IFrame-плеер (YouTube может использовать собственные cookie и хранилище), обложки (i.ytimg.com, img.youtube.com), запросы к Data API / oEmbed с сервера. На данные распространяется <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности Google</a>.' }],
-    ['li', 'li63', { az: 'Vercel: tətbiqi yerləşdirir və serverless funksiyaları işlədir. Hər sorğu üçün IP ünvanı və sorğu qeydləri texniki olaraq Vercel-də emal oluna bilər; saxlanma müddəti: {LOGS}.', en: 'Vercel: hosts the app and runs the serverless functions. For every request, the IP address and request logs may be processed by Vercel; retention period: {LOGS}.', ru: 'Vercel: размещает приложение и запускает serverless-функции. Для каждого запроса IP-адрес и журналы запросов технически могут обрабатываться Vercel; срок хранения: {LOGS}.' }],
+    ['li', 'li63', { az: 'Vercel: tətbiqi yerləşdirir və serverless funksiyaları işlədir. Hər sorğu üçün IP ünvanı və sorğu qeydləri texniki olaraq Vercel-də emal oluna bilər; saxlanma müddəti Vercel-in öz qaydalarına tabedir.', en: 'Vercel: hosts the app and runs the serverless functions. For every request, the IP address and request logs may be processed by Vercel; the retention period follows Vercel’s own rules.', ru: 'Vercel: размещает приложение и запускает serverless-функции. Для каждого запроса IP-адрес и журналы запросов технически могут обрабатываться Vercel; срок хранения определяется правилами Vercel.' }],
     ['li', 'li64', { az: 'LRCLIB (lrclib.net): mahnı sözləri. Sözlər üçün mahnının adı, ifaçısı və müddəti serverimiz vasitəsilə LRCLIB-ə göndərilir.', en: 'LRCLIB (lrclib.net): lyrics. The song title, artist and duration are sent to LRCLIB through our server.', ru: 'LRCLIB (lrclib.net): тексты песен. Название, исполнитель и длительность песни передаются в LRCLIB через наш сервер.' }],
     ['li', 'li65', { az: 'RapidAPI üzərindəki “youtube-mp36” çevirmə xidməti: “Endir” funksiyasında yalnız videonun ID-si göndərilir.', en: 'The “youtube-mp36” conversion service on RapidAPI: only the video ID is sent when you use “Download”.', ru: 'Сервис конвертации «youtube-mp36» на RapidAPI: при использовании «Скачать» передаётся только ID видео.' }],
     ['li', 'li66', { az: 'Google Fonts (fonts.googleapis.com, fonts.gstatic.com) şriftləri, jsDelivr (Dexie kitabxanası) və gstatic.com (Firebase SDK) skriptləri: yüklənərkən brauzerinizin IP ünvanı həmin xidmətlərə görünür.', en: 'Google Fonts (fonts.googleapis.com, fonts.gstatic.com) fonts, jsDelivr (Dexie library) and gstatic.com (Firebase SDK) scripts: when they load, your browser’s IP address is visible to those services.', ru: 'Шрифты Google Fonts (fonts.googleapis.com, fonts.gstatic.com), скрипты jsDelivr (библиотека Dexie) и gstatic.com (Firebase SDK): при загрузке IP-адрес вашего браузера виден этим сервисам.' }],
-    ['li', 'li67', { az: 'millinet.az: tətbiq üçüncü tərəfin banner skriptini yükləyir. Onun hansı məlumatı topladığı və reklam göstərib-göstərmədiyi barədə: {MILLINET}.', en: 'millinet.az: the app loads a third-party banner script. What data it collects and whether it shows ads: {MILLINET}.', ru: 'millinet.az: приложение загружает сторонний баннерный скрипт. Какие данные он собирает и показывает ли рекламу: {MILLINET}.' }],
     ['p', 'p6b', {
       az: 'Serverimizin API-ləri (/api/search, /api/related, /api/lyrics, /api/yt-meta, /api/yt-playlist, /api/dl) yalnız sorğunu yerinə yetirmək üçün lazım olan parametrləri (axtarış sözü və region, video / pleylist ID-si, mahnı adı və ifaçı) üçüncü tərəfə ötürür və istifadəçi hesabı məlumatı göndərmir. Ayrıca, yalnız administrator üçün olan funksiya (/api/admin-vip) giriş token-ini yoxlayır.',
       en: 'Our server APIs (/api/search, /api/related, /api/lyrics, /api/yt-meta, /api/yt-playlist, /api/dl) pass on to third parties only the parameters needed to fulfil the request (search text and region, video / playlist ID, song title and artist) and do not send account data. A separate administrator-only function (/api/admin-vip) verifies a sign-in token.',
@@ -86,9 +85,9 @@ module.exports = {
 
     ['h2', 'h8', { az: '8. Kuki və oxşar texnologiyalar', en: '8. Cookies and similar technologies', ru: '8. Cookie и аналогичные технологии' }],
     ['p', 'p8', {
-      az: 'Tətbiqin öz kodu kuki yazmır və analitika / izləmə alətlərindən (məsələn Google Analytics) istifadə etmir. Brauzer yaddaşından (localStorage, IndexedDB, keş) yuxarıda sadalanan məqsədlər üçün istifadə edirik. Google / Firebase, YouTube və millinet.az öz kukilərindən və ya yaddaşından istifadə edə bilər.',
-      en: 'The app’s own code does not set cookies and does not use analytics or tracking tools (such as Google Analytics). We use browser storage (localStorage, IndexedDB, cache) for the purposes listed above. Google / Firebase, YouTube and millinet.az may use their own cookies or storage.',
-      ru: 'Собственный код приложения не устанавливает cookie и не использует средства аналитики / отслеживания (например, Google Analytics). Хранилище браузера (localStorage, IndexedDB, кэш) мы используем для целей, перечисленных выше. Google / Firebase, YouTube и millinet.az могут использовать собственные cookie или хранилище.'
+      az: 'Tətbiqin öz kodu kuki yazmır və analitika / izləmə alətlərindən (məsələn Google Analytics) istifadə etmir. Brauzer yaddaşından (localStorage, IndexedDB, keş) yuxarıda sadalanan məqsədlər üçün istifadə edirik. Google / Firebase və YouTube öz kukilərindən və ya yaddaşından istifadə edə bilər.',
+      en: 'The app’s own code does not set cookies and does not use analytics or tracking tools (such as Google Analytics). We use browser storage (localStorage, IndexedDB, cache) for the purposes listed above. Google / Firebase and YouTube may use their own cookies or storage.',
+      ru: 'Собственный код приложения не устанавливает cookie и не использует средства аналитики / отслеживания (например, Google Analytics). Хранилище браузера (localStorage, IndexedDB, кэш) мы используем для целей, перечисленных выше. Google / Firebase и YouTube могут использовать собственные cookie или хранилище.'
     }],
 
     ['h2', 'h9', { az: '9. Hüquqlarınız', en: '9. Your rights', ru: '9. Ваши права' }],
@@ -109,9 +108,9 @@ module.exports = {
 
     ['h2', 'h10', { az: '10. Saxlama müddəti', en: '10. Retention', ru: '10. Сроки хранения' }],
     ['p', 'p10', {
-      az: 'Cihazdakı məlumat siz silənə (və ya brauzer yaddaşı təmizlənənə) qədər qalır; dinləmə tarixçəsi son 50 mahnı ilə məhdudlaşır. Tətbiqin kodunda Firebase-dəki məlumatlar üçün avtomatik silinmə müddəti yoxdur: məlumat siz silənə (hesabı silməklə) qədər saxlanır. Vercel qeydlərinin müddəti Vercel-in qaydalarına tabedir ({LOGS}).',
-      en: 'On-device data stays until you delete it (or the browser storage is cleared); listening history is limited to the last 50 songs. The app’s code has no automatic expiry for data in Firebase: it is kept until you delete it (by deleting your account). Vercel logs follow Vercel’s own retention rules ({LOGS}).',
-      ru: 'Данные на устройстве хранятся, пока вы их не удалите (или не очистите хранилище браузера); история прослушиваний ограничена последними 50 песнями. В коде приложения нет автоматического срока хранения для данных в Firebase: они хранятся, пока вы их не удалите (удалив аккаунт). Журналы Vercel подчиняются правилам Vercel ({LOGS}).'
+      az: 'Cihazdakı məlumat siz silənə (və ya brauzer yaddaşı təmizlənənə) qədər qalır; dinləmə tarixçəsi son 50 mahnı ilə məhdudlaşır. Tətbiqin kodunda Firebase-dəki məlumatlar üçün avtomatik silinmə müddəti yoxdur: məlumat siz silənə (hesabı silməklə) qədər saxlanır. Vercel qeydlərinin müddəti Vercel-in öz qaydalarına tabedir.',
+      en: 'On-device data stays until you delete it (or the browser storage is cleared); listening history is limited to the last 50 songs. The app’s code has no automatic expiry for data in Firebase: it is kept until you delete it (by deleting your account). Vercel logs follow Vercel’s own retention rules.',
+      ru: 'Данные на устройстве хранятся, пока вы их не удалите (или не очистите хранилище браузера); история прослушиваний ограничена последними 50 песнями. В коде приложения нет автоматического срока хранения для данных в Firebase: они хранятся, пока вы их не удалите (удалив аккаунт). Журналы Vercel подчиняются правилам Vercel.'
     }],
 
     ['h2', 'h11', { az: '11. Uşaqlar', en: '11. Children', ru: '11. Дети' }],
@@ -128,9 +127,9 @@ module.exports = {
     }],
     ['h2', 'h13', { az: '13. Məlumatın başqa ölkələrə ötürülməsi', en: '13. International transfers', ru: '13. Передача данных за границу' }],
     ['p', 'p13', {
-      az: 'Google / Firebase, Vercel, YouTube, RapidAPI və digər üçüncü tərəflər məlumatı Azərbaycandan kənarda emal edə bilər. Dəqiq region: {REGION}.',
-      en: 'Google / Firebase, Vercel, YouTube, RapidAPI and other third parties may process data outside Azerbaijan. Exact region: {REGION}.',
-      ru: 'Google / Firebase, Vercel, YouTube, RapidAPI и другие третьи стороны могут обрабатывать данные за пределами Азербайджана. Точный регион: {REGION}.'
+      az: 'Google / Firebase, Vercel, YouTube, RapidAPI və digər üçüncü tərəflər məlumatı Azərbaycandan kənarda emal edə bilər.',
+      en: 'Google / Firebase, Vercel, YouTube, RapidAPI and other third parties may process data outside Azerbaijan.',
+      ru: 'Google / Firebase, Vercel, YouTube, RapidAPI и другие третьи стороны могут обрабатывать данные за пределами Азербайджана.'
     }],
     ['h2', 'h14', { az: '14. Dəyişikliklər', en: '14. Changes', ru: '14. Изменения' }],
     ['p', 'p14', {
@@ -140,9 +139,9 @@ module.exports = {
     }],
     ['h2', 'h15', { az: '15. Əlaqə', en: '15. Contact', ru: '15. Контакты' }],
     ['p', 'contact', {
-      az: 'Məxfilik ilə bağlı suallar: {MAIL}. Operator: {OPERATOR}. Ünvan: {ADDRESS}.',
-      en: 'Privacy questions: {MAIL}. Operator: {OPERATOR}. Address: {ADDRESS}.',
-      ru: 'Вопросы о конфиденциальности: {MAIL}. Оператор: {OPERATOR}. Адрес: {ADDRESS}.'
+      az: 'Məxfilik ilə bağlı suallar: {MAIL}.',
+      en: 'Privacy questions: {MAIL}.',
+      ru: 'Вопросы о конфиденциальности: {MAIL}.'
     }]
   ]
 };

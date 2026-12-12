@@ -19,10 +19,9 @@ const DESC = {
 
 const updated = l => `${C.UPDATED_LABEL[l]}: ${C.MONTHS[l][C.UPDATED.month - 1]} ${C.UPDATED.year}`;
 function tokens(str, l) {
-  return str.replace(/\{(MAIL|OPERATOR|ADDRESS|REGION|LOGS|MILLINET|TERMS|PRIVACY|COPYRIGHT)\}/g, (m, k) => {
+  return str.replace(/\{(MAIL|TERMS|PRIVACY|COPYRIGHT)\}/g, (m, k) => {
     if (k === 'MAIL') return `<a href="mailto:${C.EMAIL}">${C.EMAIL}</a>`;
-    if (['TERMS', 'PRIVACY', 'COPYRIGHT'].includes(k)) return `<a href="/${k.toLowerCase()}">${C.NAV[l][k.toLowerCase()]}</a>`;
-    return `<span class="todo">[TODO-${k}: ${C.TODO[k][l]}]</span>`;
+    return `<a href="/${k.toLowerCase()}">${C.NAV[l][k.toLowerCase()]}</a>`;
   });
 }
 
@@ -55,7 +54,6 @@ a{color:#1ed760;text-decoration:none}
 a:hover{text-decoration:underline}
 .box{background:#0e1521;border:1px solid rgba(100,140,255,.1);border-radius:12px;padding:20px 24px;margin:20px 0}
 .box p{margin:0}
-.todo{background:rgba(255,193,7,.14);color:#ffd666;border-radius:4px;padding:0 4px}
 .foot{margin-top:40px;padding-top:18px;border-top:1px solid rgba(100,140,255,.1);font-size:.82rem;color:#7b90b5}
 .foot a{color:#7b90b5;text-decoration:underline}
 .lang{margin-left:auto;display:flex;align-items:center;gap:7px;color:#7b90b5;font-size:.8rem}

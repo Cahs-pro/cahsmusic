@@ -348,8 +348,9 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
 .frform input:focus{border-color:var(--g)}.frform input::placeholder{color:var(--t3)}
 .fradd{height:37px;padding:0 14px;border-radius:50px;background:var(--g);color:#000;font-size:.76rem;font-weight:700;white-space:nowrap;transition:background .17s;flex-shrink:0}
 .fradd:hover{background:var(--g2)}
-.frlist,.rqlist{display:flex;flex-direction:column;gap:5px;max-height:280px;overflow-y:auto}
-@media(min-width:820px){.frlist,.rqlist{max-height:360px}}
+.frlist,.rqlist{display:flex;flex-direction:column;gap:5px}   /* bütün dostlar görünür: daxili scroll qutusu yoxdur, səhifə özü sürüşür */
+.frfilter{width:100%;height:34px;padding:0 13px;background:var(--c2);border:1.5px solid var(--bd2);border-radius:50px;color:var(--tx);font-size:.76rem;outline:none}
+.frfilter:focus{border-color:var(--g)}.frfilter::placeholder{color:var(--t3)}
 .frrow{display:flex;align-items:center;gap:9px;background:var(--c1);border:1.5px solid var(--bd);border-radius:12px;padding:9px 11px;cursor:pointer;transition:all .17s}
 .frrow:hover{border-color:var(--g);background:var(--c2)}.frrow.on{border-color:var(--g);background:var(--gd)}
 .frav{width:35px;height:35px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--c3)}
@@ -1043,6 +1044,7 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
             <input id="fr-inp" type="email"/>
             <button class="fradd" id="fr-add"><span id="add-lbl">Əlavə et</span></button>
           </div>
+          <input class="frfilter" id="fr-filter" type="search" autocomplete="off" style="display:none"/>
           <div class="frlist" id="fr-list"></div>
         </div>
         <div id="rq-sec" style="display:none">
@@ -1427,6 +1429,9 @@ Object.assign(TX.ru,{"metaDesc": "Music Universe — бесплатное муз
 Object.assign(TX.az,{"metaTitle":"Music Universe — Musiqi Dünyası"});
 Object.assign(TX.en,{"metaTitle":"Music Universe — Music World"});
 Object.assign(TX.ru,{"metaTitle":"Music Universe — Мир музыки"});
+Object.assign(TX.az,{"frFilter":"Dostlar arasında axtar...","noFriendsMatch":"Uyğun dost tapılmadı."});
+Object.assign(TX.en,{"frFilter":"Search your friends...","noFriendsMatch":"No matching friends."});
+Object.assign(TX.ru,{"frFilter":"Поиск среди друзей...","noFriendsMatch":"Подходящих друзей не найдено."});
 /* Server (api/*.js) xəta / bildiriş kodları → istifadəçinin dilində mətn. Server mətni yalnız ehtiyat (fallback) kimi qalır. */
 Object.assign(TX.az,{"api_method_not_allowed":"Yanlış sorğu metodu","api_bad_params":"Yanlış və ya çatışmayan parametrlər","api_forbidden":"Yalnız admin istifadə edə bilər","api_forbidden_origin":"Bu sorğu yalnız Music Universe saytından qəbul olunur","api_session_invalid":"Sessiya etibarsızdır. Yenidən giriş edin.","api_failed":"Əməliyyat alınmadı. Yenidən cəhd edin.","api_bad_id":"Yanlış video ID","api_no_key":"Server konfiqurasiyası tamamlanmayıb","api_not_found":"Tapılmadı və ya gizlidir","api_convert_failed":"Audio linki hazırlanmadı. Yenidən cəhd edin.","api_query_too_short":"Axtarış üçün ən azı 2 simvol daxil edin.","api_unavailable":"YouTube hazırda əlçatan deyil.","api_bad_list":"Pleylist linki düzgün deyil.","api_unsupported_list":"Avtomatik Mix və şəxsi siyahılar idxal edilə bilmir.","api_empty":"Pleylistdə oxunan mahnı tapılmadı (siyahı gizli ola bilər).","api_no_more_pages":"API açarı olmadan əlavə səhifələr mövcud deyil."});
 Object.assign(TX.en,{"api_method_not_allowed":"Unsupported request method","api_bad_params":"Missing or invalid parameters","api_forbidden":"Admin only","api_forbidden_origin":"Requests are only accepted from the Music Universe site","api_session_invalid":"Your session is invalid. Please sign in again.","api_failed":"The operation failed. Please try again.","api_bad_id":"Invalid video ID","api_no_key":"The server is not fully configured","api_not_found":"Not found or private","api_convert_failed":"Couldn’t prepare the audio link. Please try again.","api_query_too_short":"Enter at least 2 characters to search.","api_unavailable":"YouTube is currently unavailable.","api_bad_list":"The playlist link is not valid.","api_unsupported_list":"Auto-generated mixes and private lists can’t be imported.","api_empty":"No readable songs found in the playlist (it may be private).","api_no_more_pages":"More pages are not available without an API key."});
@@ -1763,7 +1768,7 @@ function applyLang(){
   s("pop-lbl","pop"); s("slbl","resfor"); s("sv-h","svh"); s("no-sv-p","nosv",true);
   s("pl-h","plh"); s("newpl-lbl","newpl");
   s("wall-h","wallh"); s("wall-p","wallp"); s("gsign-lbl","gsign");
-  s("tl-fr","fr"); s("tl-rq","rq"); s("add-lbl","add");
+  s("tl-fr","fr"); {const _n=Object.keys(S.friends||{}).length;if(_n){const _t=document.getElementById("tl-fr");if(_t)_t.textContent+=" ("+_n+")";}} s("tl-rq","rq"); s("add-lbl","add");
   s("auth-lbl", S.user ? "signout" : "signin");
   s("ham-auth-lbl", S.user ? "signout" : "gsign");
   s("echint","selhint");
@@ -2453,17 +2458,29 @@ function initFriends(){
   if(!FB||!fbD||!S.user)return;
   const uid=S.user.uid;clearCL();
   const fRef=fbD.ref(`friends/${uid}`);
-  fRef.on("value",async snap=>{
-    S.friends={};const p=[];
-    snap.forEach(ch=>p.push(fbD.ref(`users/${ch.key}`).get().then(u=>{if(u.exists())S.friends[ch.key]={...u.val()};})));
-    await Promise.all(p);
-    Object.keys(S.friends).forEach(fuid=>{
-      fbD.ref(`users/${fuid}/online`).on("value",v=>{if(S.friends[fuid])S.friends[fuid].online=v.val();renderFrList();});
-      fbD.ref(`users/${fuid}/nowPlaying`).on("value",v=>{if(S.friends[fuid])S.friends[fuid].nowPlaying=v.val();renderFrList();});
+  let frOff=[];   // dostların online / nowPlaying dinləyiciləri: hər yenilənmədə köhnələr söndürülür (təkrarlanmır)
+  let frTimer=null;const renderSoon=()=>{clearTimeout(frTimer);frTimer=setTimeout(renderFrList,30);};
+  S._frLoad=Promise.resolve();
+  fRef.on("value",snap=>{
+    frOff.forEach(f=>{try{f()}catch(_){}});frOff=[];
+    const keys=[];snap.forEach(ch=>{keys.push(ch.key);});
+    const next={};
+    const load=Promise.all(keys.map(k=>fbD.ref(`users/${k}`).get().then(u=>{
+      if(u.exists())next[k]={...u.val(),uid:k};     // profilin içində uid sahəsi olmasa da dost itmir
+    },()=>{next[k]={uid:k,name:"",photo:""};})));      // oxuma xətası dostu gizlətmir (adsız göstərilir)
+    S._frLoad=load.then(()=>{
+      S.friends=next;
+      Object.keys(next).forEach(fuid=>{
+        const o=fbD.ref(`users/${fuid}/online`),n=fbD.ref(`users/${fuid}/nowPlaying`);
+        const ho=v=>{if(S.friends[fuid])S.friends[fuid].online=v.val();renderSoon();};
+        const hn=v=>{if(S.friends[fuid])S.friends[fuid].nowPlaying=v.val();renderSoon();};
+        o.on("value",ho);n.on("value",hn);
+        frOff.push(()=>o.off("value",ho),()=>n.off("value",hn));
+      });
+      renderFrList();
     });
-    renderFrList();
   });
-  addCL(()=>fRef.off());
+  addCL(()=>{fRef.off();frOff.forEach(f=>{try{f()}catch(_){}});frOff=[];clearTimeout(frTimer);});
   const rRef=fbD.ref(`friendRequests/${uid}`);
   rRef.on("value",snap=>{
     const reqs=[];snap.forEach(ch=>reqs.push({key:ch.key,...ch.val()}));
@@ -2475,9 +2492,19 @@ function initFriends(){
 }
 
 function renderFrList(){
-  const list=document.getElementById("fr-list");if(!list)return;list.innerHTML="";
-  const friends=Object.values(S.friends);
-  if(!friends.length){list.innerHTML=`<p style="color:var(--t3);font-size:.79rem;padding:12px;text-align:center">${T("noFriends")}</p>`;return;}
+  const list=document.getElementById("fr-list");if(!list)return;
+  const all=Object.values(S.friends||{});
+  const tl=document.getElementById("tl-fr");if(tl)tl.textContent=T("fr")+(all.length?" ("+all.length+")":"");
+  const fi=document.getElementById("fr-filter");
+  if(fi){fi.style.display=all.length>8?"":"none";fi.placeholder=T("frFilter");if(all.length<=8&&fi.value)fi.value="";}
+  list.innerHTML="";
+  if(!all.length){list.innerHTML=`<p style="color:var(--t3);font-size:.79rem;padding:12px;text-align:center">${T("noFriends")}</p>`;return;}
+  const loc=({az:"az",en:"en",ru:"ru"})[LANG]||"az";
+  const nm=f=>(f.name||f.displayName||"").toString();
+  const q=(fi&&fi.value||"").trim().toLowerCase();
+  let friends=all.slice().sort((a,b)=>(b.online?1:0)-(a.online?1:0)||nm(a).localeCompare(nm(b),loc,{sensitivity:"base"}));   // əvvəl onlayn, sonra ada görə
+  if(q)friends=friends.filter(f=>(nm(f)+" "+(f.email||"")).toLowerCase().includes(q));
+  if(!friends.length){list.innerHTML=`<p style="color:var(--t3);font-size:.79rem;padding:12px;text-align:center">${T("noFriendsMatch")}</p>`;return;}
   friends.forEach(f=>{
     const row=document.createElement("div");row.className="frrow"+(S.chatUid===f.uid?" on":"");row.dataset.uid=f.uid;
     const np=f.nowPlaying;
@@ -2499,6 +2526,7 @@ function renderReqs(reqs){
   });
 }
 
+document.getElementById("fr-filter").addEventListener("input",()=>renderFrList());
 document.getElementById("fr-add").addEventListener("click", async()=>{
   if(!S.user){toast(T("signin"));return;}
   const email=document.getElementById("fr-inp").value.trim().toLowerCase();
@@ -3226,6 +3254,6 @@ function handleDeepLink(){
 <script src="/music-universe-2026.js"></script>
 <script src="/social-plus.js"></script>
 <script src="/playback-nav.js"></script>
-<!--MilliNet --> <script type="text/javascript" src="https://millinet.az/banner.js?id=612"></script>
+
 </body>
 </html>

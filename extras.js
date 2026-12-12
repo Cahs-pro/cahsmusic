@@ -534,7 +534,8 @@
       if (window.MU_MINUTES) { const r = await window.MU_MINUTES.range(weekStartMs(), null, { fresh: true }); if (r.plays > 0) { myPlays = r.plays; myMins = r.minutes; } }
     } catch (_) {}
     entries.push({ uid: me().uid, name: (me().displayName || "?") + " (" + L("you") + ")", photo: me().photoURL || "", plays: myPlays, mins: myMins, me: true });
-    // dostlar
+    // dostlar (siyahı hələ yüklənirsə gözlə — liderlikdə hamı olsun)
+    try { if (S._frLoad) await S._frLoad; } catch (_) {}
     const fuids = Object.keys(S.friends || {});
     const snaps = await Promise.all(fuids.map(f => fbD.ref(`users/${f}/weekPlays`).get().catch(() => null)));
     fuids.forEach((f, i) => {

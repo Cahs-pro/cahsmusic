@@ -52,9 +52,9 @@ module.exports = {
     }],
     ['h2', 'h5', { az: '7. Əlaqə', en: '7. Contact', ru: '7. Контакты' }],
     ['p', 'contact', {
-      az: 'Müraciətlər üçün: {MAIL}. Operator: {OPERATOR}. Ünvan: {ADDRESS}.',
-      en: 'For notices: {MAIL}. Operator: {OPERATOR}. Address: {ADDRESS}.',
-      ru: 'Для обращений: {MAIL}. Оператор: {OPERATOR}. Адрес: {ADDRESS}.'
+      az: 'Müraciətlər üçün: {MAIL}.',
+      en: 'For notices: {MAIL}.',
+      ru: 'Для обращений: {MAIL}.'
     }]
   ]
 };

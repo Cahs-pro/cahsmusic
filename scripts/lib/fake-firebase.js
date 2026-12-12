@@ -2,7 +2,7 @@
 /* Minimal in-memory Firebase (compat API subset) for jsdom tests: auth with a signed-in user + a Realtime Database
    with ref().on/once/get/set/update/push/remove/transaction/orderByChild/limitToLast/equalTo/onDisconnect.
    NOT a rules engine — it only lets the UI run signed-in code paths offline. */
-function install(win, { user, seed } = {}) {
+function install(win, { user, seed, failGet = [] } = {}) {
   const root = JSON.parse(JSON.stringify(seed || {}));
   const listeners = [];
   const seg = p => String(p || '').split('/').filter(Boolean);
@@ -21,7 +21,7 @@ function install(win, { user, seed } = {}) {
     };
     return s;
   };
-  const notify = () => listeners.slice().forEach(l => { try { l(); } catch (_) {} });
+  const notify = () => listeners.slice().forEach(l => { try { l.run(); } catch (_) {} });
   let pushN = 0;
   function ref(path, q = {}) {
     const r = {
@@ -38,9 +38,10 @@ function install(win, { user, seed } = {}) {
         }
         return v;
       },
-      once: async () => snap(path, r._val()), get: async () => snap(path, r._val()),
-      on(ev, cb) { const run = () => cb(snap(path, r._val())); listeners.push(run); Promise.resolve().then(run); return cb; },
-      off() {},
+      once: async () => snap(path, r._val()),
+      get: async () => { if (failGet.some(p => path === p || path.startsWith(p + '/'))) throw new Error('fake read failure: ' + path); return snap(path, r._val()); },
+      on(ev, cb) { const run = () => cb(snap(path, r._val())); listeners.push({ path, cb, run }); Promise.resolve().then(run); return cb; },
+      off(ev, cb) { for (let i = listeners.length - 1; i >= 0; i--) if (listeners[i].path === path && (!cb || listeners[i].cb === cb)) listeners.splice(i, 1); },
       set: async v => { setAt(path, v); notify(); }, update: async v => { for (const [k, x] of Object.entries(v || {})) setAt(path + '/' + k, x); notify(); },
       remove: async () => { setAt(path, null); notify(); },
       push(v) { const id = '-fk' + (++pushN); const c = ref(path + '/' + id); const p = v === undefined ? Promise.resolve() : c.set(v); c.then = p.then.bind(p); c.catch = p.catch.bind(p); return c; },
@@ -56,6 +57,6 @@ function install(win, { user, seed } = {}) {
   const database = { ref: p => ref(p), goOnline() {}, goOffline() {} };
   const fb = { apps: [{}], initializeApp() {}, auth: Object.assign(() => auth, { GoogleAuthProvider: class { addScope() {} setCustomParameters() {} }, Auth: { Persistence: { LOCAL: 'local' } } }), database: Object.assign(() => database, { ServerValue: { TIMESTAMP: { '.sv': 'timestamp' } } }) };
   win.firebase = fb; win.MU_FIREBASE_CONFIG = { apiKey: 'fake', authDomain: 'fake', databaseURL: 'https://fake.firebaseio.com', projectId: 'fake' };
-  return { root, getAt, setAt };
+  return { root, getAt, setAt, listenerCount: p => listeners.filter(l => l.path === p).length, notify };
 }
 module.exports = { install };
