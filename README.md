@@ -28,7 +28,7 @@ Live: <https://cahsmusic.vercel.app>
 
 | Area | What it does |
 | --- | --- |
-| Playback | YouTube IFrame player, search (`/api/search`), related songs, queue, shuffle, repeat, playback speed, equalizer, crossfade, sleep timer, radio mode (continues with related songs). |
+| Playback | YouTube IFrame player, search (`/api/search`), related songs, queue, shuffle, repeat, playback speed, equalizer, crossfade, sleep timer, radio mode (continues with related songs; if none are found it picks from your listening history, then likes and the built-in catalog). |
 | Library | Playlists, liked songs, listening history (last 50 songs), saved songs. Stored on the device in IndexedDB. |
 | Offline | "Download" stores an audio copy in the browser (IndexedDB). Free accounts: up to 20 offline songs and 3 playlists; VIP: unlimited. |
 | Backup | Export and import playlists, likes and settings as a JSON file. |

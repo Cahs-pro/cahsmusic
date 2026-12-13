@@ -34,8 +34,8 @@
       lyrics: "Sözlər", lyLoading: "Sözlər axtarılır…", lyNone: "Bu mahnının sözləri tapılmadı 😔",
       lyNoSong: "⚠ Əvvəlcə mahnı seçin", lySrc: "Mənbə: LRCLIB",
       radio: "Radio", radioOn: "📻 Radio aktiv — oxşar mahnılar avtomatik çalınacaq", radioOff: "📻 Radio söndürüldü",
-      radioLoad: "📻 Oxşar mahnılar axtarılır…", radioFail: "Oxşar mahnı tapılmadı — növbəti çalınır",
-      radioNow: "📻 Radio: ",
+      radioLoad: "📻 Oxşar mahnılar axtarılır…", radioFail: "Oxşar mahnı tapılmadı",
+      radioNow: "📻 Radio: ", radioHistory: "📻 Oxşar mahnı tapılmadı — tarixçədən: ",
       reactT: "Reaksiya göndər",
       board: "Liderlik", boardSub: "Bu həftə dostlar arasında", boardEmpty: "Bu həftə hələ heç kim dinləməyib — ilk sən ol! 🎧",
       you: "sən", plays: "dinləmə", mins: "dəq",
@@ -57,8 +57,8 @@
       lyrics: "Lyrics", lyLoading: "Looking for lyrics…", lyNone: "No lyrics found for this song 😔",
       lyNoSong: "⚠ Pick a song first", lySrc: "Source: LRCLIB",
       radio: "Radio", radioOn: "📻 Radio on — similar songs will play automatically", radioOff: "📻 Radio off",
-      radioLoad: "📻 Finding similar songs…", radioFail: "No similar song found — playing next",
-      radioNow: "📻 Radio: ",
+      radioLoad: "📻 Finding similar songs…", radioFail: "No similar song found",
+      radioNow: "📻 Radio: ", radioHistory: "📻 No similar song found — from your history: ",
       reactT: "Send a reaction",
       board: "Leaderboard", boardSub: "This week among friends", boardEmpty: "Nobody listened this week yet — be the first! 🎧",
       you: "you", plays: "plays", mins: "min",
@@ -80,8 +80,8 @@
       lyrics: "Текст", lyLoading: "Ищу текст…", lyNone: "Текст этой песни не найден 😔",
       lyNoSong: "⚠ Сначала выбери песню", lySrc: "Источник: LRCLIB",
       radio: "Радио", radioOn: "📻 Радио включено — похожие песни будут играть автоматически", radioOff: "📻 Радио выключено",
-      radioLoad: "📻 Ищу похожие песни…", radioFail: "Похожие песни не найдены — играю следующую",
-      radioNow: "📻 Радио: ",
+      radioLoad: "📻 Ищу похожие песни…", radioFail: "Похожие песни не найдены",
+      radioNow: "📻 Радио: ", radioHistory: "📻 Похожих песен нет — из истории: ",
       reactT: "Отправить реакцию",
       board: "Лидеры", boardSub: "На этой неделе среди друзей", boardEmpty: "На этой неделе ещё никто не слушал — будь первым! 🎧",
       you: "ты", plays: "прослушиваний", mins: "мин",
@@ -209,7 +209,7 @@
        • /api/related YouTube Mix + oxşar siyahı + ifaçı axtarışı üzrə bal verilmiş namizədlər qaytarır
        • brauzer onları dinləyicinin öz zövqü (dinləmə tarixçəsi, bəyəndikləri), ifaçı müxtəlifliyi,
          son 3 mahnının kontekstı və "tez keçdi" siqnalı ilə yenidən sıralayır
-       • eyni mahnı/ifaçı ardıcıl təkrarlanmır; şəbəkə yoxdursa bəyənilənlərdən və hazır kataloqdan seçilir
+       • eyni mahnı/ifaçı ardıcıl təkrarlanmır; oxşar mahnı tapılmasa əvvəl dinləmə tarixçəsindən, sonra bəyənilənlərdən və hazır kataloqdan seçilir
   ════════════════════════════════════════════ */
   let radioOn = false;
   try { radioOn = localStorage.getItem("mu_radio") === "1"; } catch (_) {}
@@ -303,8 +303,11 @@
     return out;
   }
 
-  function rankCandidates(cands, cur, taste, hist, isFallback) {
-    const recentIds = new Set(hist.map(h => h.videoId).concat(radioPlayed.map(p => p.id)));
+  // opts.fromHistory: namizədlər özləri tarixçədəndir → tarixçə "artıq dinlənib" kimi sıradan çıxarılmır,
+  // yalnız hazırkı mahnı və radionun bu sessiyada son 25 seçimi təkrarlanmır.
+  function rankCandidates(cands, cur, taste, hist, isFallback, opts) {
+    const fromHistory = !!(opts && opts.fromHistory);
+    const recentIds = new Set((fromHistory ? [] : hist.map(h => h.videoId)).concat((fromHistory ? radioPlayed.slice(-25) : radioPlayed).map(p => p.id)));
     recentIds.add(cur.videoId);
     const recentNorm = new Set(radioPlayed.slice(-15).map(p => p.norm));
     recentNorm.add(nTitle(cur.title, cur.artist));
@@ -357,37 +360,45 @@
         ldb.history.orderBy("playedAt").reverse().limit(50).toArray().catch(() => [])
       ]);
       let ranked = rankCandidates(await radioCandidates(cur), cur, taste, hist, false);
+      // Oxşar mahnı tapılmasa: əvvəl dinləmə tarixçəsindən (son 50), sonra bəyənilənlərdən və hazır kataloqdan seçilir.
+      let fromHist = false;
+      if (!ranked.length) {
+        const hc = hist.filter(h => h && VID.test(h.videoId || "")).map(h => ({ id: h.videoId, title: h.title || "", artist: h.artist || "", score: 0, seedHits: 0 }));
+        ranked = rankCandidates(hc, cur, taste, hist, true, { fromHistory: true });
+        fromHist = ranked.length > 0;
+      }
       if (!ranked.length) ranked = rankCandidates(await fallbackPool(), cur, taste, hist, true);
       if (!ranked.length) { say(L("radioFail")); return false; }
 
       const pick = pickWeighted(ranked);
       lastPick = { id: pick.id, ak: aKey(pick.artist), at: Date.now() };
       playSong({ videoId: pick.id, title: pick.title, artist: pick.artist || "", thumb: thumbOf(pick.id) });
-      say(L("radioNow") + pick.title, 2600);
+      say(L(fromHist ? "radioHistory" : "radioNow") + pick.title, 2600);
       return true;
     } finally { radioBusy = false; }
   }
 
   const _origNext = typeof window.nextSong === "function" ? window.nextSong : null;
-  const plainNext = () => { try { if (_origNext) _origNext(); } catch (_) {} };
 
-  // index.html-dəki 3 "mahnı bitdi" yeri bunu çağırır; true qaytarırsa nextSong ləğv olunur
+  // index.html-dəki "mahnı bitdi" yeri bunu çağırır; true qaytarırsa başqa heç nə edilmir.
+  // Radio heç nə tapmasa mahnı sadəcə dayanır (S.list-in əvvəlinə — "Shape of You"-ya — keçmir).
   window.MU_SONG_ENDED = function () {
     if (!radioOn) return false;
-    radioNext().then(ok => { if (!ok) plainNext(); }).catch(e => { console.warn("[radio]", e); say(L("radioFail")); plainNext(); });
+    radioNext().catch(e => { console.warn("[radio]", e); say(L("radioFail")); });
     return true;
   };
 
-  // "Növbəti" düyməsi: radio seçiminin ilk 30 saniyəsində keçilibsə həmin ifaçı bu sessiyada geriyə düşür;
-  // radio açıqdırsa və siyahının sonundayıqsa, siyahının əvvəlinə dönmək əvəzinə radio davam edir.
+  // "Növbəti" düyməsi: radio açıqdırsa HƏMİŞƏ radio əlaqəli mahnı seçir (yalnız siyahının sonunda yox).
+  // Radio seçiminin ilk 30 saniyəsində keçilibsə həmin ifaçı bu sessiyada geriyə düşür.
+  // İstifadəçinin növbəsi (S.queue) radiodan üstündür. Radio nəticə tapmasa mövcud mahnı qalır.
   if (_origNext) window.nextSong = function () {
     try {
       const cur = curSong();
-      if (lastPick && cur && cur.videoId === lastPick.id && lastPick.ak && Date.now() - lastPick.at < 30000) {
-        radioBad.set(lastPick.ak, Math.min(40, (radioBad.get(lastPick.ak) || 0) + 20));
-      }
-      if (radioOn && cur && !S.shuffle && !S.repeat && Array.isArray(S.list) && S.idx >= S.list.length - 1) {
-        radioNext().then(ok => { if (!ok) plainNext(); }).catch(() => plainNext());
+      if (radioOn && cur && !(S.queue && S.queue.length)) {
+        if (lastPick && cur.videoId === lastPick.id && lastPick.ak && Date.now() - lastPick.at < 30000) {
+          radioBad.set(lastPick.ak, Math.min(40, (radioBad.get(lastPick.ak) || 0) + 20));
+        }
+        radioNext().catch(() => say(L("radioFail")));
         return;
       }
     } catch (_) {}
