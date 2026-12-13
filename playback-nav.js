@@ -23,7 +23,7 @@
   if (typeof S === "undefined") return;
 
   const MAX_HIST = 100;
-  const st = { back: [], fwd: [], ctx: null, intent: null };
+  const st = { back: [], fwd: [], ctx: null, intent: null, ctxAt: 0, keepCtx: false };
   const lang = () => (typeof LANG === "string" && /^(az|en|ru)$/.test(LANG)) ? LANG : "az";
   const TXT = {
     az: {
@@ -107,6 +107,11 @@
     const c = cur();
     const it = st.intent && Date.now() - st.intent.at < 1500 ? st.intent : null;
     st.intent = null;
+    // Mahnı siyahıdan (setContext ilə) və ya "irəli/geri" ilə açılmayıbsa (axtarış, kart, radio, link …) köhnə siyahı konteksti
+    // silinir: əks halda "Növbəti" bu mahnının yox, əvvəl çalınmış siyahının qonşusunu açardı.
+    const keep = st.keepCtx || it || (st.ctxAt && Date.now() - st.ctxAt < 3000);
+    st.keepCtx = false;
+    if (!keep) st.ctx = null;
     if (song && song.videoId && (!c || c.videoId !== song.videoId)) {
       if (it && it.type === "back") { if (it.from) pushCapped(st.fwd, it.from); }
       else if (it && it.type === "fwd") { if (it.from) pushCapped(st.back, it.from); }
@@ -118,19 +123,23 @@
     return r;
   };
 
-  // nextSong sarğısı: növbə → irəli tarixçə → siyahı sırası → köhnə məntiq (radio və s.)
+  // nextSong sarğısı: növbə → irəli tarixçə → radio (extras.js) → siyahı sırası.
+  // Heç biri yoxdursa HEÇ NƏ ETMİR: əvvəllər burada köhnə məntiqə (S.list-in sıra ilə növbəti mahnısı, sonda isə
+  // siyahının ƏVVƏLİ — "Shape of You") qayıdılırdı və axtarışdan seçilmiş tək mahnıdan sonra o açılırdı.
   if (origNext) {
     window.nextSong = function () {
-      if (S.queue && S.queue.length) return origNext.apply(this, arguments);
+      if (S.queue && S.queue.length) { st.keepCtx = true; return origNext.apply(this, arguments); }
       if (st.fwd.length) { return move(st.fwd.pop(), "fwd"); }
-      const pos = !radioOn() && ctxPos();
+      if (radioOn()) return origNext.apply(this, arguments);   // radio: extras.js əlaqəli mahnı seçir
+      const pos = ctxPos();
       if (pos) {
         let k;
         if (S.shuffle && pos.len > 1) { do { k = Math.floor(Math.random() * pos.len); } while (k === pos.k); }
         else k = (pos.k + 1) % pos.len;
+        st.keepCtx = true;
         return window.playSong(norm(st.ctx.songs[k]));
       }
-      return origNext.apply(this, arguments);
+      return undefined;
     };
   }
 
@@ -140,6 +149,7 @@
       const seen = new Set(), arr = [];
       (list || []).forEach(s => { if (s && s.videoId && !seen.has(s.videoId)) { seen.add(s.videoId); arr.push(norm(s)); } });
       st.ctx = arr.length > 1 ? { songs: arr, index: new Map(arr.map((s, i) => [s.videoId, i])) } : null;
+      st.ctxAt = Date.now();
       refresh();
     },
     // "Əvvəlki": true = bu modul özü idarə etdi
