@@ -24,8 +24,11 @@
  *   FIREBASE_SERVICE_ACCOUNT              (admin-vip.js ilə eyni)
  */
 const crypto = require("crypto");
-const admin = require("firebase-admin");
-const webpush = require("web-push");
+// Paketlər yüklənməsə (məsələn package.json / package-lock.json deploy olunmayıb və "web-push" quraşdırılmayıb)
+// funksiya çökmür (500 FUNCTION_INVOCATION_FAILED): push "qurulmayıb" sayılır (404 no_key), səbəb Vercel loglarında yazılır.
+let admin = null, webpush = null, loadError = null;
+try { admin = require("firebase-admin"); webpush = require("web-push"); }
+catch (e) { loadError = e; console.warn("[push] dependency failed to load — run npm install and redeploy with package.json + package-lock.json:", e && e.message); }
 
 const DB_URL = "https://lifecanvas12-default-rtdb.firebaseio.com";
 const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
@@ -71,12 +74,12 @@ function setCors(req, res) {
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 }
 
-module.exports = async function handler(req, res) {
+async function handle(req, res) {
   setCors(req, res);
   if (req.method === "OPTIONS") return res.status(200).end();
 
   const pub = process.env.VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
-  const configured = !!(pub && priv && process.env.FIREBASE_SERVICE_ACCOUNT);
+  const configured = !!(!loadError && pub && priv && process.env.FIREBASE_SERVICE_ACCOUNT);
 
   if (req.method === "GET") {
     if (!configured) return res.status(404).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" });
@@ -92,9 +95,13 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
   }
 
+  try { getAdmin(); }
+  catch (e) {                                           // FIREBASE_SERVICE_ACCOUNT etibarsız JSON-dur və s.
+    console.warn("[push] firebase-admin init failed:", e && e.message);
+    return res.status(503).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" });
+  }
   let uid;
   try {
-    getAdmin();
     uid = (await admin.auth().verifyIdToken(b.idToken)).uid;
   } catch (_) {
     return res.status(401).json({ error: "Sessiya etibarsızdır. Yenidən giriş edin.", code: "session_invalid" });
@@ -171,5 +178,14 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     console.warn("[push]", e && e.message);
     return res.status(500).json({ error: "Əməliyyat alınmadı. Yenidən cəhd edin.", code: "failed" });
+  }
+}
+
+// Gözlənilməyən istənilən xəta JSON cavabına çevrilir (Vercel-in 500 səhifəsi əvəzinə)
+module.exports = async function handler(req, res) {
+  try { return await handle(req, res); }
+  catch (e) {
+    console.warn("[push] unexpected:", e && e.message);
+    try { return res.status(500).json({ error: "Əməliyyat alınmadı. Yenidən cəhd edin.", code: "failed" }); } catch (_) { return undefined; }
   }
 };

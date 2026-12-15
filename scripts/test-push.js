@@ -49,6 +49,30 @@ const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { 
     await withEnv(ENV, async () => { const s = makeServer(); const r = await call(s.handler, { method: 'GET', query: { key: '1' } }); assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true, publicKey: 'PUBKEY' }); assert.ok(!JSON.stringify(r.body).includes('PRIVKEY')); assert.equal(r.headers['Cache-Control'], 'no-store'); });
     await withEnv({}, async () => { const s = makeServer(); const g = await call(s.handler, { method: 'GET' }); assert.equal(g.code, 404); assert.equal(g.body.code, 'no_key'); const p = await call(s.handler, { body: { action: 'purge', idToken: 'tok_u_me' } }); assert.equal(p.code, 404); });
   });
+  await ok('a missing dependency (web-push not installed) must NOT crash the function: GET / POST answer 404 no_key instead of 500 FUNCTION_INVOCATION_FAILED', async () => {
+    const origLoad = Module._load;
+    Module._load = function (req, ...rest) { if (req === 'web-push') { const e = new Error("Cannot find module 'web-push'"); e.code = 'MODULE_NOT_FOUND'; throw e; } return origLoad.call(this, req, ...rest); };
+    let handler; const warn = console.warn; console.warn = () => {};
+    try { delete require.cache[require.resolve('../api/push.js')]; handler = require('../api/push.js'); } finally { Module._load = origLoad; console.warn = warn; }
+    await withEnv(ENV, async () => {
+      const g = await call(handler, { method: 'GET', query: { key: '1' } }); assert.equal(g.code, 404); assert.equal(g.body.code, 'no_key');
+      const p = await call(handler, { body: { action: 'purge', idToken: 'tok_u_me' } }); assert.equal(p.code, 404); assert.equal(p.body.code, 'no_key');
+    });
+    delete require.cache[require.resolve('../api/push.js')];
+  });
+  await ok('invalid FIREBASE_SERVICE_ACCOUNT JSON or any unexpected error → JSON answer (503 no_key / 500 failed), never an unhandled crash', async () => {
+    await withEnv({ ...ENV, FIREBASE_SERVICE_ACCOUNT: '{not json' }, async () => {
+      const origLoad = Module._load; const adminMock = { apps: [], app() { return {}; }, initializeApp() {}, credential: { cert: x => x }, auth: () => ({ verifyIdToken: async () => ({ uid: 'u_me' }) }), database: () => ({}) };
+      Module._load = function (req, ...rest) { if (req === 'firebase-admin') return adminMock; if (req === 'web-push') return {}; return origLoad.call(this, req, ...rest); };
+      let handler; const warn = console.warn; console.warn = () => {};
+      try { delete require.cache[require.resolve('../api/push.js')]; handler = require('../api/push.js');
+        const r = await call(handler, { body: { action: 'purge', idToken: 'tok_u_me' } }); assert.equal(r.code, 503); assert.equal(r.body.code, 'no_key');
+        const res = { code: 200, body: null, setHeader() {}, status(c) { this.code = c; return this; }, json(o) { this.body = o; return this; }, end() { return this; } };
+        await handler({ method: 'GET' }, res);                                              // req.headers is undefined → TypeError inside the handler
+        assert.equal(res.code, 500); assert.equal(res.body.code, 'failed');
+      } finally { Module._load = origLoad; console.warn = warn; delete require.cache[require.resolve('../api/push.js')]; }
+    });
+  });
   await ok('method guards and parameter validation (unknown action, missing / oversized token) → 405 / 400 bad_params', async () => {
     await withEnv(ENV, async () => { const s = makeServer();
       assert.equal((await call(s.handler, { method: 'PUT' })).body.code, 'method_not_allowed');
