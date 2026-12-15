@@ -50,9 +50,11 @@ a:hover{text-decoration:underline}
 <li data-i18n="li33">Profil statistikası: users/{uid}/stats (çalma sayı, dəqiqə, endirmə sayı), users/{uid}/weekPlays (həftə və çalma sayı), users/{uid}/badges (nişanlar) və stats/{uid}/songs/{videoId} (mahnının adı, ifaçı, şəkil, dinləmə sayı, son dinləmə vaxtı) — “Profil statistikası” ayarı açıqdırsa</li>
 <li data-i18n="li34">Məxfilik ayarlarınız (users/{uid}/privacy)</li>
 <li data-i18n="li35">Dostlar siyahısı (friends/{uid}), dostluq istəkləri (friendRequests/{uid}) və bildirişlər (notifications/{uid})</li>
-<li data-i18n="li36">Şəxsi mesajlar (dms/{uid1_uid2}): göndərənin uid-i, adı və şəkil linki, mətn (2000 simvola qədər) və vaxt. Söhbətdə göndərilən mahnı kartı və “məqam” da bu mətn mesajının içindəki link kimi saxlanır</li>
-<li data-i18n="li37">Birgə dinləmə otaqları (rooms/{id}): ev sahibi, ad, üzvlərin uid və adları, cari mahnının video ID-si, çalma vəziyyəti və mövqeyi, reaksiyalar</li>
+<li data-i18n="li36">Şəxsi mesajlar (dms/{uid1_uid2}): göndərənin uid-i, adı və şəkil linki, mətn (2000 simvola qədər) və vaxt; cavab verilibsə həmin mesajın qısa sitatı (reply: id, ad, mətnin ilk 120 simvolu). Söhbətdə göndərilən mahnı kartı və “məqam” da bu mətn mesajının içindəki link kimi saxlanır. Tətbiq yalnız öz mesajınızı silməyə imkan verir (silinən mesaj hər iki tərəf üçün yox olur); verilənlər bazası qaydaları texniki olaraq söhbətin iki iştirakçısına da yazmağa icazə verir</li>
+<li data-i18n="li37">Birgə dinləmə otaqları (rooms/{id}): ev sahibi, ad, üzvlərin uid və adları, cari mahnının video ID-si, çalma vəziyyəti və mövqeyi, reaksiyalar (rooms/{id}/reactions: emoji, uid, ad, vaxt; otağın istənilən üzvü göndərə bilər)</li>
 <li data-i18n="li38">Ortaq playlistlər (collab/{id}): ad, yaradanın uid və adı, yaradılma vaxtı, üzvlər və mahnılar (video ID və ad)</li>
+<li data-i18n="li39">Söhbət statusu (chatMeta/{uid1_uid2}/{uid}): “yazır…” vaxtı (typingAt) və mesajları son oxuma vaxtı (readAt). Yalnız söhbətin iki iştirakçısı oxuya bilər, hər kəs yalnız öz qeydini yaza bilər. “Söhbət statusu” ayarı söndürülübsə yazılmır və göstərilmir</li>
+<li data-i18n="li310">Push abunəsi (pushSubs/{uid}): yalnız siz “Push bildirişləri”ni açanda yaradılır — brauzerin verdiyi bildiriş ünvanı (endpoint), açıq şifrələmə açarları, dil və vaxt. Bu yazını yalnız serverimiz (Firebase Admin) yaza və oxuya bilir; verilənlər bazası qaydalarında bu yol yoxdur, brauzerlər ona çata bilmir. Eyni göndərən–alıcı cütü üçün push tezliyini məhdudlaşdırmaq məqsədilə serverdə son göndərmə vaxtı (pushRate) da saxlanır</li>
 </ul>
 <h2 data-i18n="h4">4. Kim nəyi oxuya bilər (Firebase qaydaları)</h2>
 <p data-i18n="p4">Verilənlər bazasına yalnız daxil olmuş istifadəçilər çata bilir; daxil olmamış şəxs oxuya bilməz. Daxil olmuş istifadəçilər üçün hazırkı qaydalar belədir:</p>
@@ -65,7 +67,7 @@ a:hover{text-decoration:underline}
 </ul>
 <p data-i18n="p4b">Mesajlar son-nöqtədən-son-nöqtəyə şifrələnmir: onlar Firebase-də saxlanır və xidmətin administratoru texniki olaraq çata bilər.</p>
 <h2 data-i18n="h5">5. Məxfilik ayarları</h2>
-<p data-i18n="p5">“Məlumatlarım” bölməsində üç ayar var: “İndi çalınan mahnı”, “Profil statistikası” və “Onlayn statusu”. Söndürdükdə tətbiq həmin məlumatı yazmağı dayandırır və mövcud qeydi silməyə çalışır. Bu ayarlar tətbiq tərəfindən icra olunur; verilənlər bazası qaydaları özü başqa istifadəçinin oxumasının qarşısını almır (4-cü bölməyə baxın).</p>
+<p data-i18n="p5">“Məlumatlarım” bölməsində dörd ayar var: “İndi çalınan mahnı”, “Profil statistikası”, “Onlayn statusu” və “Söhbət statusu”. Söndürdükdə tətbiq həmin məlumatı yazmağı dayandırır və mövcud qeydi silməyə çalışır. Bu ayarlar tətbiq tərəfindən icra olunur; verilənlər bazası qaydaları özü başqa istifadəçinin oxumasının qarşısını almır (4-cü bölməyə baxın).</p>
 <h2 data-i18n="h6">6. Üçüncü tərəflər və serverlər</h2>
 <ul>
 <li data-i18n="li61">Google / Firebase: giriş (Authentication) və Realtime Database. Google profil şəkliniz Google-un serverlərindən yüklənir.</li>
@@ -74,8 +76,9 @@ a:hover{text-decoration:underline}
 <li data-i18n="li64">LRCLIB (lrclib.net): mahnı sözləri. Sözlər üçün mahnının adı, ifaçısı və müddəti serverimiz vasitəsilə LRCLIB-ə göndərilir.</li>
 <li data-i18n="li65">RapidAPI üzərindəki “youtube-mp36” çevirmə xidməti: “Endir” funksiyasında yalnız videonun ID-si göndərilir.</li>
 <li data-i18n="li66">Google Fonts (fonts.googleapis.com, fonts.gstatic.com) şriftləri, jsDelivr (Dexie kitabxanası) və gstatic.com (Firebase SDK) skriptləri: yüklənərkən brauzerinizin IP ünvanı həmin xidmətlərə görünür.</li>
+<li data-i18n="li68">Brauzerin push xidməti (Google, Mozilla, Apple və s.): “Push bildirişləri” açıqdırsa, bildirişin məzmunu (göndərənin adı və mesajın ilk 120 simvolu, dostluq istəyində isə yalnız ad) serverimizdən brauzerinizin push xidməti vasitəsilə cihazınıza çatdırılır. Bildirişlər şifrələnərək göndərilir, lakin push xidməti çatdırılma metadatasını görə bilər. Bu funksiya könüllüdür və ayarlardan istənilən vaxt söndürülür</li>
 </ul>
-<p data-i18n="p6b">Serverimizin API-ləri (/api/search, /api/related, /api/lyrics, /api/yt-meta, /api/yt-playlist, /api/dl) yalnız sorğunu yerinə yetirmək üçün lazım olan parametrləri (axtarış sözü və region, video / pleylist ID-si, mahnı adı və ifaçı) üçüncü tərəfə ötürür və istifadəçi hesabı məlumatı göndərmir. Ayrıca, yalnız administrator üçün olan funksiya (/api/admin-vip) giriş token-ini yoxlayır.</p>
+<p data-i18n="p6b">Serverimizin API-ləri (/api/search, /api/related, /api/lyrics, /api/yt-meta, /api/yt-playlist, /api/dl) yalnız sorğunu yerinə yetirmək üçün lazım olan parametrləri (axtarış sözü və region, video / pleylist ID-si, mahnı adı və ifaçı) üçüncü tərəfə ötürür və istifadəçi hesabı məlumatı göndərmir. Giriş token-ini yalnız /api/admin-vip və /api/push yoxlayır: /api/push yalnız qarşılıqlı dostlar arasında bildiriş göndərir və göndərənin adını serverdə verilənlər bazasından oxuyur.</p>
 <h2 data-i18n="h7">7. Yeni funksiyalar və məlumat</h2>
 <ul>
 <li data-i18n="li71">Söhbətdə mahnı göndərmə və “məqam” paylaşma: mahnı adı, ifaçı və paylaşma linki (istəyə görə qeyd və saniyə) şəxsi mesajın mətni kimi dostunuzla paylaşılır.</li>
@@ -89,7 +92,7 @@ a:hover{text-decoration:underline}
 <p data-i18n="p9">Tətbiqdəki “Məlumatlarım” bölməsində (Parametrlər → Məlumatlarım) bunları edə bilərsiniz:</p>
 <ul>
 <li data-i18n="li91">Baxmaq və ixrac etmək: profil, playlistlər, bəyənmələr, tarixçə, statistika və ayarlar bir JSON faylında yüklənir (endirilmiş audio daxil deyil). Söhbət mesajları, otaqlar və ortaq playlistlər bu ixraca daxil deyil.</li>
-<li data-i18n="li92">Silmək: “Hesabı və məlumatları sil” düyməsi Firebase-dəki profil, statistika, dostluq, bildiriş və istəklərinizi, dostlarınızla şəxsi söhbətləri, tanıdığımız otaqlardakı üzvlüyünüzü (yaratdığınız otaqları isə tamamilə), Firebase hesabınızı və cihazdakı bütün yerli məlumatları silir. Firebase təhlükəsizlik səbəbindən yeni giriş tələb edə bilər; bu halda hesab silinməyə bilər və yenidən daxil olub təkrar cəhd etməlisiniz.</li>
+<li data-i18n="li92">Silmək: “Hesabı və məlumatları sil” düyməsi Firebase-dəki profil, statistika, dostluq, bildiriş və istəklərinizi, dostlarınızla şəxsi söhbətləri və söhbət statusunuzu, serverdəki push abunələrinizi, tanıdığımız otaqlardakı üzvlüyünüzü (yaratdığınız otaqları isə tamamilə), Firebase hesabınızı və cihazdakı bütün yerli məlumatları silir. Firebase təhlükəsizlik səbəbindən yeni giriş tələb edə bilər; bu halda hesab silinməyə bilər və yenidən daxil olub təkrar cəhd etməlisiniz.</li>
 <li data-i18n="li93">Ortaq playlistlər (collab) bu silmə prosesinə daxil deyil: onları yaradan şəxs tətbiqdən silə bilər; qalanlar üçün <a href="mailto:alahsukur120@gmail.com">alahsukur120@gmail.com</a> ünvanına yazın.</li>
 <li data-i18n="li94">Nəzarət etmək: məxfilik ayarlarını istənilən vaxt dəyişmək (5-ci bölmə), cihazdakı məlumatı brauzer ayarlarından və ya tətbiqdən silmək.</li>
 </ul>

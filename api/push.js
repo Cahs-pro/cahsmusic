@@ -1,0 +1,175 @@
+/**
+ * api/push.js — Music Universe · Vercel Serverless (standart Web Push, VAPID)
+ *
+ * GET  /api/push?key=1
+ *      → { ok: true, publicKey }                       (VAPID açıq açarı; qurulmayıbsa 404 code "no_key")
+ *
+ * POST /api/push   Content-Type: application/json
+ *      { action: "subscribe",   idToken, subscription: { endpoint, keys: { p256dh, auth } }, lang }
+ *      { action: "unsubscribe", idToken, endpoint }
+ *      { action: "purge",       idToken }                              (hesab silinəndə)
+ *      { action: "notify",      idToken, to: uid, kind: "dm" | "friend", text }
+ *
+ * Təhlükəsizlik:
+ *   • hər əməliyyat Firebase ID token ilə təsdiqlənir (admin.auth().verifyIdToken)
+ *   • "notify" yalnız qarşılıqlı DOST olanlara (kind=dm) və ya yeni göndərilmiş dostluq istəyinə (kind=friend) icazə verir
+ *   • göndərənin adı serverdə users/{uid}/name-dən oxunur (müştəriyə inanılmır), mətn 120 simvola kəsilir
+ *   • eyni göndərən → eyni alıcı cütü üçün 4 saniyədən tez push göndərilmir (pushRate/…)
+ *   • abunələr yalnız admin SDK ilə pushSubs/{uid}/{hash} altında saxlanır; Firebase qaydalarında bu yol yoxdur,
+ *     yəni brauzerlər onu oxuya/yaza bilmir.
+ *
+ * Env vars:
+ *   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY   (yaratmaq üçün: npx web-push generate-vapid-keys)
+ *   VAPID_SUBJECT                         (mailto:… və ya https://…; verilməyibsə mailto:alahsukur120@gmail.com)
+ *   FIREBASE_SERVICE_ACCOUNT              (admin-vip.js ilə eyni)
+ */
+const crypto = require("crypto");
+const admin = require("firebase-admin");
+const webpush = require("web-push");
+
+const DB_URL = "https://lifecanvas12-default-rtdb.firebaseio.com";
+const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+const MAX_SUBS = 8;
+const RATE_MS = 4000;
+
+const TEXTS = {
+  az: { friend: "sənə dostluq istəyi göndərdi", dm: "Yeni mesaj" },
+  en: { friend: "sent you a friend request", dm: "New message" },
+  ru: { friend: "отправил(а) вам запрос в друзья", dm: "Новое сообщение" }
+};
+
+function getAdmin() {
+  if (admin.apps.length) return admin.app();
+  const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  admin.initializeApp({ credential: admin.credential.cert(sa), databaseURL: DB_URL });
+  return admin.app();
+}
+
+const subId = endpoint => crypto.createHash("sha256").update(String(endpoint)).digest("hex").slice(0, 40);
+const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
+
+function validSubscription(sub) {
+  return !!(sub && typeof sub === "object" && typeof sub.endpoint === "string" &&
+    /^https:\/\//.test(sub.endpoint) && sub.endpoint.length <= 700 &&
+    sub.keys && typeof sub.keys.p256dh === "string" && typeof sub.keys.auth === "string" &&
+    sub.keys.p256dh.length <= 200 && sub.keys.auth.length <= 100);
+}
+
+function setCors(req, res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  const origin = req.headers.origin;
+  if (origin) {
+    try {
+      if (new URL(origin).host === req.headers.host) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+        res.setHeader("Vary", "Origin");
+      }
+    } catch (_) { /* etibarsız Origin başlığına CORS icazəsi verilmir */ }
+  }
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+}
+
+module.exports = async function handler(req, res) {
+  setCors(req, res);
+  if (req.method === "OPTIONS") return res.status(200).end();
+
+  const pub = process.env.VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
+  const configured = !!(pub && priv && process.env.FIREBASE_SERVICE_ACCOUNT);
+
+  if (req.method === "GET") {
+    if (!configured) return res.status(404).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" });
+    return res.status(200).json({ ok: true, publicKey: pub });
+  }
+  if (req.method !== "POST") return res.status(405).json({ error: "GET or POST only", code: "method_not_allowed" });
+  if (!configured) return res.status(404).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" });
+
+  const b = req.body || {};
+  const action = b.action;
+  if (!["subscribe", "unsubscribe", "purge", "notify"].includes(action) ||
+      typeof b.idToken !== "string" || !b.idToken || b.idToken.length > 4096) {
+    return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+  }
+
+  let uid;
+  try {
+    getAdmin();
+    uid = (await admin.auth().verifyIdToken(b.idToken)).uid;
+  } catch (_) {
+    return res.status(401).json({ error: "Sessiya etibarsızdır. Yenidən giriş edin.", code: "session_invalid" });
+  }
+  const db = admin.database();
+
+  try {
+    if (action === "subscribe") {
+      if (!validSubscription(b.subscription)) return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+      const lang = ["az", "en", "ru"].includes(b.lang) ? b.lang : "az";
+      const id = subId(b.subscription.endpoint);
+      const root = db.ref(`pushSubs/${uid}`);
+      await root.child(id).set({ endpoint: b.subscription.endpoint, keys: { p256dh: b.subscription.keys.p256dh, auth: b.subscription.keys.auth }, lang, ts: Date.now() });
+      const snap = await root.get();
+      const all = snap.exists() ? Object.entries(snap.val()) : [];
+      if (all.length > MAX_SUBS) {                       // ən köhnələri sil
+        all.sort((a, c) => (a[1].ts || 0) - (c[1].ts || 0));
+        for (const [k] of all.slice(0, all.length - MAX_SUBS)) await root.child(k).remove();
+      }
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === "unsubscribe") {
+      if (typeof b.endpoint !== "string" || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 700) return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+      await db.ref(`pushSubs/${uid}/${subId(b.endpoint)}`).remove();
+      return res.status(200).json({ ok: true });
+    }
+
+    if (action === "purge") {
+      await db.ref(`pushSubs/${uid}`).remove();
+      return res.status(200).json({ ok: true });
+    }
+
+    // ── notify ──
+    const to = b.to, kind = b.kind;
+    if (typeof to !== "string" || !UID_RE.test(to) || to === uid || !["dm", "friend"].includes(kind)) {
+      return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+    }
+    if (kind === "dm") {
+      const [a, c] = await Promise.all([db.ref(`friends/${uid}/${to}`).get(), db.ref(`friends/${to}/${uid}`).get()]);
+      if (!a.exists() || !c.exists()) return res.status(403).json({ error: "Yalnız dostlara göndərilə bilər", code: "not_friends" });
+    } else {
+      const r = await db.ref(`friendRequests/${to}/${uid}`).get();
+      if (!r.exists()) return res.status(403).json({ error: "Yalnız dostlara göndərilə bilər", code: "not_friends" });
+    }
+
+    const rate = await db.ref(`pushRate/${uid}_${to}_${kind}`).transaction(cur => (cur && Date.now() - cur < RATE_MS ? undefined : Date.now()));
+    if (!rate.committed) return res.status(429).json({ error: "Çox tez-tez sorğu", code: "rate_limited" });
+
+    const subsSnap = await db.ref(`pushSubs/${to}`).get();
+    if (!subsSnap.exists()) return res.status(200).json({ ok: true, sent: 0 });
+    const nameSnap = await db.ref(`users/${uid}/name`).get();
+    const from = clean(nameSnap.exists() ? nameSnap.val() : "", 60) || "Music Universe";
+    const text = clean(b.text, 120);
+
+    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:alahsukur120@gmail.com", pub, priv);
+    let sent = 0;
+    for (const [id, sub] of Object.entries(subsSnap.val())) {
+      const t = TEXTS[sub.lang] || TEXTS.az;
+      const payload = JSON.stringify({
+        kind, uid, title: from,
+        body: kind === "friend" ? t.friend : (text || t.dm),
+        tag: (kind === "dm" ? "dm-" : "fr-") + uid,
+        url: kind === "dm" ? `/?pg=social&dm=${uid}` : "/?pg=social"
+      });
+      try {
+        await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 3600, urgency: "high" });
+        sent++;
+      } catch (e) {
+        if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.ref(`pushSubs/${to}/${id}`).remove().catch(() => {});
+      }
+    }
+    return res.status(200).json({ ok: true, sent });
+  } catch (e) {
+    console.warn("[push]", e && e.message);
+    return res.status(500).json({ error: "Əməliyyat alınmadı. Yenidən cəhd edin.", code: "failed" });
+  }
+};

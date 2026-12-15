@@ -37,7 +37,7 @@
       privT: "Dostlara görünən", privSub: "Nələrin görünəcəyini seç",
       privNow: "İndi çalınan mahnı", privNowSub: "Dostlar nə dinlədiyini görür",
       privStats: "Profil statistikası", privStatsSub: "Oynatma, dəqiqə, top mahnılar",
-      privOnline: "Onlayn statusu", privOnlineSub: "Dostlar onlayn olduğunu görür",
+      privOnline: "Onlayn statusu", privOnlineSub: "Dostlar onlayn olduğunu görür", privChat: "Söhbət statusu", privChatSub: "«yazır…» və «görüldü» göstərilir (qarşılıqlı)",
       dangerT: "Təhlükəli zona", dangerSub: "Hesab və bütün məlumatlar həmişəlik silinir — geri qaytarmaq olmur",
       delBtn: "🗑 Hesabı və məlumatları sil",
       delC1: "Əminsən? Bu, profilini, dostluqlarını, mesajlarını, statistikanı və bu cihazdakı bütün məlumatları siləcək.",
@@ -66,7 +66,7 @@
       kSpace: "Oynat / Dayandır", kSeek: "10 san. geri / irəli", kVol: "Səsi azalt / artır",
       kNext: "Növbəti mahnı", kPrev: "Əvvəlki mahnı", kMute: "Səsi söndür / aç",
       kShuf: "Qarışdırma aç / bağla", kRep: "Təkrar aç / bağla", kSearch: "Axtarışa keç", kHelp: "Bu pəncərəni aç",
-      kLyrics: "Mahnı sözləri", kRadio: "Radio aç / bağla", kRoom: "Dinləmə otağı", kBoard: "Liderlik", kBadges: "Nişanlar",
+      kLyrics: "Mahnı sözləri", kLyricsFs: "Tam ekran sözlər", kRadio: "Radio aç / bağla", kRoom: "Dinləmə otağı", kBoard: "Liderlik", kBadges: "Nişanlar",
     },
     en: {
       actionFailed: "❌ Something went wrong. Please try again.", firebaseNotLoaded: "❌ Firebase failed to load", anonymous: "Anonymous", roomSuffix: "room",
@@ -77,7 +77,7 @@
       privT: "Visible to friends", privSub: "Choose what friends can see",
       privNow: "Now playing", privNowSub: "Friends see what you're listening to",
       privStats: "Profile stats", privStatsSub: "Plays, minutes, top songs",
-      privOnline: "Online status", privOnlineSub: "Friends see when you're online",
+      privOnline: "Online status", privOnlineSub: "Friends see when you're online", privChat: "Chat activity", privChatSub: "“typing…” and “seen” are shown (works both ways)",
       dangerT: "Danger zone", dangerSub: "Account and all data are permanently deleted — this cannot be undone",
       delBtn: "🗑 Delete account and data",
       delC1: "Are you sure? This deletes your profile, friendships, messages, stats and all data on this device.",
@@ -106,7 +106,7 @@
       kSpace: "Play / Pause", kSeek: "Seek 10s back / forward", kVol: "Volume down / up",
       kNext: "Next song", kPrev: "Previous song", kMute: "Mute / unmute",
       kShuf: "Toggle shuffle", kRep: "Toggle repeat", kSearch: "Go to search", kHelp: "Open this panel",
-      kLyrics: "Song lyrics", kRadio: "Toggle radio", kRoom: "Listening room", kBoard: "Leaderboard", kBadges: "Badges",
+      kLyrics: "Song lyrics", kLyricsFs: "Full-screen lyrics", kRadio: "Toggle radio", kRoom: "Listening room", kBoard: "Leaderboard", kBadges: "Badges",
     },
     ru: {
       actionFailed: "❌ Не удалось выполнить действие. Попробуйте ещё раз.", firebaseNotLoaded: "❌ Firebase не загрузился", anonymous: "Аноним", roomSuffix: "комната",
@@ -117,7 +117,7 @@
       privT: "Видно друзьям", privSub: "Выбери, что видят друзья",
       privNow: "Сейчас играет", privNowSub: "Друзья видят, что ты слушаешь",
       privStats: "Статистика профиля", privStatsSub: "Прослушивания, минуты, топ песен",
-      privOnline: "Статус онлайн", privOnlineSub: "Друзья видят, когда ты в сети",
+      privOnline: "Статус онлайн", privOnlineSub: "Друзья видят, когда ты в сети", privChat: "Статус в чате", privChatSub: "Показывать «печатает…» и «просмотрено» (в обе стороны)",
       dangerT: "Опасная зона", dangerSub: "Аккаунт и все данные удаляются навсегда — восстановить нельзя",
       delBtn: "🗑 Удалить аккаунт и данные",
       delC1: "Ты уверен? Это удалит профиль, друзей, сообщения, статистику и все данные на этом устройстве.",
@@ -146,7 +146,7 @@
       kSpace: "Играть / Пауза", kSeek: "10 сек назад / вперёд", kVol: "Громкость",
       kNext: "Следующая песня", kPrev: "Предыдущая песня", kMute: "Без звука",
       kShuf: "Перемешать", kRep: "Повтор", kSearch: "К поиску", kHelp: "Открыть эту панель",
-      kLyrics: "Текст песни", kRadio: "Радио вкл/выкл", kRoom: "Комната", kBoard: "Лидеры", kBadges: "Значки",
+      kLyrics: "Текст песни", kLyricsFs: "Текст на весь экран", kRadio: "Радио вкл/выкл", kRoom: "Комната", kBoard: "Лидеры", kBadges: "Значки",
     }
   };
   const curLang = () => { try { return I18N[LANG] ? LANG : "az"; } catch (_) { return "az"; } };
@@ -245,7 +245,7 @@ html.mu-big input,html.mu-big textarea{font-size:1rem!important}
       const snap = await fbD.ref(`users/${me().uid}/privacy`).get();
       if (snap && snap.exists()) {
         const v = snap.val() || {};
-        ["nowPlaying", "stats", "online"].forEach(k => { if (typeof v[k] === "boolean") window.MU_PRIV[k] = v[k]; });
+        ["nowPlaying", "stats", "online", "chat"].forEach(k => { if (typeof v[k] === "boolean") window.MU_PRIV[k] = v[k]; });
         cachePriv();
       }
     } catch (_) {}
@@ -260,6 +260,10 @@ html.mu-big input,html.mu-big textarea{font-size:1rem!important}
       if (!window.MU_PRIV_ON("stats")) await fbD.ref(`users/${uid}/stats`).remove().catch(() => {});
       if (!window.MU_PRIV_ON("online")) await fbD.ref(`users/${uid}/online`).set(false).catch(() => {});
       else await fbD.ref(`users/${uid}/online`).set(true).catch(() => {});
+      if (!window.MU_PRIV_ON("chat")) {      // "yazır…" / "görüldü" söndürüldü: öz söhbət statusumu sil
+        const fr = (typeof S !== "undefined" && S.friends) ? Object.keys(S.friends) : [];
+        for (const f of fr) await fbD.ref(`chatMeta/${[uid, f].sort().join("_")}/${uid}`).remove().catch(() => {});
+      }
     } catch (_) {}
   }
 
@@ -394,7 +398,10 @@ html.mu-big input,html.mu-big textarea{font-size:1rem!important}
           await fbD.ref(`friends/${f}/${uid}`).remove().catch(() => {});
           await fbD.ref(`friendRequests/${f}/${uid}`).remove().catch(() => {});
           await fbD.ref(`dms/${[uid, f].sort().join("_")}`).remove().catch(() => {});
+          await fbD.ref(`chatMeta/${[uid, f].sort().join("_")}/${uid}`).remove().catch(() => {});
         }
+        // Push abunəlikləri serverdə saxlanır (yalnız admin SDK yaza bilir): server vasitəsilə silinir
+        try { if (window.MU_PUSH && MU_PUSH.purge) await MU_PUSH.purge(); } catch (_) {}
         // Öz düyünlərim
         for (const path of [`friends/${uid}`, `friendRequests/${uid}`, `notifications/${uid}`, `stats/${uid}`, `users/${uid}`]) {
           await fbD.ref(path).remove().catch(() => {});
@@ -444,6 +451,7 @@ html.mu-big input,html.mu-big textarea{font-size:1rem!important}
 ${privRow("nowPlaying", "🎵 " + L("privNow"), L("privNowSub"))}
 ${privRow("stats", "📊 " + L("privStats"), L("privStatsSub"))}
 ${privRow("online", "🟢 " + L("privOnline"), L("privOnlineSub"))}
+${privRow("chat", "💬 " + L("privChat"), L("privChatSub"))}
 
 <div class="mu-hr"></div>
 <div class="mu-sect" style="color:var(--red)">⚠ ${esc(L("dangerT"))}</div>
@@ -999,6 +1007,8 @@ ${r.topArtists.length ? `<div class="rep-sect">🎤 ${esc(L("repTopArtists"))}</
         click("b-rep"); break;
       case "y": case "Y":
         if (window.MU_EXTRAS) MU_EXTRAS.openLyrics(); break;
+      case "z": case "Z":
+        if (window.MU_EXTRAS && MU_EXTRAS.openLyricsFS) MU_EXTRAS.openLyricsFS(); break;
       case "a": case "A":
         if (window.MU_EXTRAS) MU_EXTRAS.setRadio(localStorage.getItem("mu_radio") !== "1"); break;
       case "o": case "O":
@@ -1029,6 +1039,7 @@ ${r.topArtists.length ? `<div class="rep-sect">🎤 ${esc(L("repTopArtists"))}</
       keyRow(["S"], L("kShuf")) +
       keyRow(["R"], L("kRep")) +
       keyRow(["Y"], L("kLyrics")) +
+      keyRow(["Z"], L("kLyricsFs")) +
       keyRow(["A"], L("kRadio")) +
       keyRow(["O"], L("kRoom")) +
       keyRow(["B"], L("kBoard")) +

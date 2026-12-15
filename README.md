@@ -32,17 +32,18 @@ Live: <https://cahsmusic.vercel.app>
 | Library | Playlists, liked songs, listening history (last 50 songs), saved songs. Stored on the device in IndexedDB. |
 | Offline | "Download" stores an audio copy in the browser (IndexedDB). Free accounts: up to 20 offline songs and 3 playlists; VIP: unlimited. |
 | Backup | Export and import playlists, likes and settings as a JSON file. |
-| Lyrics | Synced lyrics from LRCLIB (`/api/lyrics`). |
+| Lyrics | Lyrics from LRCLIB (`/api/lyrics`). **Full-screen lyrics** (`Z`): when LRCLIB has a timed version the current line is highlighted and centred, tapping a line seeks to it; otherwise the plain text is shown. Adjustable font size, blurred cover background, screen stays awake (Wake Lock) where supported. |
 | Accounts | Google sign-in through Firebase Authentication. Not required for basic playback. |
-| Social | Friends and requests, notifications, direct messages, profiles with statistics and badges, weekly leaderboard, personal weekly report. The friends list shows every friend (online first, then A–Z, with a search box for long lists); the leaderboard and the "send song" picker include all of them. |
+| Social | Friends and requests, notifications, direct messages (reply to a message, delete your own messages, "typing…" and "seen" status that you can switch off), profiles with statistics and badges, weekly leaderboard, personal weekly report. The friends list shows every friend (online first, then A–Z, with a search box for long lists); the leaderboard and the "send song" picker include all of them. |
 | Sharing | Send a song to a friend in chat, share a "moment" (song + second), share links, share card, PWA share target (a link shared from YouTube opens in the app). |
 | Blend | Builds a joint playlist from your listening statistics and a friend's (not available if the friend hides statistics). |
 | YouTube import | Imports a public YouTube playlist (`/api/yt-playlist`, up to 200 songs) as a local playlist. |
-| Rooms | Listen together: synced playback state in Firebase Realtime Database, invite code and link `/room/{id}`, floating reactions. |
+| Rooms | Listen together: synced playback state in Firebase Realtime Database, invite code and link `/room/{id}`, floating reactions that **every room member** can send. |
 | Shared playlists | Collaborative playlists stored in Firebase, link `/collab/{id}`. |
 | Wrapped | Yearly recap built in the browser from local listening records: image slides and a generated video (the melody is synthesised with Web Audio). |
 | Holiday experience | Seasonal home section and optional snow theme. |
-| Privacy controls | "My Data" centre: choose what is visible to others (now playing, profile statistics, online status), export data as JSON, delete the account and data. |
+| Push notifications | Optional Web Push (VAPID) for new messages and friend requests, even when the app is closed. Turn it on in Settings; needs the server keys below. |
+| Privacy controls | "My Data" centre: choose what is visible to others (now playing, profile statistics, online status, chat activity), export data as JSON, delete the account and data. |
 | System integration | Media Session (lock screen / notification controls), background playback modes, keyboard shortcuts, installable PWA, home-screen shortcuts. |
 | Languages | Azerbaijani, English, Russian; switching is instant (no reload). |
 | VIP | Granted manually by the administrator (`/api/admin-vip`); the app has no payment flow. |
@@ -55,7 +56,8 @@ Live: <https://cahsmusic.vercel.app>
 | Local storage | Dexie 3.2.4 (IndexedDB, loaded from jsDelivr), `localStorage` (`mu_*` keys), Cache Storage (service worker). |
 | Player | YouTube IFrame API. |
 | Back end | Vercel serverless functions in `api/` (Node.js ≥ 18, CommonJS). |
-| Accounts and data | Firebase Authentication and Realtime Database (compat SDK 10.12.0 from gstatic). `firebase-admin` is used only by `api/admin-vip.js`. |
+| Accounts and data | Firebase Authentication and Realtime Database (compat SDK 10.12.0 from gstatic). `firebase-admin` is used by `api/admin-vip.js` and `api/push.js`. |
+| Push | Standard Web Push with VAPID keys (`web-push` on the server, service-worker `push` handler on the client). No Firebase Messaging SDK. |
 | External services | YouTube (Data API v3 with optional key, public results page as fallback for search), LRCLIB, an audio conversion API on RapidAPI (`youtube-mp36`, used by downloads). |
 | Fonts | Google Fonts (Plus Jakarta Sans, Poppins). |
 | Dev tooling | `jsdom`, `fake-indexeddb`, `dexie` (test harness), `acorn` (i18n checker). |
@@ -70,8 +72,9 @@ There is no build step. Vercel serves the repository root as static files and tu
 | `features.js` | Playback speed, offline bar, export / import, share card, summary, song-name helpers and settings button. |
 | `background.js` | Background / lock-screen playback (modes: off, saver, full), Media Session handlers, streamed and offline audio control. |
 | `stats.js` | Profile statistics; writes the summary to `users/{uid}/stats`. |
+| `push.js` | Client side of push notifications: settings switch, subscribe / unsubscribe, `MU_PUSH.notify()`, opens the right chat when a notification is clicked. |
 | `plus.js` | Keyboard shortcuts, My Data centre (export, delete, privacy toggles), listen-together rooms, weekly report, accessibility helpers. |
-| `extras.js` | Lyrics, radio mode, room reactions, leaderboard, collaborative playlists, badges. |
+| `extras.js` | Lyrics and full-screen lyrics, radio mode (history fallback), room reactions, leaderboard, collaborative playlists, badges. |
 | `music-universe-2026.js` | Home sections, categories, holiday theme, Wrapped (slides, PNG, video export). |
 | `social-plus.js` | Send a song, shared "moments", Blend, YouTube playlist import, extra shortcuts. |
 | `ui-dialogs.js` | `MU_UI.confirm / alert / copy` dialogs (replace native `confirm` / `prompt`). |
@@ -82,12 +85,13 @@ There is no build step. Vercel serves the repository root as static files and tu
 | `vercel.json` | Rewrites, function time limits, headers. |
 | `firebase-config.js` | Firebase web config. **Supplied separately**; not part of the archive. |
 | `api/*.js` | Serverless functions (see [API endpoints](#api-endpoints)). |
+| `sitemap.xml`, `robots.txt` | Search-engine files: the home page and the three legal pages are listed; `/api/`, `/scripts/`, `/room/` and `/collab/` are disallowed. |
 | `scripts/verify-project.js` | Implementation of `npm run check`. |
 | `scripts/check-i18n.js`, `scripts/i18n-allow.json` | i18n consistency checker and its allow-list. |
 | `scripts/build-legal.js`, `scripts/legal/` | Sources and generator for the legal pages. |
 | `scripts/test-*.js`, `scripts/lib/`, `scripts/fixtures/` | Tests, the jsdom harness (with an in-memory fake Firebase) and a reference copy of the database rules used by tests. |
 
-Script order in `index.html` matters: the inline core script first, then `features.js`, `background.js`, `stats.js`, `plus.js`, `extras.js`, `music-universe-2026.js`, `social-plus.js`, `ui-dialogs.js`, `playback-nav.js`. Modules talk to the core through globals (`S`, `T`, `playSong`, …) and `window.MU_*` objects.
+Script order in `index.html` matters: the inline core script first, then `features.js`, `background.js`, `stats.js`, `plus.js`, `extras.js`, `music-universe-2026.js`, `social-plus.js`, `push.js`, `ui-dialogs.js`, `playback-nav.js`. Modules talk to the core through globals (`S`, `T`, `playSong`, …) and `window.MU_*` objects.
 
 Device-only data: IndexedDB database `MUv10` (saved songs, downloads, playlists, history, likes) plus small databases for statistics and Wrapped; `localStorage` keys start with `mu_`.
 
@@ -120,7 +124,9 @@ A plain static server is enough for the UI, but API calls (search, lyrics, downl
 | --- | --- | --- | --- |
 | `YT_API_KEY` | `api/search.js`, `api/related.js`, `api/yt-meta.js`, `api/yt-playlist.js` | Recommended | YouTube Data API v3 key. Without it `/api/search` falls back to parsing YouTube's public results page (best effort, no extra result pages) and responses carry `needsApiKey: true`. |
 | `RAPIDAPI_KEY` | `api/dl.js` | Needed for downloads and streamed playback | Key for the `youtube-mp36` RapidAPI service. Without it `/api/dl` returns `no_key`. |
-| `FIREBASE_SERVICE_ACCOUNT` | `api/admin-vip.js` | Only for VIP management | Service-account JSON used by `firebase-admin`. |
+| `FIREBASE_SERVICE_ACCOUNT` | `api/admin-vip.js`, `api/push.js` | For VIP management and push | Service-account JSON used by `firebase-admin`. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | `api/push.js` | For push notifications | Generate once with `npx web-push generate-vapid-keys`. Without them the push switch is hidden in Settings. |
+| `VAPID_SUBJECT` | `api/push.js` | Optional | `mailto:` or `https:` contact for push services (default: the contact e-mail of the Privacy Policy). |
 
 4. Deploy. `vercel.json` sets function time limits (`dl` 60 s, `admin-vip` 30 s, `search` and `yt-playlist` 20 s, the others 15 s), rewrites for the legal pages and deep links, and headers (`sw.js` is served with `no-cache`).
 5. After changing any cached static file, increase `VERSION` in `sw.js`. `npm run check` verifies that the value exists and agrees with the "Version" line in the file header.
@@ -132,8 +138,10 @@ The Firebase web config and the database rules are **not** in the archive.
 1. Create a Firebase project, enable **Authentication → Google** and add your domain to the authorised domains.
 2. Create a **Realtime Database**.
 3. Create `firebase-config.js` (loaded by `index.html` before the core script) with the web config. Without it Firebase features stay disabled.
-4. Publish the database rules. The app writes to `users`, `friends`, `friendRequests`, `dms`, `stats`, `notifications`, `collab` and `rooms`. The app also *attempts* to write `likes/{uid}` and `feed/{uid}`; with the reference rules (no entry for them) Firebase rejects these writes and likes stay local.
+4. Publish the database rules (`database.rules.json`). The app writes to `users`, `friends`, `friendRequests`, `dms`, `stats`, `notifications`, `collab`, `rooms` and `chatMeta`. Two additions over the older rules: `rooms/$roomId/reactions` (reactions from every member) and `chatMeta` ("typing…" and "seen"). Until they are published the app keeps working: reactions are visible only to the sender and the chat shows no typing / seen status. The app also *attempts* to write `likes/{uid}` and `feed/{uid}`; with the reference rules (no entry for them) Firebase rejects these writes and likes stay local.
 5. Keep the `.indexOn` entries of the reference rules (`users` → `email`, `dms/$room` → `ts`, `stats/$uid/songs` → `count`, `notifications/$uid` → `read`, `ts`); friend search, chat and leaderboards use them.
+
+Push subscriptions (`pushSubs`) and rate-limit stamps (`pushRate`) are written only by the server through the Admin SDK; they have **no** entry in the rules, so browsers cannot read or write them.
 
 `scripts/fixtures/database.rules.json` is a reference copy used by tests (for example to check that the Privacy Policy matches who can read what). It is a test fixture, not a deployment file; your deployed rules remain the source of truth, so update the fixture when they change.
 
@@ -148,7 +156,8 @@ Rules summary (reference copy):
 | `stats/{uid}` | any signed-in user | the owner |
 | `notifications/{uid}` | the owner | the owner |
 | `collab/{id}` | any signed-in user | the creator; members for `songs` |
-| `rooms/{id}` | any signed-in user | the host; members for `state` and their own entry |
+| `rooms/{id}` | any signed-in user | the host; members for `state`, `reactions` and their own entry |
+| `chatMeta/{uidA_uidB}/{uid}` | the two participants | only that `uid`, and only a participant (`typingAt`, `readAt` numbers) |
 
 ## API endpoints
 
@@ -162,9 +171,10 @@ All functions live in `api/` and return JSON. Errors include a stable `code` (fo
 | `/api/yt-meta` | GET | `ids` (comma-separated, up to 20) | Metadata for known video IDs. |
 | `/api/yt-playlist` | GET | `list` (playlist ID) | Public YouTube playlist, up to 200 songs. Auto mixes and private lists return 422 `unsupported_list`. |
 | `/api/dl` | GET | `v` (video ID) | Returns `{ok, link, title}` from the RapidAPI conversion service. Accepts requests from the app's own origin only. The server does not store or proxy the audio file. |
+| `/api/push` | GET, POST | GET `?key=1`; POST JSON `action` = `subscribe`, `unsubscribe`, `purge`, `notify` plus `idToken` | Web Push. GET returns the public VAPID key (404 `no_key` when not configured). POST verifies the Firebase ID token; `notify` works only between mutual friends (`kind: dm`) or for a pending request (`kind: friend`), is rate-limited (4 s per sender, recipient and kind) and builds the payload on the server. |
 | `/api/admin-vip` | POST | JSON body: `idToken`, `targetUid`, `vip` | Administrator only; verifies the Firebase ID token and updates the VIP fields. |
 
-Error codes: `method_not_allowed`, `bad_params`, `forbidden`, `forbidden_origin`, `session_invalid`, `failed`, `bad_id`, `no_key`, `not_found`, `convert_failed`, `query_too_short`, `unavailable`, `bad_list`, `unsupported_list`, `empty`. `/api/search` can also return `noticeCode: "no_more_pages"`.
+Error codes: `method_not_allowed`, `bad_params`, `forbidden`, `forbidden_origin`, `session_invalid`, `failed`, `bad_id`, `no_key`, `not_found`, `convert_failed`, `query_too_short`, `unavailable`, `bad_list`, `unsupported_list`, `empty`, `not_friends`, `rate_limited`. `/api/search` can also return `noticeCode: "no_more_pages"`.
 
 ## PWA and offline behaviour
 
@@ -178,7 +188,7 @@ Error codes: `method_not_allowed`, `bad_params`, `forbidden`, `forbidden_origin`
 | Import YouTube playlist | `/?do=import` |
 | Social | `/?pg=social` |
 
-- `sw.js` precaches the app shell (all scripts, the three legal pages, icons), uses stale-while-revalidate for same-origin files, network-first for page navigations with an offline fallback to `index.html`, and cache-first for YouTube artwork (max 250 images) and fonts. API calls, Firebase and the YouTube player are never cached by the worker.
+- `sw.js` precaches the app shell (all scripts, the three legal pages, icons), uses stale-while-revalidate for same-origin files, network-first for page navigations with an offline fallback to `index.html`, and cache-first for YouTube artwork (max 250 images) and fonts. API calls, Firebase and the YouTube player are never cached by the worker. The worker also handles `push` (shows a notification unless the app is focused) and `notificationclick` (focuses the app and opens the chat).
 - Offline playback works only for songs you downloaded (IndexedDB). Search, lyrics, YouTube playback and all Firebase features need a connection.
 
 ## Shortcuts
@@ -196,6 +206,7 @@ Keyboard (ignored while typing in a field or with Ctrl / Cmd / Alt held):
 | `S` | Shuffle |
 | `R` | Repeat |
 | `Y` | Lyrics |
+| `Z` | Full-screen lyrics (press again or `Esc` to close) |
 | `A` | Toggle radio mode |
 | `O` | Rooms |
 | `B` | Leaderboard |
@@ -258,12 +269,15 @@ The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fa
 | Command | What it does |
 | --- | --- |
 | `npm run check` | Syntax of all JS, JSON validity, unique HTML ids, service-worker shell paths and version, Vercel rewrites, API guards, i18n tables (`scripts/check-i18n.js`) and legal pages in sync (`build-legal --check`). |
-| `npm test` | Runs all suites below. |
+| `npm test` | Runs all suites below (about two minutes). |
 | `npm run test:radio` | Radio / related-song logic. |
 | `npm run test:nav` | Previous / Play / Next buttons: disabled state, shortcuts, Media Session, immediate enabling (jsdom, fake YouTube player). |
 | `npm run test:friends` | Friends list: every friend visible (no inner scroll box, profile without `uid`, unreadable profile), online-first sorting, filter box, no duplicate listeners, leaderboard and send picker include everyone. |
+| `npm run test:chat` | Chat reply / delete / typing / seen / privacy switch / fallback when `chatMeta` is denied; room reactions (any member, throttling, fallback); push hooks on send. |
+| `npm run test:lyrics` | Full-screen lyrics: LRC parsing, line highlighting by time, tap to seek, font size, Esc / `Z`, wake lock, plain-text fallback, language switch. |
+| `npm run test:push` | `api/push.js` with mocked `firebase-admin` and `web-push` (auth, validation, friendship check, rate limit, payload, dead-subscription cleanup, CORS); client module with a fake service worker; `sw.js` push and click handlers in a sandbox. Real delivery through browser push services is **not** testable offline. |
 | `npm run test:legal` | Legal pages: generated files in sync, three languages, one date, no placeholders, facts versus code and rules, instant language switch, `storage` event, links from the app. |
-| `npm run test:i18n` | Live language switching (az → en → ru → az) over 33 UI scenarios (pages, open modals, dialogs, chat, player) compared with a fresh load in each language; mixed-script detection; head metadata; locale-aware times; API codes. Takes about one minute. |
+| `npm run test:i18n` | Live language switching (az → en → ru → az) over 37 UI scenarios (pages, open modals, dialogs, chat, player) compared with a fresh load in each language; mixed-script detection; head metadata; locale-aware times; API codes. Takes about one minute. |
 
 `npm run check` reports one failure when `firebase-config.js` is present in the working tree: *External Firebase file must remain separate*. This is expected because the file is supplied separately.
 
@@ -274,7 +288,8 @@ The tests run in jsdom with an in-memory Firebase and IndexedDB. They do not rep
 ## Security and privacy notes
 
 - Firebase rules decide access. Any signed-in user can read `users`, `stats`, `friends`, `rooms` and `collab`; only the two participants can read a DM room. The privacy toggles (now playing, statistics, online) are enforced by the app: they stop writing and remove the data, but the rules do not hide existing data from other signed-in users.
-- Messages are not end-to-end encrypted.
+- Messages are not end-to-end encrypted. The app lets you delete only your own messages, but the rules technically let both chat participants write to the room.
+- Push: `api/push.js` verifies the ID token, only notifies mutual friends, rate-limits, builds the title from the database (not from the client) and never forwards tokens. Notification text (sender name, first 120 characters) travels through the browser vendor's push service. Subscriptions are deleted when you switch push off, when the push service reports them expired, and on account deletion.
 - `api/dl.js` answers only requests from the app's own origin and never stores audio; downloaded copies stay in the user's browser. Keep this feature consistent with YouTube's terms and local copyright law.
 - `api/admin-vip.js` verifies a Firebase ID token and a fixed administrator UID before changing VIP fields; the rules stop users from changing their own VIP fields.
 - The app's own code sets no cookies, has no analytics and loads no advertising scripts (`test:legal` checks the external script hosts). YouTube and Google / Firebase may use their own storage.

@@ -23,6 +23,7 @@ const SEED = {
   stats: { u_me: { songs: { abcdefghijk: { title: 'Song A', artist: 'Art A', count: 5, lastPlayed: NOW } } },
     u_f1: { songs: { bcdefghijkl: { title: 'Song B', artist: 'Art B', count: 9, lastPlayed: NOW }, cdefghijklm: { title: 'Song C', artist: 'Art C', count: 3, lastPlayed: NOW }, defghijklmn: { title: 'Song D', artist: 'Art D', count: 2, lastPlayed: NOW } } } },
   collab: { c1: { name: 'Road trip', owner: 'u_me', ownerName: 'Me Tester', createdAt: NOW, members: { u_me: { name: 'Me Tester' } }, songs: { abcdefghijk: { title: 'Song A', artist: 'Art A' } } } },
+  rooms: { ROOM1: { host: 'u_f1', name: 'Room', createdAt: NOW, members: { u_me: { name: 'Me Tester' }, u_f1: { name: 'Friend One' } }, state: { videoId: 'aaaaaaaaaaa', playing: false, pos: 0, at: NOW } } },
   dms: { u_f1_u_me: { m1: { uid: 'u_f1', name: 'Friend One', photo: '', text: 'hey', ts: NOW - 1000 }, m2: { uid: 'u_me', name: 'Me Tester', photo: '', text: '🎵 Song B — Art B https://cahsmusic.vercel.app/s/bcdefghijkl', ts: NOW } } }
 };
 const USER = { uid: 'u_me', displayName: 'Me Tester', email: 'me@example.com', photoURL: '' };
@@ -62,6 +63,10 @@ const SCENARIOS = {
   'modal: leaderboard (open)': async a => { await a.window.MU_EXTRAS.openBoard(); await sleep(150); },
   'modal: Wrapped (open)': async a => { const b = [...a.document.querySelectorAll('button')].find(x => /wrapped/i.test(x.textContent) || x.dataset.muAction === 'open-wrapped'); if (b) b.click(); await sleep(200); },
   'chat with a friend (song card, times)': async a => { a.window.eval('openDM(S.friends["u_f1"])'); await sleep(100); },
+  'chat: reply bar open + typing / seen status': async a => { a.window.eval('openDM(S.friends["u_f1"])'); await sleep(120); a.document.querySelector('#msgs .mrow .mact[data-act=reply]').click(); a.window.__fb.root.chatMeta = { u_f1_u_me: { u_f1: { typingAt: Date.now(), readAt: Date.now() + 1000 } } }; a.window.__fb.notify(); await sleep(80); },
+  'full-screen lyrics (open, synced lines)': async a => { a.window.fetch = async u => String(u).includes('/api/lyrics') ? { ok: true, status: 200, json: async () => ({ found: true, lyrics: 'x', synced: '[00:01.00]Line one\n[00:05.00]Line two' }), text: async () => '', headers: { get: () => '' } } : { ok: false, status: 503, json: async () => ({}), text: async () => '', headers: { get: () => '' } }; a.window.playSong(song(a.window)); await sleep(80); await a.window.MU_EXTRAS.openLyricsFS(); await sleep(150); },
+  'full-screen lyrics (open, no lyrics found)': async a => { a.window.playSong(song(a.window)); await sleep(80); await a.window.MU_EXTRAS.openLyricsFS(); await sleep(150); },
+  'room modal with reaction bar': async a => { await a.window.MU_PLUS.joinRoom('ROOM1'); await sleep(150); a.window.MU_PLUS.openRoomModal(); await sleep(100); },
   'hamburger menu (open)': async a => { a.window.eval('openHam()'); },
   'queue with one song': async a => { a.window.eval('S.queue=[S.list[1]];renderQueue()'); },
   'song playing (player bar, now-playing, SR announcement)': async a => { a.window.playSong(song(a.window)); await sleep(80); },

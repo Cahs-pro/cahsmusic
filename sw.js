@@ -1,6 +1,6 @@
 /*
  * Music Universe — Service Worker / PWA cache
- * Version: 67
+ * Version: 68
  *
  * Cache strategies:
  *   1) App shell       -> precache during installation
@@ -11,7 +11,7 @@
  *   6) APIs, Firebase, YouTube player/media -> network only; never cached here
  */
 
-const VERSION = 'v66';
+const VERSION = 'v68';
 const CACHE_PREFIX = 'mu-';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${VERSION}`;
@@ -33,6 +33,7 @@ const APP_SHELL = [
   '/ui-dialogs.js',
   '/playback-nav.js',
   '/legal-i18n.js',
+  '/push.js',
   '/terms.html',
   '/privacy.html',
   '/copyright.html',
@@ -298,4 +299,38 @@ self.addEventListener('message', event => {
       await trimCache(cache, MAX_IMAGE_ENTRIES);
     })());
   }
+});
+
+/* ── Web Push (api/push.js): yeni mesaj / dostluq istəyi ──
+   Tətbiq açıq və fokusdadırsa bildiriş göstərilmir (səhifənin özündə artıq görünür). */
+self.addEventListener('push', event => {
+  let p = {};
+  try { p = event.data ? event.data.json() : {}; } catch (_) { try { p = { body: event.data.text() }; } catch (__) { p = {}; } }
+  const title = String(p.title || 'Music Universe').slice(0, 80);
+  const body = String(p.body || '').slice(0, 160);
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (wins.some(c => c.focused && c.visibilityState === 'visible')) return;
+    await self.registration.showNotification(title, {
+      body, tag: p.tag || 'mu', renotify: true,
+      icon: '/icon-192.png', badge: '/icon-192.png',
+      data: { url: typeof p.url === 'string' && p.url.startsWith('/') ? p.url : '/', uid: p.uid || '', kind: p.kind || '' }
+    });
+  })());
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const d = event.notification.data || {};
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of wins) {
+      if ('focus' in c) {
+        await c.focus();
+        try { c.postMessage({ type: 'mu-open', url: d.url, uid: d.uid, kind: d.kind }); } catch (_) {}
+        return;
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(d.url || '/');
+  })());
 });

@@ -48,6 +48,9 @@
     },
     "api/yt-playlist.js": {
       "maxDuration": 20
+    },
+    "api/push.js": {
+      "maxDuration": 15
     }
   },
   "headers": [

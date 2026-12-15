@@ -98,6 +98,12 @@
           ".write": "auth != null && (data.parent().child('host').val() == auth.uid || data.parent().child('members').child(auth.uid).exists())",
           ".validate": "newData.child('videoId').isString() && newData.child('videoId').val().length <= 20 && newData.child('playing').isBoolean() && newData.child('pos').isNumber() && newData.child('at').isNumber()"
         },
+        "reactions": {
+          ".write": "auth != null && (data.parent().child('host').val() == auth.uid || data.parent().child('members').child(auth.uid).exists())",
+          "$rid": {
+            ".validate": "!newData.exists() || (newData.child('by').val() == auth.uid && newData.child('emoji').isString() && newData.child('emoji').val().length <= 8 && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('at').isNumber())"
+          }
+        },
         "members": {
           "$uid": {
             ".write": "auth != null && auth.uid == $uid",
@@ -113,6 +119,23 @@
         },
         "createdAt": {
           ".validate": "newData.isNumber()"
+        }
+      }
+    },
+    "chatMeta": {
+      "$room": {
+        ".read": "auth != null && ($room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid))",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && ($room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid))",
+          "typingAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "readAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

@@ -103,6 +103,14 @@ function loadLegal(page, { ls = {}, search = '' } = {}) {
     for (const f of ['nowPlaying', 'weekPlays', 'badges', 'privacy', 'notifEnabled', 'stats', 'lastSeen']) assert.ok(new RegExp('users/\\$\\{[^}]+\\}/' + f).test(code) || f === 'lastSeen', 'code does not write ' + f);
     for (const l of LANGS) for (const f of ['nowPlaying', 'weekPlays', 'badges', 'users/{uid}/stats', 'users/{uid}/privacy']) assert.ok(priv(l).includes(f), `${l}: ${f}`);
   });
+  await ok('Privacy Policy covers the newer data flows found in code: chat activity (chatMeta), reply field, room reactions, push subscriptions (pushSubs / pushRate / /api/push), four privacy settings', () => {
+    const push = rd('api/push.js'); assert.match(push, /pushSubs\//); assert.match(push, /pushRate\//);
+    assert.match(code, /chatMeta\//); assert.match(code, /msg\.reply=\{id:rt\.id/); assert.match(code, /rooms\/\$\{rid\}\/reactions/);
+    for (const l of LANGS) { const t = priv(l);
+      for (const k of ['chatMeta/{uid1_uid2}/{uid}', 'typingAt', 'readAt', 'pushSubs/{uid}', 'pushRate', '/api/push', 'rooms/{id}/reactions', 'reply:']) assert.ok(t.includes(k), `${l}: missing ${k}`); }
+    assert.match(priv('az'), /dörd ayar/); assert.match(priv('en'), /four settings/); assert.match(priv('ru'), /четыре настройки/);
+    assert.deepEqual(['nowPlaying', 'stats', 'online', 'chat'].filter(k => !new RegExp(k + ':true').test(code)), [], 'privacy defaults changed: update the Privacy Policy');
+  });
   await ok('Privacy Policy names every third party loaded or called by the app', () => {
     const must = ['Firebase', 'YouTube', 'Vercel', 'LRCLIB', 'RapidAPI', 'Google Fonts', 'jsDelivr', 'gstatic'];
     for (const l of LANGS) for (const m of must) assert.ok(priv(l).includes(m), `${l}: ${m}`);
@@ -122,6 +130,17 @@ function loadLegal(page, { ls = {}, search = '' } = {}) {
     for (const [l, re] of [['az', /reklam göstərmir/], ['en', /does not show advertising/], ['ru', /не показывает рекламу/]]) assert.match(Object.values(TEXT.terms[l]).join(' '), re, l);
     const hosts = new Set([...rd('index.html').matchAll(/<script[^>]+\bsrc="(https?:\/\/[^"\/]+)/g)].map(m => m[1]));
     assert.deepEqual([...hosts].sort(), ['https://cdn.jsdelivr.net', 'https://www.gstatic.com']);
+  });
+
+  await ok('sitemap.xml lists the home page and the three legal pages (all routable); robots.txt points to it and does not block them', () => {
+    const sm = rd('sitemap.xml'); const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+    assert.deepEqual(locs.sort(), ['https://cahsmusic.vercel.app/', 'https://cahsmusic.vercel.app/copyright', 'https://cahsmusic.vercel.app/privacy', 'https://cahsmusic.vercel.app/terms']);
+    const v = JSON.parse(rd('vercel.json'));
+    for (const p of PAGES) assert.ok(v.rewrites.some(r => r.source === '/' + p), p + ' has no rewrite');
+    const rb = rd('robots.txt'); assert.match(rb, /^Sitemap: https:\/\/cahsmusic\.vercel\.app\/sitemap\.xml$/m);
+    const dis = [...rb.matchAll(/^Disallow:\s*(\S*)/gm)].map(m => m[1]);
+    for (const p of ['/', '/terms', '/privacy', '/copyright']) assert.ok(!dis.some(d => d && (p === d || p.startsWith(d)) ), p + ' is blocked by robots.txt');
+    assert.ok(dis.includes('/api/'));
   });
 
   // ───────── Part B: jsdom behaviour ─────────

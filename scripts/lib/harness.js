@@ -25,7 +25,7 @@ function inlineScripts(html, extra) {
   return extra ? html.replace('</body>', extra + '</body>') : html;
 }
 
-/** Creates a window running the whole app. opts: { lang, localStorage:{k:v}, file:'index.html', fb: false | true | {user, seed} (in-memory fake Firebase, signed in) } */
+/** Creates a window running the whole app. opts: { setup(win), lang, localStorage:{k:v}, file:'index.html', fb: false | true | {user, seed} (in-memory fake Firebase, signed in) } */
 async function loadApp(opts = {}) {
   const file = opts.file || 'index.html';
   let html = read(file);
@@ -66,6 +66,7 @@ async function loadApp(opts = {}) {
       const handlers = {};
       Object.defineProperty(win.navigator, 'mediaSession', { configurable: true, value: { metadata: null, playbackState: 'none', setActionHandler(a, h) { handlers[a] = h; }, setPositionState() {}, __handlers: handlers } });
       win.MediaMetadata = win.MediaMetadata || class { constructor(o) { Object.assign(this, o); } };
+      if (opts.setup) opts.setup(win);                 // test-specific stubs (service worker, push, wake lock …) — runs before app scripts
     },
   });
   const w = dom.window;

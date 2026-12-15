@@ -1,0 +1,165 @@
+/* push.js — Music Universe · Web Push (brauzer bağlı olsa da yeni mesaj və dostluq istəyi bildirişi)
+ *
+ * Standart Web Push (VAPID). Server: /api/push. Abunə yalnız istifadəçi ayarlardan "Push bildirişləri"ni
+ * açanda yaradılır; söndürəndə və ya hesab silinəndə serverdən də silinir.
+ *
+ *   window.MU_PUSH = { supported, status, enable, disable, notify, purge, bindRow, openChat }
+ *   status() → "unsupported" | "unconfigured" | "denied" | "off" | "on"
+ *
+ * Quraşdırılmayıbsa (serverdə VAPID açarları yoxdursa) ayar sətri gizlənir və notify() heç nə etmir.
+ * Söhbətə heç vaxt mane olmur: bütün şəbəkə xətaları səssiz udulur.
+ */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+  const lang = () => { try { const l = (typeof LANG !== "undefined" && LANG) || ls.get("mu_lang"); return ["az", "en", "ru"].includes(l) ? l : "az"; } catch (_) { return "az"; } };
+  const hasUser = () => { try { return !!(typeof FB !== "undefined" && FB && typeof fbA !== "undefined" && fbA && fbA.currentUser); } catch (_) { return false; } };
+  const t = (k) => { try { return T(k); } catch (_) { return k; } };
+
+  const supported = () => !!(("serviceWorker" in navigator) && ("PushManager" in window) && ("Notification" in window));
+
+  let keyCache; // undefined = bilinmir, null = qurulmayıb, string = açıq açar
+  async function publicKey() {
+    if (keyCache !== undefined) return keyCache;
+    try {
+      const r = await fetch("/api/push?key=1", { headers: { Accept: "application/json" } });
+      if (!r.ok) { keyCache = null; return null; }
+      const j = await r.json();
+      keyCache = j && j.publicKey ? j.publicKey : null;
+    } catch (_) { return undefined; }       // şəbəkə xətası: sonra yenidən yoxlanılsın
+    return keyCache;
+  }
+
+  const b64ToU8 = s => {
+    const pad = "=".repeat((4 - (s.length % 4)) % 4), raw = atob((s + pad).replace(/-/g, "+").replace(/_/g, "/"));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  };
+
+  async function call(body) {
+    const idToken = await fbA.currentUser.getIdToken();
+    const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ idToken }, body)) });
+    let j = {}; try { j = await r.json(); } catch (_) {}
+    if (!r.ok) { const e = new Error((j && j.error) || "HTTP " + r.status); e.code = j && j.code; throw e; }
+    return j;
+  }
+
+  async function registration() { return navigator.serviceWorker.ready; }
+
+  async function status() {
+    if (!supported()) return "unsupported";
+    const k = await publicKey();
+    if (k === null) return "unconfigured";
+    if (Notification.permission === "denied") return "denied";
+    if (Notification.permission === "granted" && ls.get("mu_push") === "1") {
+      try { const sub = await (await registration()).pushManager.getSubscription(); if (sub) return "on"; } catch (_) {}
+    }
+    return "off";
+  }
+
+  async function enable() {
+    if (!supported()) return "unsupported";
+    if (!hasUser()) return "login";
+    const key = await publicKey();
+    if (!key) return "unconfigured";
+    const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+    if (perm !== "granted") return "denied";
+    const reg = await registration();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
+    await call({ action: "subscribe", subscription: JSON.parse(JSON.stringify(sub)), lang: lang() });
+    ls.set("mu_push", "1");
+    return "on";
+  }
+
+  async function disable() {
+    ls.set("mu_push", "0");
+    if (!supported()) return "off";
+    try {
+      const sub = await (await registration()).pushManager.getSubscription();
+      if (sub) {
+        const endpoint = sub.endpoint;
+        await sub.unsubscribe();
+        if (hasUser()) await call({ action: "unsubscribe", endpoint }).catch(() => {});
+      }
+    } catch (_) {}
+    return "off";
+  }
+
+  // Giriş edəndə / dil dəyişəndə mövcud abunəni serverdə yenilə (dil bildiriş mətnini təyin edir)
+  async function resync() {
+    try {
+      if (ls.get("mu_push") !== "1" || !supported() || !hasUser() || Notification.permission !== "granted") return;
+      if (!(await publicKey())) return;
+      const sub = await (await registration()).pushManager.getSubscription();
+      if (sub) await call({ action: "subscribe", subscription: JSON.parse(JSON.stringify(sub)), lang: lang() });
+    } catch (_) {}
+  }
+
+  // Fire-and-forget: yeni mesaj / dostluq istəyi barədə alıcıya push göndərilməsini serverdən xahiş et
+  async function notify(o) {
+    try {
+      if (!o || !o.to || !hasUser() || !supported()) return;
+      if ((await publicKey()) == null) return;
+      await call({ action: "notify", to: o.to, kind: o.kind, text: o.text || "" });
+    } catch (_) {}
+  }
+
+  async function purge() {
+    try { if (hasUser() && (await publicKey())) await call({ action: "purge" }); } catch (_) {}
+    try { const sub = await (await registration()).pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch (_) {}
+    ls.set("mu_push", "0");
+  }
+
+  /* ── Ayarlar pəncərəsindəki sətir (index.html openSettings → #push-row) ── */
+  async function bindRow() {
+    const row = $("push-row"); if (!row) return;
+    const inp = $("push-toggle"), sub = $("push-sub");
+    const st = await status();
+    if (!$("push-row")) return;                              // arada pəncərə yenilənib
+    if (st === "unconfigured") { row.style.display = "none"; return; }
+    row.style.display = "";
+    const paint = s => {
+      inp.checked = s === "on";
+      inp.disabled = s === "unsupported" || s === "denied";
+      sub.textContent = s === "unsupported" ? t("pushUnsupported") : s === "denied" ? t("pushDenied") : s === "on" ? t("pushOn") : t("pushSub");
+    };
+    paint(st);
+    inp.addEventListener("change", async () => {
+      inp.disabled = true;
+      let r;
+      try { r = inp.checked ? await enable() : await disable(); } catch (_) { r = "failed"; }
+      inp.disabled = false;
+      if (r === "login") { paint("off"); sub.textContent = t("pushNeedLogin"); return; }
+      if (r === "failed") { paint("off"); sub.textContent = t("pushFailed"); return; }
+      paint(r);
+    });
+  }
+
+  /* ── Bildirişə klikləyəndə dostun söhbəti açılır ── */
+  async function openChat(uid) {
+    try {
+      if (S._frLoad) await S._frLoad;
+      if (typeof switchPage === "function") switchPage("social");
+      const f = S.friends && S.friends[uid];
+      if (f && typeof openDM === "function") openDM(f);
+    } catch (_) {}
+  }
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", e => {
+      const d = e && e.data; if (d && d.type === "mu-open" && d.uid && d.kind === "dm") openChat(d.uid);
+    });
+  }
+  try {
+    const dm = new URLSearchParams(location.search).get("dm");
+    if (dm && /^[A-Za-z0-9_-]{1,128}$/.test(dm)) {
+      let tries = 0;
+      const iv = setInterval(() => { if ((typeof S !== "undefined" && S.friends && S.friends[dm]) || ++tries > 40) { clearInterval(iv); if (S.friends && S.friends[dm]) openChat(dm); } }, 500);
+    }
+  } catch (_) {}
+
+  window.addEventListener("mu:languagechange", () => { resync(); });
+  setTimeout(resync, 4000);
+
+  window.MU_PUSH = { supported, status, enable, disable, notify, purge, bindRow, openChat, _resync: resync };
+})();

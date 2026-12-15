@@ -1,0 +1,10 @@
+# Music Universe — https://cahsmusic.vercel.app
+User-agent: *
+Allow: /
+# Serverless functions, internal scripts and private deep links are not meant for indexing
+Disallow: /api/
+Disallow: /scripts/
+Disallow: /room/
+Disallow: /collab/
+
+Sitemap: https://cahsmusic.vercel.app/sitemap.xml

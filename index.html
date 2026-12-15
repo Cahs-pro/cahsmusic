@@ -401,6 +401,22 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
 .mrow.me .mbbl{background:var(--gd);border-color:rgba(30,215,96,.2)}
 .mtime{font-size:.62rem;color:var(--t3);margin-top:3px}
 .mrow.me .mtime{text-align:right}
+.mbody{min-width:0}
+.macts{display:none;gap:4px;margin-top:2px}
+.mrow:hover .macts,.mrow.acts-on .macts{display:flex}
+.mrow.me .macts{justify-content:flex-end}
+.mact{background:var(--c3);border:1px solid var(--bd2);color:var(--t2);border-radius:7px;font-size:.7rem;padding:2px 8px;cursor:pointer}
+.mact:hover{border-color:var(--g);color:var(--tx)}
+.mreply{border-left:3px solid var(--g);background:rgba(128,128,128,.12);padding:4px 8px;margin-bottom:4px;border-radius:6px;font-size:.72rem;color:var(--t2);cursor:pointer;max-height:3.4em;overflow:hidden}
+.mreply b{color:var(--tx);margin-right:5px}
+.mstatus{font-size:.62rem;color:var(--t3);text-align:right;margin-top:1px}
+.mstatus.seen{color:var(--g)}
+#ch-sub.typing{color:var(--g);font-weight:700}
+.mrow.flash .mbbl{outline:2px solid var(--g)}
+.replybar{display:none;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid var(--bd);background:var(--c2);font-size:.74rem;color:var(--t2);flex-shrink:0}
+.replybar .rb-body{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.replybar b{color:var(--tx);margin:0 5px}
+.replybar button{background:none;border:none;color:var(--t2);cursor:pointer;font-size:14px}
 .chatfoot{padding:9px 12px;border-top:1px solid var(--bd);display:flex;gap:7px;align-items:center;background:var(--c2);flex-shrink:0}
 #msginput{flex:1;background:var(--c1);border:1.5px solid var(--bd2);border-radius:50px;padding:8px 14px;color:var(--tx);font-size:.82rem;outline:none;resize:none;transition:border-color .2s}
 #msginput:focus{border-color:var(--g);box-shadow:0 0 0 3px var(--gd)}
@@ -1068,6 +1084,7 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
             </button>
           </div>
           <div id="msgs"><div class="echint" id="echint"></div></div>
+          <div class="replybar" id="replybar" style="display:none"><div class="rb-body"><span id="rb-lbl"></span> <b id="rb-name"></b><span id="rb-text"></span></div><button type="button" id="rb-x">✕</button></div>
           <div class="chatfoot">
             <textarea id="msginput" rows="1" placeholder="Mesaj yaz..."></textarea>
             <button id="sndbtn" disabled>
@@ -1275,7 +1292,7 @@ const fbA = FB ? firebase.auth()     : null;
 const fbD = FB ? firebase.database() : null;
 
 /* ══ MƏXFİLİK (dostlara görünən) — plus.js sinxronlayır ══ */
-window.MU_PRIV=(()=>{const d={nowPlaying:true,stats:true,online:true};try{return Object.assign(d,JSON.parse(localStorage.getItem("mu_privacy")||"{}"))}catch(_){return d}})();
+window.MU_PRIV=(()=>{const d={nowPlaying:true,stats:true,online:true,chat:true};try{return Object.assign(d,JSON.parse(localStorage.getItem("mu_privacy")||"{}"))}catch(_){return d}})();
 window.MU_PRIV_ON=k=>window.MU_PRIV[k]!==false;
 
 /* ══ I18N ══ */
@@ -1432,11 +1449,20 @@ Object.assign(TX.ru,{"metaTitle":"Music Universe — Мир музыки"});
 Object.assign(TX.az,{"frFilter":"Dostlar arasında axtar...","noFriendsMatch":"Uyğun dost tapılmadı."});
 Object.assign(TX.en,{"frFilter":"Search your friends...","noFriendsMatch":"No matching friends."});
 Object.assign(TX.ru,{"frFilter":"Поиск среди друзей...","noFriendsMatch":"Подходящих друзей не найдено."});
+Object.assign(TX.az,{"replyMsg":"Cavab ver","replyingTo":"Cavab:","delMsg":"Sil","delMsgConfirm":"Mesaj silinsin?","delMsgHint":"Mesaj söhbətdən hər iki tərəf üçün silinəcək.","delMsgFailed":"Mesaj silinmədi","typing":"yazır…","seen":"Görüldü","sent":"Göndərildi"});
+Object.assign(TX.en,{"replyMsg":"Reply","replyingTo":"Replying to","delMsg":"Delete","delMsgConfirm":"Delete this message?","delMsgHint":"The message will be removed from the chat for both of you.","delMsgFailed":"Couldn’t delete the message","typing":"typing…","seen":"Seen","sent":"Sent"});
+Object.assign(TX.ru,{"replyMsg":"Ответить","replyingTo":"Ответ для","delMsg":"Удалить","delMsgConfirm":"Удалить сообщение?","delMsgHint":"Сообщение исчезнет из чата у обоих.","delMsgFailed":"Не удалось удалить сообщение","typing":"печатает…","seen":"Просмотрено","sent":"Отправлено"});
+Object.assign(TX.az,{"pushT":"Push bildirişləri","pushSub":"Yeni mesaj və dostluq istəyi (tətbiq bağlı olsa da)","pushOn":"Aktivdir: bu cihaza bildiriş gələcək","pushDenied":"Brauzer bildirişləri bloklayıb — brauzer ayarlarından icazə verin","pushUnsupported":"Bu brauzer / cihaz push bildirişlərini dəstəkləmir","pushNeedLogin":"Əvvəlcə hesaba daxil olun","pushFailed":"Aktivləşdirmək alınmadı, yenidən cəhd edin"});
+Object.assign(TX.en,{"pushT":"Push notifications","pushSub":"New messages and friend requests (even when the app is closed)","pushOn":"On: this device will get notifications","pushDenied":"Notifications are blocked — allow them in your browser settings","pushUnsupported":"This browser / device doesn’t support push notifications","pushNeedLogin":"Sign in first","pushFailed":"Couldn’t turn on notifications, please try again"});
+Object.assign(TX.ru,{"pushT":"Push-уведомления","pushSub":"Новые сообщения и запросы в друзья (даже когда приложение закрыто)","pushOn":"Включено: это устройство будет получать уведомления","pushDenied":"Уведомления заблокированы — разрешите их в настройках браузера","pushUnsupported":"Этот браузер / устройство не поддерживает push-уведомления","pushNeedLogin":"Сначала войдите в аккаунт","pushFailed":"Не удалось включить уведомления, попробуйте ещё раз"});
 /* Server (api/*.js) xəta / bildiriş kodları → istifadəçinin dilində mətn. Server mətni yalnız ehtiyat (fallback) kimi qalır. */
 Object.assign(TX.az,{"api_method_not_allowed":"Yanlış sorğu metodu","api_bad_params":"Yanlış və ya çatışmayan parametrlər","api_forbidden":"Yalnız admin istifadə edə bilər","api_forbidden_origin":"Bu sorğu yalnız Music Universe saytından qəbul olunur","api_session_invalid":"Sessiya etibarsızdır. Yenidən giriş edin.","api_failed":"Əməliyyat alınmadı. Yenidən cəhd edin.","api_bad_id":"Yanlış video ID","api_no_key":"Server konfiqurasiyası tamamlanmayıb","api_not_found":"Tapılmadı və ya gizlidir","api_convert_failed":"Audio linki hazırlanmadı. Yenidən cəhd edin.","api_query_too_short":"Axtarış üçün ən azı 2 simvol daxil edin.","api_unavailable":"YouTube hazırda əlçatan deyil.","api_bad_list":"Pleylist linki düzgün deyil.","api_unsupported_list":"Avtomatik Mix və şəxsi siyahılar idxal edilə bilmir.","api_empty":"Pleylistdə oxunan mahnı tapılmadı (siyahı gizli ola bilər).","api_no_more_pages":"API açarı olmadan əlavə səhifələr mövcud deyil."});
 Object.assign(TX.en,{"api_method_not_allowed":"Unsupported request method","api_bad_params":"Missing or invalid parameters","api_forbidden":"Admin only","api_forbidden_origin":"Requests are only accepted from the Music Universe site","api_session_invalid":"Your session is invalid. Please sign in again.","api_failed":"The operation failed. Please try again.","api_bad_id":"Invalid video ID","api_no_key":"The server is not fully configured","api_not_found":"Not found or private","api_convert_failed":"Couldn’t prepare the audio link. Please try again.","api_query_too_short":"Enter at least 2 characters to search.","api_unavailable":"YouTube is currently unavailable.","api_bad_list":"The playlist link is not valid.","api_unsupported_list":"Auto-generated mixes and private lists can’t be imported.","api_empty":"No readable songs found in the playlist (it may be private).","api_no_more_pages":"More pages are not available without an API key."});
 Object.assign(TX.ru,{"api_method_not_allowed":"Неподдерживаемый метод запроса","api_bad_params":"Неверные или отсутствующие параметры","api_forbidden":"Только для администратора","api_forbidden_origin":"Запросы принимаются только с сайта Music Universe","api_session_invalid":"Сессия недействительна. Войдите снова.","api_failed":"Не удалось выполнить операцию. Попробуйте ещё раз.","api_bad_id":"Неверный ID видео","api_no_key":"Сервер настроен не полностью","api_not_found":"Не найдено или скрыто","api_convert_failed":"Не удалось подготовить ссылку на аудио. Попробуйте ещё раз.","api_query_too_short":"Введите не менее 2 символов для поиска.","api_unavailable":"YouTube сейчас недоступен.","api_bad_list":"Недопустимая ссылка на плейлист.","api_unsupported_list":"Автоматические миксы и личные списки импортировать нельзя.","api_empty":"В плейлисте не найдено доступных песен (возможно, он скрыт).","api_no_more_pages":"Без API-ключа дополнительные страницы недоступны."});
 window.MU_API_MSG=(j,fb)=>{const c=j&&(j.code||j.noticeCode);const v=c&&TX[LANG]&&TX[LANG]["api_"+c];return v||(j&&(j.error||j.notice))||fb||"";};
+Object.assign(TX.az,{"api_not_friends":"Yalnız dostlara göndərilə bilər","api_rate_limited":"Çox tez-tez sorğu göndərilir"});
+Object.assign(TX.en,{"api_not_friends":"Only friends can be notified","api_rate_limited":"Too many requests, slow down"});
+Object.assign(TX.ru,{"api_not_friends":"Уведомлять можно только друзей","api_rate_limited":"Слишком много запросов"});
 
 let LANG  = localStorage.getItem("mu_lang")  || "az";
 let THEME = localStorage.getItem("mu_theme") || "dark";
@@ -2546,6 +2572,7 @@ document.getElementById("fr-add").addEventListener("click", async()=>{
     if(sentReq?.exists()){toast(T("requestAlreadySent"));return;}
     await fbD.ref(`friendRequests/${tuid}/${S.user.uid}`).set({fromUid:S.user.uid,fromName:S.user.displayName||T("anonymous"),fromEmail:S.user.email||"",fromPhoto:S.user.photoURL||"",ts:Date.now()});
     document.getElementById("fr-inp").value="";
+    if(window.MU_PUSH&&MU_PUSH.notify)MU_PUSH.notify({to:tuid,kind:"friend"});
     toast("✅ "+T("reqsent")+" → "+(td?.name||email));
   }catch(e){
     console.error("[FR add]",e);
@@ -2563,12 +2590,102 @@ document.getElementById("ptab-rq").addEventListener("click", ()=>{document.getEl
 
 /* ══ DM ══ */
 let _dmRef=null, currentProfile=null;
-function closeDMRef(){if(_dmRef){try{_dmRef.off();}catch(e){}}_dmRef=null;}
+/* Söhbət əlavələri: cavab vermək, öz mesajını silmək (dms qaydaları dəyişmir), "yazır…" və "görüldü" (chatMeta/{room}/{uid};
+   qayda hələ dərc olunmayıbsa və ya "Söhbət statusu" ayarı söndürülübsə bu hissə sakitcə söndürülür). */
+const CH={peer:{},off:[],room:null,typingTO:null,lastTyping:0,typingOn:false,readTS:0,tick:null,denied:false};
+const chatMetaOn=()=>!!(FB&&fbD&&S.user&&window.MU_PRIV_ON("chat")&&!CH.denied);
+const srvNow=()=>Date.now()+(S._srvOff||0);
+function chatMetaWrite(obj){
+  if(!chatMetaOn()||!CH.room)return Promise.resolve();
+  return Promise.resolve(fbD.ref(`chatMeta/${CH.room}/${S.user.uid}`).update(obj)).catch(e=>{
+    if(e&&(e.code==="PERMISSION_DENIED"||/permission/i.test(e.message||""))){CH.denied=true;updateChatSub();updateSeen();}
+  });
+}
+function closeDMRef(){
+  if(_dmRef){try{_dmRef.off();}catch(e){}}_dmRef=null;
+  clearTimeout(CH.typingTO);
+  if(CH.typingOn)chatMetaWrite({typingAt:0});
+  CH.typingOn=false;
+  CH.off.forEach(f=>{try{f()}catch(_){}});CH.off=[];clearInterval(CH.tick);CH.tick=null;
+  CH.peer={};CH.room=null;CH.readTS=0;
+}
 function getDMRoom(a,b){return [a,b].sort().join("_");}
+
+function updateChatSub(){
+  const sub=document.getElementById("ch-sub");if(!sub||!S.chatTarget)return;
+  const ta=CH.peer&&CH.peer.typingAt, d=srvNow()-(ta||0);
+  const typing=chatMetaOn()&&!!ta&&d<7000&&d>-5000;
+  if(typing){sub.textContent=T("typing");sub.classList.add("typing");}
+  else{sub.textContent=S.chatTarget.email||"";sub.classList.remove("typing");}
+}
+function updateSeen(){
+  const c=document.getElementById("msgs");if(!c)return;
+  c.querySelectorAll(".mstatus").forEach(e=>e.remove());
+  if(!chatMetaOn()||!S.user)return;
+  const ms=S._dmMsgs||[];let last=null;
+  for(let i=ms.length-1;i>=0;i--){if(ms[i].uid===S.user.uid){last=ms[i];break;}}
+  if(!last)return;
+  const row=[...c.querySelectorAll(".mrow")].find(r=>r.dataset.id===last.id);if(!row)return;
+  const seen=!!(CH.peer&&CH.peer.readAt&&CH.peer.readAt>=last.ts);
+  const d=document.createElement("div");d.className="mstatus"+(seen?" seen":"");d.textContent=seen?"✓✓ "+T("seen"):"✓ "+T("sent");
+  const b=row.querySelector(".mbody");if(b)b.appendChild(d);
+}
+function markRead(){
+  if(!chatMetaOn()||!CH.room||document.visibilityState==="hidden")return;
+  let lastPeer=0;(S._dmMsgs||[]).forEach(m=>{if(S.user&&m.uid!==S.user.uid)lastPeer=Math.max(lastPeer,m.ts||0);});
+  if(!lastPeer||lastPeer<=CH.readTS)return;
+  CH.readTS=lastPeer;
+  chatMetaWrite({readAt:firebase.database.ServerValue.TIMESTAMP});
+}
+document.addEventListener("visibilitychange",()=>{if(S.chatTarget)markRead();});
+window.addEventListener("focus",()=>{if(S.chatTarget)markRead();});
+
+function setTypingOff(){clearTimeout(CH.typingTO);if(CH.typingOn){CH.typingOn=false;chatMetaWrite({typingAt:0});}}
+document.getElementById("msginput").addEventListener("input",()=>{
+  if(!S.chatTarget||!chatMetaOn())return;
+  clearTimeout(CH.typingTO);
+  if(!document.getElementById("msginput").value.trim()){setTypingOff();return;}
+  const now=Date.now();
+  if(!CH.typingOn||now-CH.lastTyping>2500){CH.typingOn=true;CH.lastTyping=now;chatMetaWrite({typingAt:firebase.database.ServerValue.TIMESTAMP});}
+  CH.typingTO=setTimeout(setTypingOff,4000);
+});
+
+function renderReplyBar(){
+  const b=document.getElementById("replybar");if(!b)return;
+  if(!S.replyTo){b.style.display="none";return;}
+  b.style.display="flex";
+  document.getElementById("rb-lbl").textContent="↩ "+T("replyingTo");
+  document.getElementById("rb-name").textContent=S.replyTo.name||"";
+  document.getElementById("rb-text").textContent=S.replyTo.text||"";
+  document.getElementById("rb-x").setAttribute("aria-label",T("cancel"));document.getElementById("rb-x").title=T("cancel");
+}
+function setReply(m){S.replyTo={id:m.id,name:String(m.name||"").slice(0,80),text:String(m.text||"").slice(0,120)};renderReplyBar();document.getElementById("msginput").focus();}
+function clearReply(){S.replyTo=null;renderReplyBar();}
+document.getElementById("rb-x").addEventListener("click",clearReply);
+
+async function deleteMsg(m){
+  if(!S.user||m.uid!==S.user.uid||!CH.room)return;                 // yalnız öz mesajını silə bilərsən
+  const ok=await askConfirm({title:()=>T("delMsgConfirm"),message:()=>T("delMsgHint"),danger:true,confirmText:()=>T("del")});
+  if(!ok)return;
+  try{await fbD.ref(`dms/${CH.room}/${m.id}`).remove();if(S.replyTo&&S.replyTo.id===m.id)clearReply();}
+  catch(e){console.warn("[DM] silmə xətası:",e);toast(T("delMsgFailed"));}
+}
+function jumpToMsg(id){
+  const r=[...document.querySelectorAll("#msgs .mrow")].find(x=>x.dataset.id===id);if(!r)return;
+  if(r.scrollIntoView)r.scrollIntoView({block:"center"});
+  r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1300);
+}
+document.getElementById("msgs").addEventListener("click",e=>{
+  const row=e.target.closest(".mrow"),act=e.target.closest(".mact");
+  if(act&&row){const m=(S._dmMsgs||[]).find(x=>x.id===row.dataset.id);if(!m)return;if(act.dataset.act==="reply")setReply(m);else if(act.dataset.act==="del")deleteMsg(m);return;}
+  const rp=e.target.closest(".mreply");if(rp){jumpToMsg(rp.dataset.rid);return;}
+  if(row&&!e.target.closest("a,button,input,textarea"))row.classList.toggle("acts-on");     // telefonda toxunmaqla əməliyyatlar açılır
+});
 
 function openDM(friend){
   if(!FB||!fbD){toast(T("firebaseNotLoaded"));return;}
   if(!S.user){toast(T("signInRequired"));return;}
+  const sameChat=S.chatUid===friend.uid;
   S.chatUid=friend.uid;S.chatTarget=friend;
   document.querySelectorAll(".frrow").forEach(r=>r.classList.toggle("on",r.dataset.uid===friend.uid));
   document.getElementById("ch-title").textContent=friend.name||friend.displayName||"?";
@@ -2577,23 +2694,36 @@ function openDM(friend){
   document.getElementById("sndbtn").disabled=false;
   document.getElementById("soc-main").classList.add("chat-open");
   closeDMRef();
+  if(!sameChat)S.replyTo=null;
+  renderReplyBar();
   const cont=document.getElementById("msgs");cont.innerHTML='<div class="echint">'+T('loading')+'</div>';
-  const room=getDMRoom(S.user.uid,friend.uid);
+  const room=getDMRoom(S.user.uid,friend.uid);CH.room=room;
   const ref=fbD.ref("dms/"+room).orderByChild("ts").limitToLast(80);
   _dmRef=ref;
   ref.on("value",snap=>{
-    const ms=[];snap.forEach(ch=>{const v=ch.val()||{};ms.push({uid:v.uid||"",name:v.name||T("anonymous"),photo:v.photo||"",text:v.text||"",ts:v.ts||0});});
+    const ms=[];snap.forEach(ch=>{const v=ch.val()||{};ms.push({id:ch.key,uid:v.uid||"",name:v.name||T("anonymous"),photo:v.photo||"",text:v.text||"",ts:v.ts||0,reply:(v.reply&&typeof v.reply==="object")?v.reply:null});});
     ms.sort((a,b)=>a.ts-b.ts);
+    S._dmMsgs=ms;
     const c=document.getElementById("msgs");c.innerHTML="";
     if(!ms.length){c.innerHTML='<div class="echint">'+T('noMessages')+'<br><small style="color:var(--t3)">'+T('sayHello')+'</small></div>';return;}
     ms.forEach(m=>appendMsg(m,c));
+    updateSeen();
     requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});
+    markRead();
   },err=>{console.warn("[DM] yükləmə xətası:",err);document.getElementById("msgs").innerHTML='<div class="echint" style="color:var(--red)">'+T('messagesLoadFailed')+'<br><small>'+T('checkFirebaseRules')+'</small></div>';});
+  if(chatMetaOn()){
+    try{fbD.ref(".info/serverTimeOffset").once("value").then(o=>{S._srvOff=Number(o&&o.val&&o.val())||0;}).catch(()=>{});}catch(_){}
+    const pr=fbD.ref(`chatMeta/${room}/${friend.uid}`);
+    const h=pr.on("value",snap=>{CH.peer=snap.val()||{};updateChatSub();updateSeen();},()=>{CH.denied=true;updateChatSub();updateSeen();});
+    CH.off.push(()=>{try{pr.off("value",h);}catch(_){}});
+    CH.tick=setInterval(updateChatSub,1500);
+  }
+  updateChatSub();
 }
 
 function closeMobileChat(){
   document.getElementById("soc-main").classList.remove("chat-open");
-  closeDMRef();S.chatUid=null;S.chatTarget=null;
+  closeDMRef();S.chatUid=null;S.chatTarget=null;S.replyTo=null;S._dmMsgs=[];renderReplyBar();
   document.getElementById("sndbtn").disabled=true;
   document.getElementById("vpbtn").style.display="none";
   document.getElementById("ch-title").textContent="—";
@@ -2605,9 +2735,11 @@ window.closeMobileChat=closeMobileChat;
 
 function appendMsg(m,c){
   const me=S.user&&m.uid===S.user.uid;
-  const d=document.createElement("div");d.className="mrow"+(me?" me":"");
+  const d=document.createElement("div");d.className="mrow"+(me?" me":"");d.dataset.id=m.id||"";
   const tm=m.ts?new Date(m.ts).toLocaleTimeString(LANG,{hour:"2-digit",minute:"2-digit"}):"";
-  d.innerHTML='<img class="mav" src="'+X(m.photo||PHO)+'" alt="" onerror="this.onerror=null;this.src=\''+X(PHO)+'\'"/><div class="mbody">'+(me?"":'<div class="mname">'+X(m.name)+'</div>')+'<div class="mbbl">'+X(m.text)+'</div><div class="mtime">'+tm+'</div></div>';
+  const rp=m.reply?'<div class="mreply" data-rid="'+X(m.reply.id||"")+'"><b>'+X(String(m.reply.name||"").slice(0,80))+'</b>'+X(String(m.reply.text||"").slice(0,120))+'</div>':"";
+  const acts='<div class="macts"><button type="button" class="mact" data-act="reply" title="'+X(T("replyMsg"))+'" aria-label="'+X(T("replyMsg"))+'">↩</button>'+(me?'<button type="button" class="mact" data-act="del" title="'+X(T("delMsg"))+'" aria-label="'+X(T("delMsg"))+'">🗑</button>':"")+'</div>';
+  d.innerHTML='<img class="mav" src="'+X(m.photo||PHO)+'" alt="" onerror="this.onerror=null;this.src=\''+X(PHO)+'\'"/><div class="mbody">'+(me?"":'<div class="mname">'+X(m.name)+'</div>')+rp+'<div class="mbbl">'+X(m.text)+'</div><div class="mtime">'+tm+'</div>'+acts+'</div>';
   c.appendChild(d);
 }
 
@@ -2621,10 +2753,16 @@ async function sendMsg(){
   const inp=document.getElementById("msginput");
   const txt=inp.value.trim();if(!txt)return;
   const btn=document.getElementById("sndbtn");inp.value="";btn.disabled=true;
+  setTypingOff();
   const room=getDMRoom(S.user.uid,S.chatTarget.uid);
+  const msg={uid:S.user.uid,name:S.user.displayName||T("anonymous"),photo:S.user.photoURL||"",text:txt,ts:firebase.database.ServerValue.TIMESTAMP};
+  const rt=S.replyTo;
+  if(rt)msg.reply={id:rt.id,name:String(rt.name||"").slice(0,80),text:String(rt.text||"").slice(0,120)};   // əlavə sahə: dms qaydası bunu qadağan etmir
   try{
-    await fbD.ref("dms/"+room).push({uid:S.user.uid,name:S.user.displayName||T("anonymous"),photo:S.user.photoURL||"",text:txt,ts:firebase.database.ServerValue.TIMESTAMP});
+    await fbD.ref("dms/"+room).push(msg);
+    if(rt)clearReply();
     requestAnimationFrame(()=>{const c=document.getElementById("msgs");c.scrollTop=c.scrollHeight;});
+    if(window.MU_PUSH&&MU_PUSH.notify)MU_PUSH.notify({to:S.chatTarget.uid,kind:"dm",text:txt});
   }catch(e){console.warn("[DM] göndərmə xətası:",e);inp.value=txt;toast(T("messageSendFailed"));}
   finally{btn.disabled=false;inp.focus();}
 }
@@ -2974,11 +3112,16 @@ function openSettings(){
     <div class="eq-band"><input type="range" id="eq-treble" min="-12" max="12" step="1" value="${eq.treble}" oninput="updateEQ('treble',this.value)"/><span id="eq-treble-v">${eq.treble>0?"+":""}${eq.treble}dB</span><label>${T("eqTreble")}</label></div>
   </div>
 </div>
+<div class="settings-row" id="push-row" style="display:none">
+  <div><div class="settings-lbl">🔔 ${T("pushT")}</div><div class="settings-sub" id="push-sub">${T("pushSub")}</div></div>
+  <label class="mu-sw"><input type="checkbox" id="push-toggle" aria-label="${T("pushT")}"/><i></i></label>
+</div>
 <div class="settings-row">
   <div><div class="settings-lbl">👑 VIP</div><div class="settings-sub">${isVIP()?T("vipActiveShort"):T("premiumFeatures")}</div></div>
   <button onclick="closeM('m-settings');openVIPModal()" style="padding:6px 13px;border-radius:8px;background:${isVIP()?"var(--vpd)":"var(--g)"};color:${isVIP()?"var(--vip)":"#000"};font-size:.75rem;font-weight:700;border:none;cursor:pointer">${isVIP()?"👑 VIP":T("vipJoin")}</button>
 </div>`;
   openM("m-settings");
+  if(window.MU_PUSH&&MU_PUSH.bindRow)MU_PUSH.bindRow();
 }
 window.openSettings=openSettings;
 
@@ -3253,6 +3396,7 @@ function handleDeepLink(){
 <script src="/extras.js"></script>
 <script src="/music-universe-2026.js"></script>
 <script src="/social-plus.js"></script>
+<script src="/push.js"></script>
 <script src="/playback-nav.js"></script>
 
 </body>

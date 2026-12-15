@@ -2,15 +2,18 @@
 /* Minimal in-memory Firebase (compat API subset) for jsdom tests: auth with a signed-in user + a Realtime Database
    with ref().on/once/get/set/update/push/remove/transaction/orderByChild/limitToLast/equalTo/onDisconnect.
    NOT a rules engine — it only lets the UI run signed-in code paths offline. */
-function install(win, { user, seed, failGet = [] } = {}) {
+function install(win, { user, seed, failGet = [], denyWrite = [] } = {}) {
   const root = JSON.parse(JSON.stringify(seed || {}));
   const listeners = [];
   const seg = p => String(p || '').split('/').filter(Boolean);
   const getAt = (path) => { let n = root; for (const k of seg(path)) { if (n == null || typeof n !== 'object') return null; n = n[k]; } return n === undefined ? null : n; };
+  const resolveTs = v => { if (v && typeof v === 'object') { if (v['.sv'] === 'timestamp') return Date.now(); for (const k of Object.keys(v)) v[k] = resolveTs(v[k]); } return v; };
+  const denied = path => denyWrite.some(p => path === p || path.startsWith(p + '/') || (p.endsWith('*') && path.startsWith(p.slice(0, -1))));
+  const deny = path => { const e = new Error('PERMISSION_DENIED: Permission denied (' + path + ')'); e.code = 'PERMISSION_DENIED'; return e; };
   const setAt = (path, v) => {
     const ks = seg(path); if (!ks.length) { Object.keys(root).forEach(k => delete root[k]); Object.assign(root, v || {}); return; }
     let n = root; for (let i = 0; i < ks.length - 1; i++) { if (n[ks[i]] == null || typeof n[ks[i]] !== 'object') n[ks[i]] = {}; n = n[ks[i]]; }
-    if (v === null || v === undefined) delete n[ks[ks.length - 1]]; else n[ks[ks.length - 1]] = JSON.parse(JSON.stringify(v));
+    if (v === null || v === undefined) delete n[ks[ks.length - 1]]; else n[ks[ks.length - 1]] = resolveTs(JSON.parse(JSON.stringify(v)));
   };
   const snap = (path, val) => {
     const s = {
@@ -38,12 +41,18 @@ function install(win, { user, seed, failGet = [] } = {}) {
         }
         return v;
       },
-      once: async () => snap(path, r._val()),
+      once: async () => snap(path, path === '.info/serverTimeOffset' ? 0 : r._val()),
       get: async () => { if (failGet.some(p => path === p || path.startsWith(p + '/'))) throw new Error('fake read failure: ' + path); return snap(path, r._val()); },
-      on(ev, cb) { const run = () => cb(snap(path, r._val())); listeners.push({ path, cb, run }); Promise.resolve().then(run); return cb; },
+      on(ev, cb) {
+        if (ev === 'child_added') {                      // per-child events: existing children first, then every new key
+          const seen = new Set();
+          const runC = () => { const v = r._val(); if (v && typeof v === 'object') for (const k of Object.keys(v)) if (!seen.has(k)) { seen.add(k); cb(snap(path + '/' + k, v[k])); } };
+          listeners.push({ path, cb, run: runC }); Promise.resolve().then(runC); return cb;
+        }
+        const run = () => cb(snap(path, path === '.info/serverTimeOffset' ? 0 : r._val())); listeners.push({ path, cb, run }); Promise.resolve().then(run); return cb; },
       off(ev, cb) { for (let i = listeners.length - 1; i >= 0; i--) if (listeners[i].path === path && (!cb || listeners[i].cb === cb)) listeners.splice(i, 1); },
-      set: async v => { setAt(path, v); notify(); }, update: async v => { for (const [k, x] of Object.entries(v || {})) setAt(path + '/' + k, x); notify(); },
-      remove: async () => { setAt(path, null); notify(); },
+      set: async v => { if (denied(path)) throw deny(path); setAt(path, v); notify(); }, update: async v => { if (denied(path)) throw deny(path); for (const [k, x] of Object.entries(v || {})) setAt(path + '/' + k, x); notify(); },
+      remove: async () => { if (denied(path)) throw deny(path); setAt(path, null); notify(); },
       push(v) { const id = '-fk' + (++pushN); const c = ref(path + '/' + id); const p = v === undefined ? Promise.resolve() : c.set(v); c.then = p.then.bind(p); c.catch = p.catch.bind(p); return c; },
       transaction: async fn => { const nv = fn(getAt(path)); if (nv !== undefined) { setAt(path, nv); notify(); } return { committed: true, snapshot: snap(path, getAt(path)) }; },
       orderByChild: k => ref(path, { ...q, orderBy: k }), orderByKey: () => ref(path, q), limitToLast: n => ref(path, { ...q, last: n }), limitToFirst: n => ref(path, { ...q, first: n }),

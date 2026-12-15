@@ -31,12 +31,12 @@
   const I18N = {
     az: {
       actionFailed: "❌ Əməliyyat alınmadı. Yenidən cəhd edin.", anonymous: "Anonim", playlist: "Playlist", close: "Bağla", delete: "Sil",
-      lyrics: "Sözlər", lyLoading: "Sözlər axtarılır…", lyNone: "Bu mahnının sözləri tapılmadı 😔",
+      lyrics: "Sözlər", lyLoading: "Sözlər axtarılır…", lyNone: "Bu mahnının sözləri tapılmadı 😔", lyFs: "Tam ekran", lyFsT: "Tam ekran sözlər", lyFsBigger: "Şrifti böyüt", lyFsSmaller: "Şrifti kiçilt", lyFsBrowser: "Brauzeri tam ekran et", lyUnsynced: "Bu mahnı üçün sinxron söz yoxdur — mətni əllə sürüşdürün",
       lyNoSong: "⚠ Əvvəlcə mahnı seçin", lySrc: "Mənbə: LRCLIB",
       radio: "Radio", radioOn: "📻 Radio aktiv — oxşar mahnılar avtomatik çalınacaq", radioOff: "📻 Radio söndürüldü",
       radioLoad: "📻 Oxşar mahnılar axtarılır…", radioFail: "Oxşar mahnı tapılmadı",
       radioNow: "📻 Radio: ", radioHistory: "📻 Oxşar mahnı tapılmadı — tarixçədən: ",
-      reactT: "Reaksiya göndər",
+      reactT: "Reaksiya göndər", reactLocal: "Reaksiya hələlik yalnız sizdə görünür",
       board: "Liderlik", boardSub: "Bu həftə dostlar arasında", boardEmpty: "Bu həftə hələ heç kim dinləməyib — ilk sən ol! 🎧",
       you: "sən", plays: "dinləmə", mins: "dəq",
       collab: "Ortaq playlistlər", collabSub: "Dostlarla birlikdə doldurun",
@@ -54,12 +54,12 @@
     },
     en: {
       actionFailed: "❌ Something went wrong. Please try again.", anonymous: "Anonymous", playlist: "Playlist", close: "Close", delete: "Delete",
-      lyrics: "Lyrics", lyLoading: "Looking for lyrics…", lyNone: "No lyrics found for this song 😔",
+      lyrics: "Lyrics", lyLoading: "Looking for lyrics…", lyNone: "No lyrics found for this song 😔", lyFs: "Full screen", lyFsT: "Full-screen lyrics", lyFsBigger: "Larger text", lyFsSmaller: "Smaller text", lyFsBrowser: "Toggle browser full screen", lyUnsynced: "No synced lyrics for this song — scroll the text manually",
       lyNoSong: "⚠ Pick a song first", lySrc: "Source: LRCLIB",
       radio: "Radio", radioOn: "📻 Radio on — similar songs will play automatically", radioOff: "📻 Radio off",
       radioLoad: "📻 Finding similar songs…", radioFail: "No similar song found",
       radioNow: "📻 Radio: ", radioHistory: "📻 No similar song found — from your history: ",
-      reactT: "Send a reaction",
+      reactT: "Send a reaction", reactLocal: "Your reaction is only visible to you right now",
       board: "Leaderboard", boardSub: "This week among friends", boardEmpty: "Nobody listened this week yet — be the first! 🎧",
       you: "you", plays: "plays", mins: "min",
       collab: "Shared playlists", collabSub: "Fill them together with friends",
@@ -77,12 +77,12 @@
     },
     ru: {
       actionFailed: "❌ Не удалось выполнить действие. Попробуйте ещё раз.", anonymous: "Аноним", playlist: "Плейлист", close: "Закрыть", delete: "Удалить",
-      lyrics: "Текст", lyLoading: "Ищу текст…", lyNone: "Текст этой песни не найден 😔",
+      lyrics: "Текст", lyLoading: "Ищу текст…", lyNone: "Текст этой песни не найден 😔", lyFs: "На весь экран", lyFsT: "Текст песни на весь экран", lyFsBigger: "Увеличить шрифт", lyFsSmaller: "Уменьшить шрифт", lyFsBrowser: "Полноэкранный режим браузера", lyUnsynced: "Для этой песни нет синхронного текста — прокручивайте вручную",
       lyNoSong: "⚠ Сначала выбери песню", lySrc: "Источник: LRCLIB",
       radio: "Радио", radioOn: "📻 Радио включено — похожие песни будут играть автоматически", radioOff: "📻 Радио выключено",
       radioLoad: "📻 Ищу похожие песни…", radioFail: "Похожие песни не найдены",
       radioNow: "📻 Радио: ", radioHistory: "📻 Похожих песен нет — из истории: ",
-      reactT: "Отправить реакцию",
+      reactT: "Отправить реакцию", reactLocal: "Сейчас реакция видна только вам",
       board: "Лидеры", boardSub: "На этой неделе среди друзей", boardEmpty: "На этой неделе ещё никто не слушал — будь первым! 🎧",
       you: "ты", plays: "прослушиваний", mins: "мин",
       collab: "Общие плейлисты", collabSub: "Наполняйте вместе с друзьями",
@@ -137,6 +137,24 @@
 .mu-csong .ta{font-size:.68rem;color:var(--t3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mu-cdel{background:none;border:none;color:var(--t3);cursor:pointer;font-size:14px;padding:6px}
 .mu-cdel:hover{color:var(--red)}
+
+.mu-lyfs{position:fixed;inset:0;z-index:4000;display:flex;flex-direction:column;color:#fff;background:#05080c;overflow:hidden}
+.mu-lyfs-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(46px) saturate(1.35) brightness(.5);transform:scale(1.15)}
+.mu-lyfs-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.25) 40%,rgba(0,0,0,.7))}
+.mu-lyfs-top{position:relative;display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 18px 10px}
+.mu-lyfs-info{flex:1;min-width:0}
+.mu-lyfs-t{font-weight:800;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-lyfs-a{font-size:.75rem;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-lyfs-btn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;min-width:38px;height:38px;padding:0 10px;font-weight:800;cursor:pointer;font-size:.85rem}
+.mu-lyfs-btn:hover{background:var(--g);border-color:var(--g);color:#000}
+.mu-lyfs-body{position:relative;flex:1;overflow-y:auto;padding:30vh 22px 40vh;scroll-behavior:smooth;text-align:center;-webkit-overflow-scrolling:touch}
+.mu-lyfs-line{margin:.55em auto;max-width:880px;font-weight:800;line-height:1.28;opacity:.38;transition:opacity .35s,transform .35s,color .35s;cursor:pointer;transform:scale(.94)}
+.mu-lyfs-line.past{opacity:.28}
+.mu-lyfs-line.on{opacity:1;color:var(--g,#1ed760);transform:scale(1)}
+.mu-lyfs-plain{white-space:pre-wrap;max-width:880px;margin:0 auto;font-weight:700;line-height:1.55;opacity:.92}
+.mu-lyfs-msg{position:relative;text-align:center;padding:34vh 24px 0;opacity:.85;font-weight:700}
+.mu-lyfs-hint{position:relative;text-align:center;font-size:.72rem;opacity:.7;padding:0 18px 12px}
+@media(prefers-reduced-motion:reduce){.mu-lyfs-body{scroll-behavior:auto}.mu-lyfs-line{transition:none}}
 `;
   document.head.appendChild(css);
 
@@ -171,7 +189,9 @@
     b.innerHTML = `<div class="mtit">📝 ${esc(L("lyrics"))}</div>
       <div style="font-weight:800;font-size:.9rem">${esc(s.title)}</div>
       <div style="font-size:.75rem;color:var(--t3);margin-bottom:8px">${esc(s.artist)}</div>
+      <button class="mu-ghost-btn" id="mu-ly-fs" type="button" style="margin:0 0 10px">⛶ ${esc(L("lyFs"))}</button>
       <div class="mu-ly-box" style="color:var(--t3)">⏳ ${esc(L("lyLoading"))}</div>`;
+    const fsBtn = b.querySelector("#mu-ly-fs"); if (fsBtn) fsBtn.addEventListener("click", () => openLyricsFS());
     openM("m-lyrics");
 
     let dur = 0;
@@ -201,6 +221,176 @@
       const box = b.querySelector(".mu-ly-box");
       if (box) box.innerHTML = `<div style="text-align:center;padding:26px 10px">${esc(L("lyNone"))}</div>`;
     }
+  }
+
+  /* ════════════════════════════════════════════
+     1b) TAM EKRAN SÖZLƏR (LRCLIB sinxron sözləri; sinxron yoxdursa adi mətn)
+     Qısayol: Z. Sətrə toxunmaq mahnını həmin ana aparır. Şrift ölçüsü saxlanır (mu_lyfs). Ekran yatmasın deyə Wake Lock istifadə olunur.
+  ════════════════════════════════════════════ */
+  const FS_SIZES = [1.15, 1.5, 1.9, 2.4, 3.0];
+  const lyCache = new Map();           // videoId -> { found, plain, lines }
+  let fsState = null;                  // açıq pəncərənin vəziyyəti
+
+  function parseLrc(txt) {
+    const out = [];
+    for (const raw of String(txt || "").split(/\r?\n/)) {
+      const stamps = [...raw.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+      if (!stamps.length) continue;
+      const text = raw.replace(/\[[^\]]*\]/g, "").trim() || "♪";
+      for (const m of stamps) {
+        const frac = m[3] ? parseInt(m[3].padEnd(3, "0").slice(0, 3), 10) / 1000 : 0;
+        out.push({ t: parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + frac, text });
+      }
+    }
+    return out.sort((a, b) => a.t - b.t);
+  }
+
+  async function getLyricsData(song) {
+    if (lyCache.has(song.videoId)) return lyCache.get(song.videoId);
+    const artist = (song.artist && song.artist !== "YouTube") ? song.artist : "";
+    const track = stripNoise(song.title) || song.title;
+    let data = { found: false, plain: "", lines: [] };
+    try {
+      const r = await fetch("/api/lyrics?track=" + encodeURIComponent(track) + (artist ? "&artist=" + encodeURIComponent(artist) : ""));
+      const j = await r.json();
+      if (j && j.found) data = { found: true, plain: j.lyrics || "", lines: j.synced ? parseLrc(j.synced) : [] };
+    } catch (_) { return data; }                       // şəbəkə xətası keşlənmir
+    if (lyCache.size > 30) lyCache.delete(lyCache.keys().next().value);
+    lyCache.set(song.videoId, data);
+    return data;
+  }
+
+  const playerAudio = () => S.offAudio || S.streamAudio || null;
+  function playerTime() {
+    try {
+      const a = playerAudio(); if (a) return a.currentTime || 0;
+      if (S.ytOk && S.ytp && S.ytp.getCurrentTime) return S.ytp.getCurrentTime() || 0;
+    } catch (_) {}
+    return 0;
+  }
+  function playerSeek(t) {
+    try {
+      const a = playerAudio(); if (a) { a.currentTime = t; return; }
+      if (S.ytOk && S.ytp && S.ytp.seekTo) S.ytp.seekTo(t, true);
+    } catch (_) {}
+  }
+
+  function fsSizeIdx() { let i = 2; try { const v = parseInt(localStorage.getItem("mu_lyfs"), 10); if (v >= 0 && v < FS_SIZES.length) i = v; } catch (_) {} return i; }
+
+  function fsLabels() {
+    const f = fsState; if (!f) return;
+    const set = (id, txt, attr) => { const e = f.el.querySelector(id); if (!e) return; e.setAttribute("aria-label", txt); e.title = txt; };
+    set("#mu-lyfs-close", L("close")); set("#mu-lyfs-bigger", L("lyFsBigger")); set("#mu-lyfs-smaller", L("lyFsSmaller")); set("#mu-lyfs-full", L("lyFsBrowser"));
+    f.el.setAttribute("aria-label", L("lyFsT"));
+    const hint = f.el.querySelector(".mu-lyfs-hint");
+    if (hint) hint.textContent = f.mode === "plain" ? L("lyUnsynced") : "";
+    const msg = f.el.querySelector(".mu-lyfs-msg");
+    if (msg) msg.textContent = f.mode === "loading" ? "⏳ " + L("lyLoading") : L("lyNone");
+  }
+
+  function fsRenderBody(data) {
+    const f = fsState; if (!f) return;
+    const body = f.el.querySelector(".mu-lyfs-body");
+    const msg = f.el.querySelector(".mu-lyfs-msg");
+    f.lines = []; f.active = -1;
+    if (data.lines && data.lines.length) {
+      f.mode = "synced"; if (msg) msg.remove();
+      body.innerHTML = data.lines.map((ln, i) => `<div class="mu-lyfs-line" data-i="${i}">${esc(ln.text)}</div>`).join("");
+      f.lines = data.lines; fsApplySize();
+    } else if (data.plain) {
+      f.mode = "plain"; if (msg) msg.remove();
+      body.innerHTML = `<div class="mu-lyfs-plain"></div>`; body.firstChild.textContent = data.plain; fsApplySize();
+    } else {
+      f.mode = "none"; body.innerHTML = "";
+      const m = document.createElement("div"); m.className = "mu-lyfs-msg"; body.appendChild(m);
+    }
+    fsLabels();
+  }
+
+  function fsApplySize() {
+    const f = fsState; if (!f) return;
+    const rem = FS_SIZES[f.size] + "rem";
+    f.el.querySelectorAll(".mu-lyfs-line,.mu-lyfs-plain").forEach(e => { e.style.fontSize = f.el.querySelector(".mu-lyfs-plain") === e ? (FS_SIZES[f.size] * 0.62) + "rem" : rem; });
+  }
+
+  async function fsLoad(song) {
+    const f = fsState; if (!f) return;
+    f.vid = song.videoId; f.mode = "loading";
+    f.el.querySelector(".mu-lyfs-t").textContent = song.title || "";
+    f.el.querySelector(".mu-lyfs-a").textContent = song.artist || "";
+    f.el.querySelector(".mu-lyfs-bg").style.backgroundImage = `url("${typeof TH === "function" ? TH(song.videoId) : ""}")`;
+    const body = f.el.querySelector(".mu-lyfs-body");
+    body.innerHTML = `<div class="mu-lyfs-msg"></div>`; f.lines = []; f.active = -1; fsLabels();
+    const data = await getLyricsData(song);
+    if (!fsState || fsState.vid !== song.videoId) return;       // arada mahnı dəyişib
+    fsRenderBody(data);
+  }
+
+  function fsTick() {
+    const f = fsState; if (!f) return;
+    const cur = curSong();
+    if (cur && cur.videoId !== f.vid) { fsLoad(cur); return; }
+    if (f.mode !== "synced" || !f.lines.length) return;
+    const t = playerTime() + 0.2;
+    let idx = -1; for (let i = 0; i < f.lines.length; i++) { if (f.lines[i].t <= t) idx = i; else break; }
+    if (idx === f.active) return;
+    f.active = idx;
+    const els = f.el.querySelectorAll(".mu-lyfs-line");
+    els.forEach((e, i) => { e.classList.toggle("on", i === idx); e.classList.toggle("past", i < idx); });
+    if (idx >= 0 && Date.now() - f.userScrollAt > 3500 && els[idx] && els[idx].scrollIntoView) els[idx].scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+
+  async function fsWake() {
+    try { if (navigator.wakeLock && !document.hidden && fsState) fsState.lock = await navigator.wakeLock.request("screen"); } catch (_) {}
+  }
+
+  function closeLyricsFS() {
+    const f = fsState; if (!f) return;
+    clearInterval(f.timer);
+    document.removeEventListener("keydown", f.onKey, true);
+    document.removeEventListener("visibilitychange", f.onVis);
+    try { if (f.lock) f.lock.release(); } catch (_) {}
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch (_) {}
+    f.el.remove(); fsState = null;
+  }
+
+  async function openLyricsFS() {
+    if (fsState) { closeLyricsFS(); return; }          // Z ikinci dəfə basılanda bağlanır
+    const s = curSong();
+    if (!s) { say(L("lyNoSong")); return; }
+    cntInc("lyrics");
+    try { closeM("m-lyrics"); } catch (_) {}
+    const el = document.createElement("div");
+    el.className = "mu-lyfs"; el.id = "mu-lyfs"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
+    el.innerHTML = `<div class="mu-lyfs-bg"></div><div class="mu-lyfs-shade"></div>
+      <div class="mu-lyfs-top"><div class="mu-lyfs-info"><div class="mu-lyfs-t"></div><div class="mu-lyfs-a"></div></div>
+        <button class="mu-lyfs-btn" id="mu-lyfs-smaller" type="button">A−</button><button class="mu-lyfs-btn" id="mu-lyfs-bigger" type="button">A+</button>
+        <button class="mu-lyfs-btn" id="mu-lyfs-full" type="button">⛶</button><button class="mu-lyfs-btn" id="mu-lyfs-close" type="button">✕</button></div>
+      <div class="mu-lyfs-body"></div><div class="mu-lyfs-hint"></div>`;
+    document.body.appendChild(el);
+    const f = fsState = { el, vid: "", lines: [], active: -1, mode: "loading", size: fsSizeIdx(), userScrollAt: 0, timer: 0, lock: null };
+    f.onKey = e => { if (e.key === "Escape") { e.stopPropagation(); closeLyricsFS(); } };
+    f.onVis = () => { if (!document.hidden) fsWake(); };
+    document.addEventListener("keydown", f.onKey, true);
+    document.addEventListener("visibilitychange", f.onVis);
+    const body = el.querySelector(".mu-lyfs-body");
+    ["wheel", "touchmove"].forEach(ev => body.addEventListener(ev, () => { f.userScrollAt = Date.now(); }, { passive: true }));
+    body.addEventListener("click", e => {
+      const ln = e.target.closest && e.target.closest(".mu-lyfs-line"); if (!ln || !f.lines.length) return;
+      const l = f.lines[parseInt(ln.dataset.i, 10)]; if (l) { playerSeek(Math.max(0, l.t)); f.userScrollAt = 0; fsTick(); }
+    });
+    const bump = d => { f.size = Math.min(FS_SIZES.length - 1, Math.max(0, f.size + d)); try { localStorage.setItem("mu_lyfs", String(f.size)); } catch (_) {} fsApplySize(); };
+    el.querySelector("#mu-lyfs-bigger").addEventListener("click", () => bump(1));
+    el.querySelector("#mu-lyfs-smaller").addEventListener("click", () => bump(-1));
+    el.querySelector("#mu-lyfs-close").addEventListener("click", closeLyricsFS);
+    el.querySelector("#mu-lyfs-full").addEventListener("click", () => {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); } catch (_) {}
+    });
+    f.timer = setInterval(fsTick, 250);
+    fsWake();
+    fsLabels();
+    await fsLoad(s);
+    fsTick();
   }
 
   /* ════════════════════════════════════════════
@@ -451,18 +641,30 @@
     reactRef.on("child_added", snap => {
       const v = snap.val() || {};
       if (!v.at || v.at < reactSince - 10000) return;   // köhnə reaksiyaları təkrar göstərmə
+      if (v.by && me() && v.by === me().uid) return;    // öz reaksiyam artıq yerli göstərilib (təkrar uçmasın)
       spawnFloat(v.emoji || "❤️");
     });
   }
   setInterval(watchReactions, 2000);
 
+  // Reaksiyanı otaqdakı HƏR üzv göndərə bilər (rooms/$roomId/reactions qaydası). Qayda hələ dərc olunmayıbsa
+  // (PERMISSION_DENIED) reaksiya yalnız göndərəndə görünür və istifadəçiyə bir dəfə xəbər verilir.
+  let reactLast = 0, reactDenied = false;
   function sendReaction(emoji) {
     const rid = (window.MU_PLUS && MU_PLUS.roomId) ? MU_PLUS.roomId() : null;
     if (!rid || !hasFB() || !me()) return;
+    const now = Date.now();
+    if (now - reactLast < 400) return;                 // spam qoruması
+    reactLast = now;
     cntInc("react");
-    fbD.ref(`rooms/${rid}/reactions`).push({
-      emoji, by: me().uid, name: me().displayName || L("anonymous"), at: Date.now()
-    }).catch(() => {});
+    Promise.resolve(fbD.ref(`rooms/${rid}/reactions`).push({
+      emoji, by: me().uid, name: me().displayName || L("anonymous"), at: now
+    })).catch(e => {
+      if (reactDenied) return;
+      reactDenied = true;
+      console.warn("[reactions] write denied — publish the rooms/$roomId/reactions rule (see database.rules.json)", e && e.code);
+      say(L("reactLocal"));
+    });
   }
 
   // plus.js otaq modalını açanda reaksiya panelini qoşur
@@ -1220,6 +1422,7 @@
   window.addEventListener("mu:languagechange", () => {
     try {
       if ($("m-lyrics")?.classList.contains("open")) openLyrics();
+      fsLabels();
       if ($("m-board")?.classList.contains("open")) openBoard();
       if ($("m-collab")?.classList.contains("open") && collabId) openCollab(collabId);
       if ($("m-badges")?.classList.contains("open")) openBadges();
@@ -1245,5 +1448,5 @@
     console.warn("[extras] başlanğıc xətası:", e);
   }
 
-  window.MU_EXTRAS = { openLyrics, openBoard, setRadio, openCollab, joinCollab, openBadges };
+  window.MU_EXTRAS = { openLyrics, openLyricsFS, closeLyricsFS, parseLrc, openBoard, setRadio, openCollab, joinCollab, openBadges };
 })();
