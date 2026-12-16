@@ -79,14 +79,21 @@ async function handle(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
 
   const pub = process.env.VAPID_PUBLIC_KEY, priv = process.env.VAPID_PRIVATE_KEY;
-  const configured = !!(!loadError && pub && priv && process.env.FIREBASE_SERVICE_ACCOUNT);
+  // Çatışmayanların YALNIZ adları cavaba yazılır (dəyərlər heç vaxt) ki, qurulmamış hissəni tez tapmaq olsun.
+  const missing = [];
+  if (loadError) missing.push("module:" + String(loadError.message || "load error").slice(0, 80));
+  if (!pub) missing.push("VAPID_PUBLIC_KEY");
+  if (!priv) missing.push("VAPID_PRIVATE_KEY");
+  if (!process.env.FIREBASE_SERVICE_ACCOUNT) missing.push("FIREBASE_SERVICE_ACCOUNT");
+  const configured = missing.length === 0;
+  const noKey = () => { console.warn("[push] not configured:", missing.join(", ")); return res.status(404).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key", missing }); };
 
   if (req.method === "GET") {
-    if (!configured) return res.status(404).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" });
+    if (!configured) return noKey();
     return res.status(200).json({ ok: true, publicKey: pub });
   }
   if (req.method !== "POST") return res.status(405).json({ error: "GET or POST only", code: "method_not_allowed" });
-  if (!configured) return res.status(404).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" });
+  if (!configured) return noKey();
 
   const b = req.body || {};
   const action = b.action;
