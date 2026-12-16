@@ -101,8 +101,22 @@
     try {
       if (!o || !o.to || !hasUser() || !supported()) return;
       if ((await publicKey()) == null) return;
-      await call({ action: "notify", to: o.to, kind: o.kind, text: o.text || "" });
-    } catch (_) {}
+      const j = await call({ action: "notify", to: o.to, kind: o.kind, text: o.text || "" });
+      // Diaqnostika (səssiz uğursuzluq olmasın): konsolda səbəb görünür
+      if (j && j.sent === 0) console.info("[push] nobody was notified:", j.reason === "no_subscription" ? "the friend has not turned on Push notifications on any device" : "push service rejected it " + JSON.stringify(j.failed || []));
+      else if (j && j.failed && j.failed.length) console.warn("[push] some devices were not reachable:", j.failed);
+    } catch (e) { try { console.info("[push] notify not sent:", e && (e.code || e.message)); } catch (_) {} }
+  }
+
+  // Zəncirin hamısını yoxla: serverdən öz cihazlarına test bildirişi (dost / mesaj lazım deyil). → "sent" | "none" | "failed" | "login"
+  async function test() {
+    if (!hasUser()) return "login";
+    try {
+      const j = await call({ action: "test" });
+      if (j.sent > 0) return "sent";
+      console.info("[push] test:", j.reason === "no_subscription" ? "this account has no subscription on the server" : "push service rejected it " + JSON.stringify(j.failed || []));
+      return j.reason === "no_subscription" ? "none" : "failed";
+    } catch (e) { console.info("[push] test failed:", e && (e.code || e.message)); return "failed"; }
   }
 
   async function purge() {
@@ -114,7 +128,7 @@
   /* ── Ayarlar pəncərəsindəki sətir (index.html openSettings → #push-row) ── */
   async function bindRow() {
     const row = $("push-row"); if (!row) return;
-    const inp = $("push-toggle"), sub = $("push-sub");
+    const inp = $("push-toggle"), sub = $("push-sub"), tbtn = $("push-test");
     const st = await status();
     if (!$("push-row")) return;                              // arada pəncərə yenilənib
     if (st === "unconfigured") { row.style.display = "none"; return; }
@@ -123,7 +137,14 @@
       inp.checked = s === "on";
       inp.disabled = s === "unsupported" || s === "denied";
       sub.textContent = s === "unsupported" ? t("pushUnsupported") : s === "denied" ? t("pushDenied") : s === "on" ? t("pushOn") : t("pushSub");
+      if (tbtn) tbtn.style.display = s === "on" ? "" : "none";
     };
+    if (tbtn) tbtn.addEventListener("click", async () => {
+      tbtn.disabled = true; sub.textContent = "⏳ " + t("pushTesting");
+      const r = await test();
+      tbtn.disabled = false;
+      sub.textContent = r === "sent" ? t("pushTestOk") : r === "none" ? t("pushTestNone") : r === "login" ? t("pushNeedLogin") : t("pushTestFail");
+    });
     paint(st);
     inp.addEventListener("change", async () => {
       inp.disabled = true;
@@ -161,5 +182,5 @@
   window.addEventListener("mu:languagechange", () => { resync(); });
   setTimeout(resync, 4000);
 
-  window.MU_PUSH = { supported, status, enable, disable, notify, purge, bindRow, openChat, _resync: resync };
+  window.MU_PUSH = { supported, status, enable, disable, notify, test, purge, bindRow, openChat, _resync: resync };
 })();

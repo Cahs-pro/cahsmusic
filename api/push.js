@@ -9,6 +9,7 @@
  *      { action: "unsubscribe", idToken, endpoint }
  *      { action: "purge",       idToken }                              (hesab silinəndə)
  *      { action: "notify",      idToken, to: uid, kind: "dm" | "friend", text }
+ *      { action: "test",        idToken }                              (bildirişi öz cihazlarına göndərir; yoxlama üçün)
  *
  * Təhlükəsizlik:
  *   • hər əməliyyat Firebase ID token ilə təsdiqlənir (admin.auth().verifyIdToken)
@@ -36,9 +37,9 @@ const MAX_SUBS = 8;
 const RATE_MS = 4000;
 
 const TEXTS = {
-  az: { friend: "sənə dostluq istəyi göndərdi", dm: "Yeni mesaj" },
-  en: { friend: "sent you a friend request", dm: "New message" },
-  ru: { friend: "отправил(а) вам запрос в друзья", dm: "Новое сообщение" }
+  az: { friend: "sənə dostluq istəyi göndərdi", dm: "Yeni mesaj", test: "Push bildirişləri işləyir ✓" },
+  en: { friend: "sent you a friend request", dm: "New message", test: "Push notifications are working ✓" },
+  ru: { friend: "отправил(а) вам запрос в друзья", dm: "Новое сообщение", test: "Push-уведомления работают ✓" }
 };
 
 // FIREBASE_SERVICE_ACCOUNT bir neçə şəkildə yapışdırıla bilər; hamısı qəbul olunur:
@@ -121,7 +122,7 @@ async function handle(req, res) {
 
   const b = req.body || {};
   const action = b.action;
-  if (!["subscribe", "unsubscribe", "purge", "notify"].includes(action) ||
+  if (!["subscribe", "unsubscribe", "purge", "notify", "test"].includes(action) ||
       typeof b.idToken !== "string" || !b.idToken || b.idToken.length > 4096) {
     return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
   }
@@ -166,6 +167,26 @@ async function handle(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    // ── test: bildiriş zəncirini (server → brauzerin push xidməti → service worker) öz cihazlarına göndərməklə yoxla ──
+    if (action === "test") {
+      const rt = await db.ref(`pushRate/${uid}_self_test`).transaction(cur => (cur && Date.now() - cur < 8000 ? undefined : Date.now()));
+      if (!rt.committed) return res.status(429).json({ error: "Çox tez-tez sorğu", code: "rate_limited" });
+      const mine = await db.ref(`pushSubs/${uid}`).get();
+      if (!mine.exists()) return res.status(200).json({ ok: true, sent: 0, failed: [], reason: "no_subscription" });
+      webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:alahsukur120@gmail.com", pub, priv);
+      let sentT = 0; const failedT = [];
+      for (const [id, sub] of Object.entries(mine.val())) {
+        const t = TEXTS[sub.lang] || TEXTS.az;
+        try { await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify({ kind: "test", uid, title: "Music Universe", body: t.test, tag: "mu-test", url: "/", force: true }), { TTL: 600, urgency: "high" }); sentT++; }
+        catch (e) {
+          failedT.push((e && e.statusCode) || "error");
+          console.warn("[push] test send failed:", e && e.statusCode, String((e && e.body) || (e && e.message) || "").slice(0, 200));
+          if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.ref(`pushSubs/${uid}/${id}`).remove().catch(() => {});
+        }
+      }
+      return res.status(200).json({ ok: true, sent: sentT, failed: failedT });
+    }
+
     // ── notify ──
     const to = b.to, kind = b.kind;
     if (typeof to !== "string" || !UID_RE.test(to) || to === uid || !["dm", "friend"].includes(kind)) {
@@ -183,13 +204,13 @@ async function handle(req, res) {
     if (!rate.committed) return res.status(429).json({ error: "Çox tez-tez sorğu", code: "rate_limited" });
 
     const subsSnap = await db.ref(`pushSubs/${to}`).get();
-    if (!subsSnap.exists()) return res.status(200).json({ ok: true, sent: 0 });
+    if (!subsSnap.exists()) return res.status(200).json({ ok: true, sent: 0, failed: [], reason: "no_subscription" });
     const nameSnap = await db.ref(`users/${uid}/name`).get();
     const from = clean(nameSnap.exists() ? nameSnap.val() : "", 60) || "Music Universe";
     const text = clean(b.text, 120);
 
     webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:alahsukur120@gmail.com", pub, priv);
-    let sent = 0;
+    let sent = 0; const failed = [];
     for (const [id, sub] of Object.entries(subsSnap.val())) {
       const t = TEXTS[sub.lang] || TEXTS.az;
       const payload = JSON.stringify({
@@ -202,10 +223,12 @@ async function handle(req, res) {
         await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 3600, urgency: "high" });
         sent++;
       } catch (e) {
+        failed.push((e && e.statusCode) || "error");
+        console.warn("[push] send failed:", e && e.statusCode, String((e && e.body) || (e && e.message) || "").slice(0, 200));
         if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.ref(`pushSubs/${to}/${id}`).remove().catch(() => {});
       }
     }
-    return res.status(200).json({ ok: true, sent });
+    return res.status(200).json({ ok: true, sent, failed });
   } catch (e) {
     console.warn("[push]", e && e.message);
     return res.status(500).json({ error: "Əməliyyat alınmadı. Yenidən cəhd edin.", code: "failed" });

@@ -171,7 +171,7 @@ All functions live in `api/` and return JSON. Errors include a stable `code` (fo
 | `/api/yt-meta` | GET | `ids` (comma-separated, up to 20) | Metadata for known video IDs. |
 | `/api/yt-playlist` | GET | `list` (playlist ID) | Public YouTube playlist, up to 200 songs. Auto mixes and private lists return 422 `unsupported_list`. |
 | `/api/dl` | GET | `v` (video ID) | Returns `{ok, link, title}` from the RapidAPI conversion service. Accepts requests from the app's own origin only. The server does not store or proxy the audio file. |
-| `/api/push` | GET, POST | GET `?key=1`; POST JSON `action` = `subscribe`, `unsubscribe`, `purge`, `notify` plus `idToken` | Web Push. GET returns the public VAPID key (404 `no_key` when not configured). POST verifies the Firebase ID token; `notify` works only between mutual friends (`kind: dm`) or for a pending request (`kind: friend`), is rate-limited (4 s per sender, recipient and kind) and builds the payload on the server. |
+| `/api/push` | GET, POST | GET `?key=1`; POST JSON `action` = `subscribe`, `unsubscribe`, `purge`, `notify`, `test` plus `idToken` | Web Push. GET returns the public VAPID key (404 `no_key` when not configured). POST verifies the Firebase ID token; `notify` works only between mutual friends (`kind: dm`) or for a pending request (`kind: friend`), is rate-limited (4 s per sender, recipient and kind) and builds the payload on the server. `test` sends a test notification to the caller's own devices. Responses include `sent` and, when nothing was delivered, `reason: "no_subscription"` or the push service's status codes in `failed`. |
 | `/api/admin-vip` | POST | JSON body: `idToken`, `targetUid`, `vip` | Administrator only; verifies the Firebase ID token and updates the VIP fields. |
 
 Error codes: `method_not_allowed`, `bad_params`, `forbidden`, `forbidden_origin`, `session_invalid`, `failed`, `bad_id`, `no_key`, `not_found`, `convert_failed`, `query_too_short`, `unavailable`, `bad_list`, `unsupported_list`, `empty`, `not_friends`, `rate_limited`. `/api/search` can also return `noticeCode: "no_more_pages"`.
@@ -263,6 +263,14 @@ node scripts/build-legal.js --check  # exit 1 when generated files are out of da
 ```
 
 The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fails when they differ. Update the date in `common.js` whenever the text changes. The pages contain no placeholders: if you add facts such as a company name or postal address, add them to the three source files and rebuild.
+
+### Push troubleshooting
+1. `/api/push?key=1` must return `{"ok":true,"publicKey":…}`. A `no_key` answer lists the missing settings in `missing` (names only) or a `reason` (`service_account_json`, `service_account_cert`).
+2. In Settings turn **Push notifications** on, then press **Send a test notification**. The test goes to your own devices and is shown even when the app is focused.
+   - "no subscription on the server": switch the toggle off and on again.
+   - "push service rejected it": look at the Vercel function logs (`[push] test send failed: <status>`). `403` usually means the subscription was created with different VAPID keys: switch the toggle off and on again on that device.
+3. Real notifications go **to the other person's devices**: the friend must be signed in on a device where they turned push on, and must have you as a friend (both directions). The app suppresses a notification when its window is focused. The browser console shows `[push] nobody was notified: …` after you send a message when the friend has no subscription.
+4. After a deploy the new service worker takes over on the next page load; reload once or twice.
 
 ## Tests and checks
 

@@ -175,13 +175,23 @@ const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { 
     await withEnv(ENV, async () => { const s = makeServer({ ...FRIENDS, friendRequests: { u_f1: { u_me: { fromUid: 'u_me' } } }, pushSubs: { u_f1: { a: { ...SUB(1), lang: 'az', ts: 1 } } } });
       assert.equal((await call(s.handler, { body: notifyBody() })).code, 200); const r = await call(s.handler, { body: notifyBody() }); assert.equal(r.code, 429); assert.equal(r.body.code, 'rate_limited');
       assert.equal((await call(s.handler, { body: notifyBody({ kind: 'friend' }) })).code, 200); assert.equal(s.sent.length, 2);
-      const s2 = makeServer({ ...FRIENDS }); const r2 = await call(s2.handler, { body: notifyBody() }); assert.deepEqual(r2.body, { ok: true, sent: 0 });
+      const s2 = makeServer({ ...FRIENDS }); const r2 = await call(s2.handler, { body: notifyBody() }); assert.deepEqual(JSON.parse(JSON.stringify(r2.body)), { ok: true, sent: 0, failed: [], reason: 'no_subscription' });
     });
   });
   await ok('notify: dead subscriptions (404 / 410) are deleted, other push errors keep them; one bad endpoint does not stop the rest', async () => {
     await withEnv(ENV, async () => { const s = makeServer({ ...FRIENDS, pushSubs: { u_f1: { a: { ...SUB(1), lang: 'az', ts: 1 }, b: { ...SUB(2), lang: 'az', ts: 1 }, c: { ...SUB(3), lang: 'az', ts: 1 } } } });
       s.failFor.set(SUB(1).endpoint, 410); s.failFor.set(SUB(2).endpoint, 500);
-      const r = await call(s.handler, { body: notifyBody() }); assert.equal(r.body.sent, 1); assert.deepEqual(Object.keys(s.get('pushSubs/u_f1')).sort(), ['b', 'c']);
+      const r = await call(s.handler, { body: notifyBody() }); assert.equal(r.body.sent, 1); assert.deepEqual(JSON.parse(JSON.stringify(r.body.failed)).sort(), [410, 500]); assert.deepEqual(Object.keys(s.get('pushSubs/u_f1')).sort(), ['b', 'c']);
+    });
+  });
+  await ok('test action: sends a localised test push (force: true) to MY OWN subscriptions only; no subscription → reason no_subscription; rate limited; failures are reported', async () => {
+    await withEnv(ENV, async () => { const s = makeServer({ pushSubs: { u_me: { a: { ...SUB(1), lang: 'en', ts: 1 }, b: { ...SUB(2), lang: 'ru', ts: 1 } }, u_f1: { a: { ...SUB(9), lang: 'az', ts: 1 } } } });
+      const r = await call(s.handler, { body: { action: 'test', idToken: 'tok_u_me' } }); assert.equal(r.code, 200); assert.equal(r.body.sent, 2);
+      assert.deepEqual(s.sent.map(x => x.payload.body), ['Push notifications are working ✓', 'Push-уведомления работают ✓']); assert.ok(s.sent.every(x => x.payload.force === true && x.payload.kind === 'test' && x.sub.endpoint !== SUB(9).endpoint));
+      const again = await call(s.handler, { body: { action: 'test', idToken: 'tok_u_me' } }); assert.equal(again.code, 429); assert.equal(again.body.code, 'rate_limited');
+      const none = await call(s.handler, { body: { action: 'test', idToken: 'tok_u_zzz' } }); assert.deepEqual(JSON.parse(JSON.stringify(none.body)), { ok: true, sent: 0, failed: [], reason: 'no_subscription' });
+      const s2 = makeServer({ pushSubs: { u_me: { a: { ...SUB(1), lang: 'az', ts: 1 } } } }); s2.failFor.set(SUB(1).endpoint, 403);
+      const bad = await call(s2.handler, { body: { action: 'test', idToken: 'tok_u_me' } }); assert.equal(bad.body.sent, 0); assert.deepEqual(JSON.parse(JSON.stringify(bad.body.failed)), [403]); assert.ok(s2.get('pushSubs/u_me/a'), '403 (e.g. VAPID mismatch) must not delete the subscription');
     });
   });
   await ok('CORS: same-origin requests get Allow-Origin, foreign origins do not; error responses carry no stack or secrets', async () => {
@@ -247,6 +257,17 @@ const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { 
     r.inp.checked = false; r.inp.dispatchEvent(new e.win.Event('change', { bubbles: true })); await sleep(300);
     assert.equal(e.unsubscribed, 1); const un = e.calls.find(c => c.body && c.body.action === 'unsubscribe'); assert.ok(un && un.body.endpoint === 'https://push.example.com/send/abc'); assert.equal(e.win.localStorage.getItem('mu_push'), '0'); e.app.close();
   });
+  await ok('"Send a test notification" button: visible only when push is on; posts action test; reports sent / none / failed in the row; MU_PUSH.notify logs why nobody was notified', async () => {
+    const e = await bootPush(); await openSettings(e.app); const r = rowOf(e.app); const tb = e.app.document.getElementById('push-test'); assert.equal(tb.style.display, 'none');
+    r.inp.checked = true; r.inp.dispatchEvent(new e.win.Event('change', { bubbles: true })); await sleep(300); assert.equal(tb.style.display, '');
+    const answer = j => { const f = e.win.fetch; e.win.fetch = async (u, init) => { if (init && init.body && JSON.parse(init.body).action === 'test') { e.calls.push({ u, method: 'POST', body: JSON.parse(init.body) }); return { ok: true, status: 200, json: async () => j, text: async () => '', headers: { get: () => '' } }; } return f(u, init); }; };
+    answer({ ok: true, sent: 1, failed: [] }); tb.click(); await sleep(150); assert.ok(e.calls.some(c => c.body && c.body.action === 'test' && c.body.idToken === 'tok')); assert.equal(r.sub.textContent, e.win.eval('T("pushTestOk")'));
+    answer({ ok: true, sent: 0, failed: [], reason: 'no_subscription' }); tb.click(); await sleep(150); assert.equal(r.sub.textContent, e.win.eval('T("pushTestNone")'));
+    answer({ ok: true, sent: 0, failed: [403] }); tb.click(); await sleep(150); assert.equal(r.sub.textContent, e.win.eval('T("pushTestFail")'));
+    const logs = []; const ci = e.win.console.info; e.win.console.info = (...a) => logs.push(a.join(' '));
+    e.win.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, sent: 0, failed: [], reason: 'no_subscription' }), text: async () => '', headers: { get: () => '' } });
+    await e.win.MU_PUSH.notify({ to: 'u_f1', kind: 'dm', text: 'x' }); e.win.console.info = ci; assert.ok(logs.some(l => /has not turned on Push/.test(l)), logs.join('|')); e.app.close();
+  });
   await ok('notify(): posts action notify with the Firebase ID token; network errors are swallowed (never break chat)', async () => {
     const e = await bootPush(); e.calls.length = 0;
     await e.win.MU_PUSH.notify({ to: 'u_f1', kind: 'dm', text: 'hello' });
@@ -295,6 +316,9 @@ const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { 
   await ok('sw push: no notification when a visible, focused app window exists (the UI already shows it); hidden windows still notify', async () => {
     const a = sandbox([{ focused: true, visibilityState: 'visible' }]); await a.fire('push', pushEv({ title: 'F', body: 'b' })); assert.equal(a.shown.length, 0);
     const b = sandbox([{ focused: false, visibilityState: 'hidden' }]); await b.fire('push', pushEv({ title: 'F', body: 'b' })); assert.equal(b.shown.length, 1);
+  });
+  await ok('sw push: a test push (force: true) is shown even when the app is focused', async () => {
+    const s = sandbox([{ focused: true, visibilityState: 'visible' }]); await s.fire('push', pushEv({ title: 'Music Universe', body: 'Push notifications are working ✓', tag: 'mu-test', force: true, kind: 'test' })); assert.equal(s.shown.length, 1);
   });
   await ok('sw push: malformed / empty payloads still produce a safe notification; long text is cut; foreign URLs are replaced by "/"', async () => {
     const a = sandbox([]); await a.fire('push', pushEv(null, 'plain text body')); assert.equal(a.shown[0][0], 'Music Universe'); assert.equal(a.shown[0][1].body, 'plain text body');
