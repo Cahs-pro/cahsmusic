@@ -41,10 +41,29 @@ const TEXTS = {
   ru: { friend: "отправил(а) вам запрос в друзья", dm: "Новое сообщение" }
 };
 
+// FIREBASE_SERVICE_ACCOUNT bir neçə şəkildə yapışdırıla bilər; hamısı qəbul olunur:
+//   • faylın məzmunu olduğu kimi ({ "type": "service_account", ... })
+//   • dırnaq içində / "\\"" ilə qaçırılmış JSON
+//   • base64 kodlanmış JSON
+//   • private_key içində real sətir keçidi əvəzinə yazılmış "\\n"
+// Xəta olarsa səbəbin YALNIZ növü qaytarılır (mətn yox: o, gizli məlumatın parçasını ehtiva edə bilər).
+function readServiceAccount() {
+  let v = String(process.env.FIREBASE_SERVICE_ACCOUNT || "").trim();
+  try {
+    if (v && !/^["'{]/.test(v)) v = Buffer.from(v, "base64").toString("utf8").trim();
+    if (/^'.*'$/s.test(v)) v = v.slice(1, -1);
+    for (let i = 0; i < 2 && typeof v === "string"; i++) v = JSON.parse(v);
+    if (!v || typeof v !== "object" || !v.private_key || !v.client_email) throw new Error("incomplete");
+  } catch (e) { const err = new Error("service account JSON unreadable"); err.reason = "service_account_json"; throw err; }
+  v.private_key = String(v.private_key).replace(/\\n/g, "\n");
+  return v;
+}
+
 function getAdmin() {
   if (admin.apps.length) return admin.app();
-  const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-  admin.initializeApp({ credential: admin.credential.cert(sa), databaseURL: DB_URL });
+  const sa = readServiceAccount();
+  try { admin.initializeApp({ credential: admin.credential.cert(sa), databaseURL: DB_URL }); }
+  catch (e) { const err = new Error("service account rejected: " + (e && e.message)); err.reason = "service_account_cert"; throw err; }
   return admin.app();
 }
 
@@ -104,8 +123,8 @@ async function handle(req, res) {
 
   try { getAdmin(); }
   catch (e) {                                           // FIREBASE_SERVICE_ACCOUNT etibarsız JSON-dur və s.
-    console.warn("[push] firebase-admin init failed:", e && e.message);
-    return res.status(503).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" });
+    console.warn("[push] firebase-admin init failed:", e && e.reason, e && e.message);
+    return res.status(503).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key", reason: (e && e.reason) || "init" });
   }
   let uid;
   try {
