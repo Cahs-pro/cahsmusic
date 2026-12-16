@@ -39,15 +39,23 @@ const call = async (h, { method = 'POST', body, headers = {}, query } = {}) => {
   const res = { code: 200, headers: {}, body: undefined, setHeader(k, v) { this.headers[k] = v; }, status(c) { this.code = c; return this; }, json(o) { this.body = o; return this; }, end() { return this; } };
   await h({ method, body, headers: { host: 'cahsmusic.vercel.app', ...headers }, query: query || {} }, res); return res;
 };
-const ENV = { VAPID_PUBLIC_KEY: 'PUBKEY', VAPID_PRIVATE_KEY: 'PRIVKEY', FIREBASE_SERVICE_ACCOUNT: '{"project_id":"x"}' };
+const ENV = { VAPID_PUBLIC_KEY: 'PUBKEY', VAPID_PRIVATE_KEY: 'PRIVKEY', FIREBASE_SERVICE_ACCOUNT: JSON.stringify({ type: 'service_account', project_id: 'x', client_email: 'x@x.iam.gserviceaccount.com', private_key: '-----BEGIN PRIVATE KEY-----\nAAA\n-----END PRIVATE KEY-----\n' }) };
 const withEnv = async (env, fn) => { const old = {}; for (const k of ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'FIREBASE_SERVICE_ACCOUNT', 'VAPID_SUBJECT']) { old[k] = process.env[k]; delete process.env[k]; } Object.assign(process.env, env); try { await fn(); } finally { for (const k in old) { if (old[k] === undefined) delete process.env[k]; else process.env[k] = old[k]; } } };
 const SUB = (n = 1, extra = {}) => ({ endpoint: 'https://push.example.com/send/' + n, keys: { p256dh: 'p256dh' + n, auth: 'auth' + n }, ...extra });
 const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { u_f1: true } }, users: { u_me: { name: 'Me Tester' }, u_f1: { name: 'Friend' } } };
 
 (async () => {
+  await ok('every runtime dependency (package.json "dependencies") is loadable with require() on ANY Node version: no ESM-only package (web-push 4.x was ESM-only and crashed Vercel with "require() of ES Module")', () => {
+    const deps = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).dependencies || {}); assert.ok(deps.includes('web-push') && deps.includes('firebase-admin'));
+    for (const d of deps) {
+      const pj = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules', d, 'package.json'), 'utf8'));
+      const exp = pj.exports ? JSON.stringify(pj.exports) : '';
+      assert.ok(pj.type !== 'module' || /"require"/.test(exp), `${d}@${pj.version} is an ES module without a require() entry`);
+    }
+  });
   await ok('GET ?key=1 returns the public VAPID key only (never the private one); unconfigured server → 404 code no_key', async () => {
     await withEnv(ENV, async () => { const s = makeServer(); const r = await call(s.handler, { method: 'GET', query: { key: '1' } }); assert.equal(r.code, 200); assert.deepEqual(r.body, { ok: true, publicKey: 'PUBKEY' }); assert.ok(!JSON.stringify(r.body).includes('PRIVKEY')); assert.equal(r.headers['Cache-Control'], 'no-store'); });
-    await withEnv({}, async () => { const s = makeServer(); const g = await call(s.handler, { method: 'GET' }); assert.equal(g.code, 404); assert.equal(g.body.code, 'no_key'); const p = await call(s.handler, { body: { action: 'purge', idToken: 'tok_u_me' } }); assert.equal(p.code, 404); });
+    await withEnv({}, async () => { const s = makeServer(); const g = await call(s.handler, { method: 'GET' }); assert.equal(g.code, 404); assert.equal(g.body.code, 'no_key'); assert.deepEqual(g.body.missing, ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'FIREBASE_SERVICE_ACCOUNT']); const p = await call(s.handler, { body: { action: 'purge', idToken: 'tok_u_me' } }); assert.equal(p.code, 404); });
   });
   await ok('a missing dependency (web-push not installed) must NOT crash the function: GET / POST answer 404 no_key instead of 500 FUNCTION_INVOCATION_FAILED', async () => {
     const origLoad = Module._load;
@@ -72,6 +80,33 @@ const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { 
         assert.equal(res.code, 500); assert.equal(res.body.code, 'failed');
       } finally { Module._load = origLoad; console.warn = warn; delete require.cache[require.resolve('../api/push.js')]; }
     });
+  });
+  await ok('no_key answer names ONLY the missing settings (never values): e.g. VAPID keys present but FIREBASE_SERVICE_ACCOUNT missing', async () => {
+    await withEnv({ VAPID_PUBLIC_KEY: 'PUBKEY', VAPID_PRIVATE_KEY: 'PRIVKEY' }, async () => { const s = makeServer(); const g = await call(s.handler, { method: 'GET', query: { key: '1' } });
+      assert.equal(g.code, 404); assert.deepEqual(g.body.missing, ['FIREBASE_SERVICE_ACCOUNT']); assert.ok(!JSON.stringify(g.body).includes('PUBKEY') && !JSON.stringify(g.body).includes('PRIVKEY')); });
+  });
+  await ok('FIREBASE_SERVICE_ACCOUNT is accepted as raw JSON, quoted JSON, double-encoded JSON or base64; "\\n" in private_key is repaired; failures give only a safe reason (503 no_key + reason)', async () => {
+    const SA = { type: 'service_account', project_id: 'p', client_email: 'x@p.iam.gserviceaccount.com', private_key: '-----BEGIN PRIVATE KEY-----\nABC\n-----END PRIVATE KEY-----\n' };
+    const escaped = JSON.stringify(SA).replace(/\\n/g, '\\\\n');                  // what a bad copy / paste often produces: literal backslash-n inside the key
+    const variants = { raw: JSON.stringify(SA), quoted: "'" + JSON.stringify(SA) + "'", double: JSON.stringify(JSON.stringify(SA)), base64: Buffer.from(JSON.stringify(SA)).toString('base64'), literalBackslashN: escaped };
+    for (const [name, value] of Object.entries(variants)) {
+      await withEnv({ ...ENV, FIREBASE_SERVICE_ACCOUNT: value }, async () => {
+        let got = null; const origLoad = Module._load;
+        const adminMock = { apps: [], app() { return {}; }, initializeApp() { this.apps.push({}); }, credential: { cert: x => { got = x; return x; } }, auth: () => ({ verifyIdToken: async () => ({ uid: 'u_me' }) }), database: () => ({ ref: () => ({ remove: async () => {} }) }) };
+        Module._load = function (req, ...rest) { if (req === 'firebase-admin') return adminMock; if (req === 'web-push') return {}; return origLoad.call(this, req, ...rest); };
+        try { delete require.cache[require.resolve('../api/push.js')]; const h = require('../api/push.js');
+          const r = await call(h, { body: { action: 'purge', idToken: 'tok_u_me' } }); assert.equal(r.code, 200, name + ': ' + JSON.stringify(r.body));
+          assert.equal(got.private_key, SA.private_key, name + ': private_key must contain real newlines'); assert.equal(got.client_email, SA.client_email);
+        } finally { Module._load = origLoad; delete require.cache[require.resolve('../api/push.js')]; }
+      });
+    }
+    const failing = async (value, cert) => { let r; await withEnv({ ...ENV, FIREBASE_SERVICE_ACCOUNT: value }, async () => {
+      const origLoad = Module._load; const adminMock = { apps: [], app() { return {}; }, initializeApp() {}, credential: { cert }, auth: () => ({ verifyIdToken: async () => ({ uid: 'u_me' }) }), database: () => ({}) };
+      Module._load = function (req, ...rest) { if (req === 'firebase-admin') return adminMock; if (req === 'web-push') return {}; return origLoad.call(this, req, ...rest); };
+      const warn = console.warn; console.warn = () => {};
+      try { delete require.cache[require.resolve('../api/push.js')]; r = await call(require('../api/push.js'), { body: { action: 'purge', idToken: 'tok_u_me' } }); } finally { Module._load = origLoad; console.warn = warn; delete require.cache[require.resolve('../api/push.js')]; } }); return r; };
+    const bad = await failing('{"private_key": "SECRET-PART-123", oops', x => x); assert.equal(bad.code, 503); assert.equal(bad.body.code, 'no_key'); assert.equal(bad.body.reason, 'service_account_json'); assert.ok(!JSON.stringify(bad.body).includes('SECRET'));
+    const rej = await failing(JSON.stringify(SA), () => { throw new Error('Invalid PEM formatted message SECRET-PART-123'); }); assert.equal(rej.code, 503); assert.equal(rej.body.reason, 'service_account_cert'); assert.ok(!JSON.stringify(rej.body).includes('SECRET'));
   });
   await ok('method guards and parameter validation (unknown action, missing / oversized token) → 405 / 400 bad_params', async () => {
     await withEnv(ENV, async () => { const s = makeServer();
