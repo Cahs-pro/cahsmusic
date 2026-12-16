@@ -52,7 +52,12 @@ function readServiceAccount() {
   try {
     if (v && !/^["'{]/.test(v)) v = Buffer.from(v, "base64").toString("utf8").trim();
     if (/^'.*'$/s.test(v)) v = v.slice(1, -1);
-    for (let i = 0; i < 2 && typeof v === "string"; i++) v = JSON.parse(v);
+    try { for (let i = 0; i < 2 && typeof v === "string"; i++) v = JSON.parse(v); }
+    catch (e) {
+      // Son çarə: JSON-un içindəki sətir keçidləri real simvol kimi yapışıbsa (parse bunu rədd edir) üç lazımi sahəni özümüz çıxarırıq
+      const pick = k => { const m = String(v).match(new RegExp('"' + k + '"\\s*:\\s*"([\\s\\S]*?)"\\s*(?:,|})')); return m ? m[1] : ""; };
+      v = { project_id: pick("project_id"), client_email: pick("client_email"), private_key: pick("private_key") };
+    }
     if (!v || typeof v !== "object" || !v.private_key || !v.client_email) throw new Error("incomplete");
   } catch (e) { const err = new Error("service account JSON unreadable"); err.reason = "service_account_json"; throw err; }
   v.private_key = String(v.private_key).replace(/\\n/g, "\n");

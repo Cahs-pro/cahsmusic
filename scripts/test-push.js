@@ -100,6 +100,16 @@ const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { 
         } finally { Module._load = origLoad; delete require.cache[require.resolve('../api/push.js')]; }
       });
     }
+    // pretty-printed JSON whose private_key contains REAL line breaks (invalid JSON) — recovered by the fallback extractor
+    const withRealNewlines = '{\n  "type": "service_account",\n  "project_id": "p",\n  "client_email": "x@p.iam.gserviceaccount.com",\n  "private_key": "' + SA.private_key + '",\n  "token_uri": "https://oauth2.googleapis.com/token"\n}';
+    await withEnv({ ...ENV, FIREBASE_SERVICE_ACCOUNT: withRealNewlines }, async () => {
+      let got = null; const origLoad = Module._load;
+      const adminMock = { apps: [], app() { return {}; }, initializeApp() { this.apps.push({}); }, credential: { cert: x => { got = x; return x; } }, auth: () => ({ verifyIdToken: async () => ({ uid: 'u_me' }) }), database: () => ({ ref: () => ({ remove: async () => {} }) }) };
+      Module._load = function (req, ...rest) { if (req === 'firebase-admin') return adminMock; if (req === 'web-push') return {}; return origLoad.call(this, req, ...rest); };
+      try { delete require.cache[require.resolve('../api/push.js')]; const r = await call(require('../api/push.js'), { body: { action: 'purge', idToken: 'tok_u_me' } });
+        assert.equal(r.code, 200, JSON.stringify(r.body)); assert.equal(got.private_key, SA.private_key); assert.equal(got.client_email, SA.client_email); assert.equal(got.project_id, 'p');
+      } finally { Module._load = origLoad; delete require.cache[require.resolve('../api/push.js')]; }
+    });
     const failing = async (value, cert) => { let r; await withEnv({ ...ENV, FIREBASE_SERVICE_ACCOUNT: value }, async () => {
       const origLoad = Module._load; const adminMock = { apps: [], app() { return {}; }, initializeApp() {}, credential: { cert }, auth: () => ({ verifyIdToken: async () => ({ uid: 'u_me' }) }), database: () => ({}) };
       Module._load = function (req, ...rest) { if (req === 'firebase-admin') return adminMock; if (req === 'web-push') return {}; return origLoad.call(this, req, ...rest); };

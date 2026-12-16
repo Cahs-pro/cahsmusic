@@ -40,7 +40,7 @@
     const idToken = await fbA.currentUser.getIdToken();
     const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({ idToken }, body)) });
     let j = {}; try { j = await r.json(); } catch (_) {}
-    if (!r.ok) { if (j && j.code === "no_key") keyCache = null; const e = new Error((j && j.error) || "HTTP " + r.status); e.code = j && j.code; throw e; }   // server qurulmayıb: bu sessiyada təkrar cəhd etmə (konsolu doldurmasın)
+    if (!r.ok) { if (j && j.code === "no_key") { keyCache = null; try { console.warn("[push] server is not ready:", r.status, j.reason || (j.missing || []).join(", ") || "no_key"); } catch (_) {} } const e = new Error((j && j.error) || "HTTP " + r.status); e.code = j && j.code; throw e; }   // server qurulmayıb: bu sessiyada təkrar cəhd etmə (konsolu doldurmasın)
     return j;
   }
 
