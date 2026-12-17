@@ -266,7 +266,7 @@ The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fa
 
 ### Push troubleshooting
 1. `/api/push?key=1` must return `{"ok":true,"publicKey":…}`. A `no_key` answer lists the missing settings in `missing` (names only) or a `reason` (`service_account_json`, `service_account_cert`).
-2. In Settings turn **Push notifications** on, then press **Send a test notification**. The test goes to your own devices and is shown even when the app is focused.
+2. In Settings turn **Push notifications** on. To check the chain without a friend, run `MU_PUSH.test()` in the browser console (it sends a test notification to your own devices, shown even when the app is focused).
    - "no subscription on the server": switch the toggle off and on again.
    - "push service rejected it": look at the Vercel function logs (`[push] test send failed: <status>`). `403` usually means the subscription was created with different VAPID keys: switch the toggle off and on again on that device.
 3. Real notifications go **to the other person's devices**: the friend must be signed in on a device where they turned push on, and must have you as a friend (both directions). The app suppresses a notification when its window is focused. The browser console shows `[push] nobody was notified: …` after you send a message when the friend has no subscription.

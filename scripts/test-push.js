@@ -257,13 +257,9 @@ const FRIENDS = { friends: { u_me: { u_f1: true }, u_f1: { u_me: true }, u_x: { 
     r.inp.checked = false; r.inp.dispatchEvent(new e.win.Event('change', { bubbles: true })); await sleep(300);
     assert.equal(e.unsubscribed, 1); const un = e.calls.find(c => c.body && c.body.action === 'unsubscribe'); assert.ok(un && un.body.endpoint === 'https://push.example.com/send/abc'); assert.equal(e.win.localStorage.getItem('mu_push'), '0'); e.app.close();
   });
-  await ok('"Send a test notification" button: visible only when push is on; posts action test; reports sent / none / failed in the row; MU_PUSH.notify logs why nobody was notified', async () => {
-    const e = await bootPush(); await openSettings(e.app); const r = rowOf(e.app); const tb = e.app.document.getElementById('push-test'); assert.equal(tb.style.display, 'none');
-    r.inp.checked = true; r.inp.dispatchEvent(new e.win.Event('change', { bubbles: true })); await sleep(300); assert.equal(tb.style.display, '');
-    const answer = j => { const f = e.win.fetch; e.win.fetch = async (u, init) => { if (init && init.body && JSON.parse(init.body).action === 'test') { e.calls.push({ u, method: 'POST', body: JSON.parse(init.body) }); return { ok: true, status: 200, json: async () => j, text: async () => '', headers: { get: () => '' } }; } return f(u, init); }; };
-    answer({ ok: true, sent: 1, failed: [] }); tb.click(); await sleep(150); assert.ok(e.calls.some(c => c.body && c.body.action === 'test' && c.body.idToken === 'tok')); assert.equal(r.sub.textContent, e.win.eval('T("pushTestOk")'));
-    answer({ ok: true, sent: 0, failed: [], reason: 'no_subscription' }); tb.click(); await sleep(150); assert.equal(r.sub.textContent, e.win.eval('T("pushTestNone")'));
-    answer({ ok: true, sent: 0, failed: [403] }); tb.click(); await sleep(150); assert.equal(r.sub.textContent, e.win.eval('T("pushTestFail")'));
+  await ok('no test button in Settings; MU_PUSH.notify logs why nobody was notified', async () => {
+    const e = await bootPush(); await openSettings(e.app);
+    assert.equal(e.app.document.getElementById('push-test'), null);
     const logs = []; const ci = e.win.console.info; e.win.console.info = (...a) => logs.push(a.join(' '));
     e.win.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, sent: 0, failed: [], reason: 'no_subscription' }), text: async () => '', headers: { get: () => '' } });
     await e.win.MU_PUSH.notify({ to: 'u_f1', kind: 'dm', text: 'x' }); e.win.console.info = ci; assert.ok(logs.some(l => /has not turned on Push/.test(l)), logs.join('|')); e.app.close();
