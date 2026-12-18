@@ -6,7 +6,7 @@
         "email"
       ],
       "$uid": {
-        ".write": "auth != null && auth.uid == $uid && (!newData.exists() || (newData.child('vip').val() == data.child('vip').val() && newData.child('vipSetByAdmin').val() == data.child('vipSetByAdmin').val() && newData.child('vipUpdatedAt').val() == data.child('vipUpdatedAt').val() && newData.child('vipMethod').val() == data.child('vipMethod').val()))"
+        ".write": "auth != null && auth.uid == $uid && (!newData.exists() || (newData.child('vip').val() == data.child('vip').val() && newData.child('vipSetByAdmin').val() == data.child('vipSetByAdmin').val() && newData.child('vipUpdatedAt').val() == data.child('vipUpdatedAt').val() && newData.child('vipMethod').val() == data.child('vipMethod').val() && newData.child('vipUntil').val() == data.child('vipUntil').val()))"
       }
     },
     "friends": {

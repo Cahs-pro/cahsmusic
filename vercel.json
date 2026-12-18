@@ -34,6 +34,9 @@
     "api/admin-vip.js": {
       "maxDuration": 30
     },
+    "api/claim-vip.js": {
+      "maxDuration": 15
+    },
     "api/search.js": {
       "maxDuration": 20
     },

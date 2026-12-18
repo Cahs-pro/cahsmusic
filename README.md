@@ -46,7 +46,7 @@ Live: <https://cahsmusic.vercel.app>
 | Privacy controls | "My Data" centre: choose what is visible to others (now playing, profile statistics, online status, chat activity), export data as JSON, delete the account and data. |
 | System integration | Media Session (lock screen / notification controls), background playback modes, keyboard shortcuts, installable PWA, home-screen shortcuts. |
 | Languages | Azerbaijani, English, Russian; switching is instant (no reload). |
-| VIP | Granted manually by the administrator (`/api/admin-vip`); the app has no payment flow. |
+| VIP | Granted manually by the administrator (`/api/admin-vip`); the app has no payment flow. Time-limited gift VIP via a link `/?gift=CODE` (`/api/claim-vip`, see below). |
 
 ## Tech stack
 
@@ -173,6 +173,7 @@ All functions live in `api/` and return JSON. Errors include a stable `code` (fo
 | `/api/dl` | GET | `v` (video ID) | Returns `{ok, link, title}` from the RapidAPI conversion service. Accepts requests from the app's own origin only. The server does not store or proxy the audio file. |
 | `/api/push` | GET, POST | GET `?key=1`; POST JSON `action` = `subscribe`, `unsubscribe`, `purge`, `notify`, `test` plus `idToken` | Web Push. GET returns the public VAPID key (404 `no_key` when not configured). POST verifies the Firebase ID token; `notify` works only between mutual friends (`kind: dm`) or for a pending request (`kind: friend`), is rate-limited (4 s per sender, recipient and kind) and builds the payload on the server. `test` sends a test notification to the caller's own devices. Responses include `sent` and, when nothing was delivered, `reason: "no_subscription"` or the push service's status codes in `failed`. |
 | `/api/admin-vip` | POST | JSON body: `idToken`, `targetUid`, `vip` | Administrator only; verifies the Firebase ID token and updates the VIP fields. |
+| `/api/claim-vip` | POST | JSON body: `idToken`, `code` (or `action: "expire"`) | Gift VIP: verifies the token, checks `giftCodes/{CODE}` (`days`, `maxUses`, `expiresAt`, `enabled`, `uses`), allows one gift per account (`vipGifts/{uid}`) and sets `vip`, `vipUntil`, `vipMethod: "gift:CODE"`. Create codes in the Firebase console, e.g. `giftCodes/BRAWL7 = {days:7, maxUses:500, uses:0, enabled:true}`; share `https://cahsmusic.vercel.app/?gift=BRAWL7`. The deployed rules must protect `vipUntil` (see `scripts/fixtures/database.rules.json`). |
 
 Error codes: `method_not_allowed`, `bad_params`, `forbidden`, `forbidden_origin`, `session_invalid`, `failed`, `bad_id`, `no_key`, `not_found`, `convert_failed`, `query_too_short`, `unavailable`, `bad_list`, `unsupported_list`, `empty`, `not_friends`, `rate_limited`. `/api/search` can also return `noticeCode: "no_more_pages"`.
 
