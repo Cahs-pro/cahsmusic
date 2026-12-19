@@ -206,6 +206,7 @@ const base = (extra = {}) => ({ ...FRIENDS, pushSubs: subsOf('u_me', 'u_f1'), ..
     assert.equal(a.errors.length, 0, a.errors.join('\n')); assert.ok(a.document.getElementById('mu-ch-root').textContent.length > 20);
     click(a, a.document.querySelector('[data-lv="1"]')); click(a, a.document.querySelector('[data-col="w"]')); click(a, a.document.querySelector('[data-act="startAi"]')); await sleep(60);
     assert.equal(a.document.querySelectorAll('#mu-ch-board .mu-cs').length, 64); assert.equal(a.document.querySelectorAll('#mu-ch-board .mu-cp').length, 32);
+    const promo = a.document.getElementById('mu-ch-promo'); assert.equal(promo.hidden, true); assert.equal(w.getComputedStyle(promo).display, 'none', 'promotion overlay must not cover the board (author CSS display:flex would override [hidden])');
     click(a, sq(a, SQ('e2'))); assert.equal(a.document.querySelectorAll('#mu-ch-board .mu-cs.tg').length, 2, 'e3 and e4 highlighted');
     click(a, sq(a, SQ('e4'))); await sleep(900); const G = w.MU_CHESS._state.game;
     assert.equal(G.moves[0].uci, 'e2e4'); assert.equal(G.moves.length, 2, 'computer replied'); assert.equal(G.turn, 'w');

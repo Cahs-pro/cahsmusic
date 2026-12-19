@@ -135,6 +135,7 @@
 .mu-cc{position:absolute;z-index:2;font-size:max(9px,17cqmin);font-weight:800;line-height:1;pointer-events:none;opacity:.85;color:#5d8d52}
 .mu-cs.dk .mu-cc{color:#eaeed2}.mu-cc.rk{top:4%;left:5%}.mu-cc.fl{bottom:4%;right:6%}
 .mu-ch-promo{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;border-radius:10px;z-index:5;padding:12px}
+.mu-ch-promo[hidden]{display:none}
 .mu-ch-promo b{width:100%;text-align:center;font-size:.8rem;color:#fff}
 .mu-ch-promo button{width:19%;aspect-ratio:1;border-radius:12px;border:2px solid var(--bd2);background:var(--c2);font-size:clamp(28px,9vw,50px);line-height:1;cursor:pointer;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols","DejaVu Sans",sans-serif}
 .mu-ch-promo button.w{color:#fff;text-shadow:0 0 2px #000,0 0 3px #000}.mu-ch-promo button.b{color:#16161d;text-shadow:0 0 1px rgba(255,255,255,.7)}
