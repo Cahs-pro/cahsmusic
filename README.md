@@ -156,7 +156,7 @@ Rules summary (reference copy):
 | Path | Read | Write |
 | --- | --- | --- |
 | `users/{uid}` | any signed-in user | the owner; VIP fields cannot be changed by the owner |
-| `friends/{uid}` | any signed-in user | the owner; either side for `friends/{uid}/{fuid}` |
+| `friends/{uid}` | any signed-in user | the owner. Someone else may write `friends/{uid}/{fuid}` only to **remove themselves**, or to add themselves while `friendRequests/{fuid}/{uid}` (a pending request) exists, so a friendship can no longer be forged one-sidedly |
 | `friendRequests/{uid}` | the owner | the owner; the sender for `…/{from}` |
 | `dms/{uidA_uidB}` | the two participants | the two participants (message validated: text ≤ 2000 characters) |
 | `stats/{uid}` | any signed-in user | the owner |
@@ -166,7 +166,7 @@ Rules summary (reference copy):
 | `chatMeta/{uidA_uidB}/{uid}` | the two participants | only that `uid`, and only a participant (`typingAt`, `readAt` numbers) |
 | `chess/{id}` | the two players (a player may list their own games with `orderByChild('w')` or `orderByChild('b')` with `equalTo(uid)`) | create: only as one of the players and only against a friend; afterwards the two players. Validated: players and creator cannot change, the next move can only be written by the player whose turn it is (`n` goes up by exactly 1 and `mv` grows by one UCI move), `st` only moves `invite → play → end`, the result of a resignation must be the opponent's win, a draw by agreement needs the other player's open offer, unknown fields are rejected. The rules cannot check that a move is *legal*; each client replays the moves and flags a game with an illegal move as broken. |
 
-**Deploying the chess rules:** copy the `chess` block of `scripts/fixtures/database.rules.json` into your deployed rules next to `chatMeta` (everything else stays unchanged), publish, and test it once in the Firebase *Rules Playground*. Without it friend chess games cannot be created or listed; the game against the computer and everything else keep working.
+**Deploying the rules:** paste the **whole** `scripts/fixtures/database.rules.json` into Firebase Console → Realtime Database → Rules → Publish (it is your previous ruleset plus the `chess` block and the stricter `friends` rule, nothing removed). Without it friend chess games cannot be created or listed; the game against the computer and everything else keep working. `likes/` and `feed/` are written by the client but are deliberately **not** allowed by the rules (nothing reads them and the Privacy Policy says likes stay on the device). `pushSubs`, `pushRate`, `giftCodes`, `vipGifts` and `admin_log` have no rules on purpose: only the server (Admin SDK) uses them and clients are denied by default.
 
 ## API endpoints
 
@@ -299,6 +299,7 @@ The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fa
 | `npm run test:push` | `api/push.js` with mocked `firebase-admin` and `web-push` (auth, validation, friendship check, rate limit, payload, dead-subscription cleanup, CORS); client module with a fake service worker; `sw.js` push and click handlers in a sandbox. Real delivery through browser push services is **not** testable offline. |
 | `npm run test:chess` | `chess-engine.js`: perft node counts for 6 reference positions (move generation incl. castling, en passant, promotion, pins), FEN/SAN/PGN, checkmate / stalemate / insufficient material / 50-move / threefold repetition, UCI replay, and the computer player (finds mates, takes hanging pieces, always legal) |
 | `npm run test:features` | Reply from a push notification (signed token), chess / friend-listening push events (`api/push.js`), the service-worker reply action, and in jsdom: `chess.js` (vs computer, review, friend games through the database), `smart-playlists.js`, `mini-wrapped.js`, `quiz.js` |
+| `npm run test:rules` | 174 allow / deny checks of the database rules with the Firebase rules simulator (`npm i --no-save targaryen`; the test prints SKIP without it): every operation the app really does, plus attacks (forged friendships, writing other users' data, cheating moves, reading other people's chess games, client access to server-only nodes) |
 | `npm run test:legal` | Legal pages: generated files in sync, three languages, one date, no placeholders, facts versus code and rules, instant language switch, `storage` event, links from the app. |
 | `npm run test:i18n` | Live language switching (az → en → ru → az) over 37 UI scenarios (pages, open modals, dialogs, chat, player) compared with a fresh load in each language; mixed-script detection; head metadata; locale-aware times; API codes. Takes about one minute. |
 

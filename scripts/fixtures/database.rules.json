@@ -14,7 +14,7 @@
         ".read": "auth != null",
         ".write": "auth != null && auth.uid == $uid",
         "$fuid": {
-          ".write": "auth != null && (auth.uid == $uid || auth.uid == $fuid)"
+          ".write": "auth != null && (auth.uid == $uid || (auth.uid == $fuid && (!newData.exists() || root.child('friendRequests').child(auth.uid).child($uid).exists())))"
         }
       }
     },
@@ -37,6 +37,23 @@
         ],
         "$messageId": {
           ".validate": "!newData.exists() || (newData.child('uid').val() == auth.uid && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('photo').isString() && newData.child('photo').val().length <= 2048 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000 && newData.child('ts').isNumber())"
+        }
+      }
+    },
+    "chatMeta": {
+      "$room": {
+        ".read": "auth != null && ($room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid))",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid && ($room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid))",
+          "typingAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "readAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
@@ -122,23 +139,6 @@
         }
       }
     },
-    "chatMeta": {
-      "$room": {
-        ".read": "auth != null && ($room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid))",
-        "$uid": {
-          ".write": "auth != null && auth.uid == $uid && ($room.beginsWith(auth.uid + '_') || $room.endsWith('_' + auth.uid))",
-          "typingAt": {
-            ".validate": "newData.isNumber()"
-          },
-          "readAt": {
-            ".validate": "newData.isNumber()"
-          },
-          "$other": {
-            ".validate": false
-          }
-        }
-      }
-    },
     "chess": {
       ".indexOn": [
         "w",
@@ -168,7 +168,7 @@
           ".validate": "newData.isString() && (!data.exists() ? newData.val() == 'invite' : (newData.val() == data.val() || (data.val() == 'invite' && newData.val() == 'play' && auth.uid != data.parent().child('by').val()) || (data.val() == 'play' && newData.val() == 'end')))"
         },
         "n": {
-          ".validate": "newData.isNumber() && (!data.exists() ? newData.val() == 0 : (newData.val() == data.val() || (newData.val() == data.val() + 1 && data.parent().child('st').val() == 'play' && ((data.val() % 2 == 0 && data.parent().child('w').val() == auth.uid) || (data.val() % 2 == 1 && data.parent().child('b').val() == auth.uid)))))"
+          ".validate": "newData.isNumber() && (!data.exists() ? newData.val() == 0 : (newData.val() == data.val() || (newData.val() == data.val() + 1 && data.parent().child('st').val() == 'play' && newData.parent().child('mv').val() != data.parent().child('mv').val() && ((data.val() % 2 == 0 && data.parent().child('w').val() == auth.uid) || (data.val() % 2 == 1 && data.parent().child('b').val() == auth.uid)))))"
         },
         "mv": {
           ".validate": "newData.isString() && newData.val().length <= 6000 && newData.parent().child('n').val() == (data.parent().child('n').val() + 1) && (!data.exists() ? newData.val().length <= 5 : (newData.val().beginsWith(data.val() + ' ') && newData.val().length <= data.val().length + 6))"
