@@ -839,6 +839,8 @@ body.mu-off #npw{top:calc(var(--nav) + 38px)}
     return { title: clip(title, 200), artist: clip(String(artist).trim(), 120) };
   }
   window.MU_FEAT = { cleanMeta, stripNoise };
+  // Digər modullar (mini-wrapped.js) eyni kart görünüşünü və önizləmə/paylaşma pəncərəsini təkrar yazmadan işlədir
+  window.MU_CARD = { showCard, ensureFonts, loadCover, avgColor, drawBackground, drawBrand, rr, wrap, oneLine, squareRect, toPng, cleanTitle, FONT };
 
   const PH = /^(?:YouTube: |Video )[A-Za-z0-9_-]{11}$/;
   const isPh = o => !!o && typeof o.title === "string" && (PH.test(o.title) || o.title === o.videoId);

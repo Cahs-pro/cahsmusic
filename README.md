@@ -42,7 +42,11 @@ Live: <https://cahsmusic.vercel.app>
 | Shared playlists | Collaborative playlists stored in Firebase, link `/collab/{id}`. |
 | Wrapped | Yearly recap built in the browser from local listening records: image slides and a generated video (the melody is synthesised with Web Audio). |
 | Holiday experience | Seasonal home section and optional snow theme. |
-| Push notifications | Optional Web Push (VAPID) for new messages and friend requests, even when the app is closed. Turn it on in Settings; needs the server keys below. |
+| Push notifications | Optional Web Push (VAPID) for new messages (with a **Reply** button inside the notification), friend requests, chess invitations / your turn / result and — only if you switch it on separately — when a friend starts listening. Works even when the app is closed. Turn it on in Settings; needs the server keys below. |
+| Chess | **Games → Chess** (`chess.js`, `chess-engine.js`): play the computer (4 levels, undo, hint) or a friend. Friend games are correspondence style: every move is written to `chess/{id}` and the opponent gets a push notification. Full rules (castling, en passant, promotion, check / mate / stalemate, 50-move and threefold repetition, insufficient material), move list with ◀ ▶ review, resign, draw offers, PGN copy. |
+| Song quiz | **Games → Quiz** (`quiz.js`): 10 questions built from your own library (history, likes, playlists, listening log); the faster you answer the more points. The best score of the week is shared with friends through `stats/{uid}/quiz` (only if "Statistics" is visible in Privacy). |
+| Smart playlists | Under *My playlists* (`smart-playlists.js`): top 50, discovered in the last 30 days, not played this week, this week's top. Computed on the device from the listening log; play them or save them as normal playlists. |
+| Recap card | Settings → *Weekly / monthly recap card* (`mini-wrapped.js`): minutes, plays, top artist and top 5 for the last 7 or 30 days as a shareable image; a gentle one-time reminder when a new week / month has started. |
 | Privacy controls | "My Data" centre: choose what is visible to others (now playing, profile statistics, online status, chat activity), export data as JSON, delete the account and data. |
 | System integration | Media Session (lock screen / notification controls), background playback modes, keyboard shortcuts, installable PWA, home-screen shortcuts. |
 | Languages | Azerbaijani, English, Russian; switching is instant (no reload). |
@@ -77,6 +81,8 @@ There is no build step. Vercel serves the repository root as static files and tu
 | `extras.js` | Lyrics and full-screen lyrics, radio mode (history fallback), room reactions, leaderboard, collaborative playlists, badges. |
 | `music-universe-2026.js` | Home sections, categories, holiday theme, Wrapped (slides, PNG, video export). |
 | `social-plus.js` | Send a song, shared "moments", Blend, YouTube playlist import, extra shortcuts. |
+| `chess-engine.js`, `chess.js` | Chess rules / SAN / PGN / computer player (dependency-free, also used by Node tests) and the Games page UI with friend games over Firebase. |
+| `smart-playlists.js`, `mini-wrapped.js`, `quiz.js` | Smart playlists, weekly / monthly recap card (uses `window.MU_CARD` from `features.js` and `MU_MINUTES.events()`), song quiz and the Chess / Quiz tabs. |
 | `ui-dialogs.js` | `MU_UI.confirm / alert / copy` dialogs (replace native `confirm` / `prompt`). |
 | `playback-nav.js` | `MU_NAV`: Previous / Next logic and the enabled / disabled state of the Previous, Play and Next buttons. |
 | `legal-i18n.js`, `terms.html`, `privacy.html`, `copyright.html` | Legal pages. **Generated** from `scripts/legal/*.js` (see [Legal pages](#legal-pages)). |
@@ -91,7 +97,7 @@ There is no build step. Vercel serves the repository root as static files and tu
 | `scripts/build-legal.js`, `scripts/legal/` | Sources and generator for the legal pages. |
 | `scripts/test-*.js`, `scripts/lib/`, `scripts/fixtures/` | Tests, the jsdom harness (with an in-memory fake Firebase) and a reference copy of the database rules used by tests. |
 
-Script order in `index.html` matters: the inline core script first, then `features.js`, `background.js`, `stats.js`, `plus.js`, `extras.js`, `music-universe-2026.js`, `social-plus.js`, `push.js`, `ui-dialogs.js`, `playback-nav.js`. Modules talk to the core through globals (`S`, `T`, `playSong`, …) and `window.MU_*` objects.
+Script order in `index.html` matters: the inline core script first, then `features.js`, `background.js`, `stats.js`, `plus.js`, `extras.js`, `music-universe-2026.js`, `social-plus.js`, `push.js`, `chess-engine.js`, `chess.js`, `smart-playlists.js`, `mini-wrapped.js`, `quiz.js`, `ui-dialogs.js`, `playback-nav.js`. Modules talk to the core through globals (`S`, `T`, `playSong`, …) and `window.MU_*` objects.
 
 Device-only data: IndexedDB database `MUv10` (saved songs, downloads, playlists, history, likes) plus small databases for statistics and Wrapped; `localStorage` keys start with `mu_`.
 
@@ -138,8 +144,8 @@ The Firebase web config and the database rules are **not** in the archive.
 1. Create a Firebase project, enable **Authentication → Google** and add your domain to the authorised domains.
 2. Create a **Realtime Database**.
 3. Create `firebase-config.js` (loaded by `index.html` before the core script) with the web config. Without it Firebase features stay disabled.
-4. Publish the database rules (`database.rules.json`). The app writes to `users`, `friends`, `friendRequests`, `dms`, `stats`, `notifications`, `collab`, `rooms` and `chatMeta`. Two additions over the older rules: `rooms/$roomId/reactions` (reactions from every member) and `chatMeta` ("typing…" and "seen"). Until they are published the app keeps working: reactions are visible only to the sender and the chat shows no typing / seen status. The app also *attempts* to write `likes/{uid}` and `feed/{uid}`; with the reference rules (no entry for them) Firebase rejects these writes and likes stay local.
-5. Keep the `.indexOn` entries of the reference rules (`users` → `email`, `dms/$room` → `ts`, `stats/$uid/songs` → `count`, `notifications/$uid` → `read`, `ts`); friend search, chat and leaderboards use them.
+4. Publish the database rules (`database.rules.json`). The app writes to `users`, `friends`, `friendRequests`, `dms`, `stats`, `notifications`, `collab`, `rooms`, `chatMeta` and (chess) `chess`. Two additions over the older rules: `rooms/$roomId/reactions` (reactions from every member) and `chatMeta` ("typing…" and "seen"). Until they are published the app keeps working: reactions are visible only to the sender and the chat shows no typing / seen status. The app also *attempts* to write `likes/{uid}` and `feed/{uid}`; with the reference rules (no entry for them) Firebase rejects these writes and likes stay local.
+5. Keep the `.indexOn` entries of the reference rules (`users` → `email`, `dms/$room` → `ts`, `stats/$uid/songs` → `count`, `notifications/$uid` → `read`, `ts`, `chess` → `w`, `b`); friend search, chat and leaderboards use them.
 
 Push subscriptions (`pushSubs`) and rate-limit stamps (`pushRate`) are written only by the server through the Admin SDK; they have **no** entry in the rules, so browsers cannot read or write them.
 
@@ -158,6 +164,9 @@ Rules summary (reference copy):
 | `collab/{id}` | any signed-in user | the creator; members for `songs` |
 | `rooms/{id}` | any signed-in user | the host; members for `state`, `reactions` and their own entry |
 | `chatMeta/{uidA_uidB}/{uid}` | the two participants | only that `uid`, and only a participant (`typingAt`, `readAt` numbers) |
+| `chess/{id}` | the two players (a player may list their own games with `orderByChild('w')` or `orderByChild('b')` with `equalTo(uid)`) | create: only as one of the players and only against a friend; afterwards the two players. Validated: players and creator cannot change, the next move can only be written by the player whose turn it is (`n` goes up by exactly 1 and `mv` grows by one UCI move), `st` only moves `invite → play → end`, the result of a resignation must be the opponent's win, a draw by agreement needs the other player's open offer, unknown fields are rejected. The rules cannot check that a move is *legal*; each client replays the moves and flags a game with an illegal move as broken. |
+
+**Deploying the chess rules:** copy the `chess` block of `scripts/fixtures/database.rules.json` into your deployed rules next to `chatMeta` (everything else stays unchanged), publish, and test it once in the Firebase *Rules Playground*. Without it friend chess games cannot be created or listed; the game against the computer and everything else keep working.
 
 ## API endpoints
 
@@ -171,9 +180,11 @@ All functions live in `api/` and return JSON. Errors include a stable `code` (fo
 | `/api/yt-meta` | GET | `ids` (comma-separated, up to 20) | Metadata for known video IDs. |
 | `/api/yt-playlist` | GET | `list` (playlist ID) | Public YouTube playlist, up to 200 songs. Auto mixes and private lists return 422 `unsupported_list`. |
 | `/api/dl` | GET | `v` (video ID) | Returns `{ok, link, title}` from the RapidAPI conversion service. Accepts requests from the app's own origin only. The server does not store or proxy the audio file. |
-| `/api/push` | GET, POST | GET `?key=1`; POST JSON `action` = `subscribe`, `unsubscribe`, `purge`, `notify`, `test` plus `idToken` | Web Push. GET returns the public VAPID key (404 `no_key` when not configured). POST verifies the Firebase ID token; `notify` works only between mutual friends (`kind: dm`) or for a pending request (`kind: friend`), is rate-limited (4 s per sender, recipient and kind) and builds the payload on the server. `test` sends a test notification to the caller's own devices. Responses include `sent` and, when nothing was delivered, `reason: "no_subscription"` or the push service's status codes in `failed`. |
+| `/api/push` | GET, POST | GET `?key=1`; POST JSON `action` = `subscribe`, `unsubscribe`, `purge`, `notify`, `test`, `listen` plus `idToken`; `reply` (no `idToken`: it carries the signed token `rt` from the notification) | Web Push. GET returns the public VAPID key (404 `no_key` when not configured). POST verifies the Firebase ID token; `notify` works only between mutual friends (`kind: dm`) or for a pending request (`kind: friend`), is rate-limited (4 s per sender, recipient and kind) and builds the payload on the server. `test` sends a test notification to the caller's own devices. Responses include `sent` and, when nothing was delivered, `reason: "no_subscription"` or the push service's status codes in `failed`. |
 | `/api/admin-vip` | POST | JSON body: `idToken`, `targetUid`, `vip` | Administrator only; verifies the Firebase ID token and updates the VIP fields. |
 | `/api/claim-vip` | POST | JSON body: `idToken`, `code` (or `action: "expire"`) | Gift VIP: verifies the token, checks `giftCodes/{CODE}` (`days`, `maxUses`, `expiresAt`, `enabled`, `uses`), allows one gift per account (`vipGifts/{uid}`) and sets `vip`, `vipUntil`, `vipMethod: "gift:CODE"`. Create codes in the Firebase console, e.g. `giftCodes/BRAWL7 = {days:7, maxUses:500, uses:0, enabled:true}`; share `https://cahsmusic.vercel.app/?gift=BRAWL7`. The deployed rules must protect `vipUntil` (see `scripts/fixtures/database.rules.json`). |
+
+Push events: `notify` with `kind: "dm"` (needs mutual friendship), `"friend"`, or `"chess"` + `gid` + `ev` (`invite`, `accept`, `move`, `end`, `draw`; the server reads `chess/{gid}` and only sends when the game really is in that state and both users are its players). `listen` reads the sender's `users/{uid}/nowPlaying` on the server (so a hidden "Now playing" sends nothing), at most once per 30 minutes per sender and only to mutual friends who turned on *Notify when friends listen*. `reply` is used by the service worker for the inline **Reply** button: the token `rt` = HMAC-SHA256 over (replier, original sender, expiry) with a key derived from `VAPID_PRIVATE_KEY` (no new environment variable), valid for 24 hours; the server re-checks friendship, rate-limits and writes the message to `dms`.
 
 Error codes: `method_not_allowed`, `bad_params`, `forbidden`, `forbidden_origin`, `session_invalid`, `failed`, `bad_id`, `no_key`, `not_found`, `convert_failed`, `query_too_short`, `unavailable`, `bad_list`, `unsupported_list`, `empty`, `not_friends`, `rate_limited`. `/api/search` can also return `noticeCode: "no_more_pages"`.
 
@@ -272,6 +283,7 @@ The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fa
    - "push service rejected it": look at the Vercel function logs (`[push] test send failed: <status>`). `403` usually means the subscription was created with different VAPID keys: switch the toggle off and on again on that device.
 3. Real notifications go **to the other person's devices**: the friend must be signed in on a device where they turned push on, and must have you as a friend (both directions). The app suppresses a notification when its window is focused. The browser console shows `[push] nobody was notified: …` after you send a message when the friend has no subscription.
 4. After a deploy the new service worker takes over on the next page load; reload once or twice.
+5. The **Reply** button inside a message notification takes typed text on Android Chrome. Desktop browsers show the button but without a text box: pressing it opens the chat. "Notify when friends listen" only reaches friends who switched it on in *their* Settings, and only while you share *Now playing* in Privacy.
 
 ## Tests and checks
 
@@ -285,6 +297,8 @@ The contact e-mail equals `ADMIN_EMAIL` in `index.html`; `npm run test:legal` fa
 | `npm run test:chat` | Chat reply / delete / typing / seen / privacy switch / fallback when `chatMeta` is denied; room reactions (any member, throttling, fallback); push hooks on send. |
 | `npm run test:lyrics` | Full-screen lyrics: LRC parsing, line highlighting by time, tap to seek, font size, Esc / `Z`, wake lock, plain-text fallback, language switch. |
 | `npm run test:push` | `api/push.js` with mocked `firebase-admin` and `web-push` (auth, validation, friendship check, rate limit, payload, dead-subscription cleanup, CORS); client module with a fake service worker; `sw.js` push and click handlers in a sandbox. Real delivery through browser push services is **not** testable offline. |
+| `npm run test:chess` | `chess-engine.js`: perft node counts for 6 reference positions (move generation incl. castling, en passant, promotion, pins), FEN/SAN/PGN, checkmate / stalemate / insufficient material / 50-move / threefold repetition, UCI replay, and the computer player (finds mates, takes hanging pieces, always legal) |
+| `npm run test:features` | Reply from a push notification (signed token), chess / friend-listening push events (`api/push.js`), the service-worker reply action, and in jsdom: `chess.js` (vs computer, review, friend games through the database), `smart-playlists.js`, `mini-wrapped.js`, `quiz.js` |
 | `npm run test:legal` | Legal pages: generated files in sync, three languages, one date, no placeholders, facts versus code and rules, instant language switch, `storage` event, links from the app. |
 | `npm run test:i18n` | Live language switching (az → en → ru → az) over 37 UI scenarios (pages, open modals, dialogs, chat, player) compared with a fresh load in each language; mixed-script detection; head metadata; locale-aware times; API codes. Takes about one minute. |
 

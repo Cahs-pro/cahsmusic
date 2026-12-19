@@ -1,6 +1,6 @@
 /*
  * Music Universe — Service Worker / PWA cache
- * Version: 69
+ * Version: 70
  *
  * Cache strategies:
  *   1) App shell       -> precache during installation
@@ -11,7 +11,7 @@
  *   6) APIs, Firebase, YouTube player/media -> network only; never cached here
  */
 
-const VERSION = 'v69';
+const VERSION = 'v76';
 const CACHE_PREFIX = 'mu-';
 const SHELL_CACHE = `${CACHE_PREFIX}shell-${VERSION}`;
 const RUNTIME_CACHE = `${CACHE_PREFIX}runtime-${VERSION}`;
@@ -34,6 +34,11 @@ const APP_SHELL = [
   '/playback-nav.js',
   '/legal-i18n.js',
   '/push.js',
+  '/chess-engine.js',
+  '/chess.js',
+  '/smart-playlists.js',
+  '/mini-wrapped.js',
+  '/quiz.js',
   '/terms.html',
   '/privacy.html',
   '/copyright.html',
@@ -301,32 +306,65 @@ self.addEventListener('message', event => {
   }
 });
 
-/* ── Web Push (api/push.js): yeni mesaj / dostluq istəyi ──
-   Tətbiq açıq və fokusdadırsa bildiriş göstərilmir (səhifənin özündə artıq görünür). */
+/* ── Web Push (api/push.js): yeni mesaj / dostluq istəyi / şahmat / dostun dinləməsi ──
+   Tətbiq açıq və fokusdadırsa bildiriş göstərilmir (səhifənin özündə artıq görünür).
+   Mesaj bildirişində "Cavab ver" düyməsi var: Android-də düymənin içində mətn yazılır (type:'text'),
+   mətn /api/push (action:'reply') ilə göndərilir; token (rt) serverdə imzalanıb, Firebase sessiyası lazım deyil.
+   Mətn sahəsini dəstəkləməyən brauzerdə düymə söhbəti açır. */
 self.addEventListener('push', event => {
   let p = {};
   try { p = event.data ? event.data.json() : {}; } catch (_) { try { p = { body: event.data.text() }; } catch (__) { p = {}; } }
   const title = String(p.title || 'Music Universe').slice(0, 80);
   const body = String(p.body || '').slice(0, 160);
+  const rt = p.rt && typeof p.rt === 'object' && typeof p.rt.f === 'string' && typeof p.rt.t === 'string' && typeof p.rt.s === 'string' && typeof p.rt.e === 'number'
+    ? { f: p.rt.f.slice(0, 128), t: p.rt.t.slice(0, 128), e: p.rt.e, s: p.rt.s.slice(0, 100) } : null;
+  const actions = rt && Array.isArray(p.actions)
+    ? p.actions.filter(a => a && a.action === 'reply').slice(0, 1).map(a => ({ action: 'reply', type: 'text', title: String(a.title || 'Reply').slice(0, 30), placeholder: String(a.placeholder || '').slice(0, 60) }))
+    : [];
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (p.force !== true && wins.some(c => c.focused && c.visibilityState === 'visible')) return;      // force: yoxlama bildirişi tətbiq açıq olsa da göstərilir
-    await self.registration.showNotification(title, {
+    const opts = {
       body, tag: p.tag || 'mu', renotify: true,
       icon: '/icon-192.png', badge: '/icon-192.png',
-      data: { url: typeof p.url === 'string' && p.url.startsWith('/') ? p.url : '/', uid: p.uid || '', kind: p.kind || '' }
-    });
+      data: { url: typeof p.url === 'string' && p.url.startsWith('/') ? p.url : '/', uid: p.uid || '', kind: p.kind || '', rt, sent: String(p.sentText || '').slice(0, 60), title }
+    };
+    if (actions.length) opts.actions = actions;
+    await self.registration.showNotification(title, opts);
   })());
 });
 
 self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  const d = event.notification.data || {};
+  const n = event.notification, d = n.data || {};
+  // Bildirişin içindən cavab: mətn varsa serverə göndər, yoxsa aşağıda söhbəti aç
+  if (event.action === 'reply' && d.rt && typeof event.reply === 'string' && event.reply.trim()) {
+    event.waitUntil((async () => {
+      let ok = false;
+      try {
+        const r = await fetch('/api/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reply', rt: d.rt, text: event.reply.trim().slice(0, 500) }) });
+        ok = r.ok;
+      } catch (_) { ok = false; }
+      if (ok) {
+        // Android bildirişi "göndərilir" vəziyyətində saxlayır: eyni tag ilə təsdiq göstərib qısa müddətdən sonra bağlayırıq
+        try {
+          await self.registration.showNotification(d.title || 'Music Universe', { body: d.sent || '✓', tag: n.tag, silent: true, icon: '/icon-192.png', badge: '/icon-192.png', data: d });
+          await new Promise(r => setTimeout(r, 2500));
+          (await self.registration.getNotifications({ tag: n.tag })).forEach(x => x.close());
+        } catch (_) {}
+      } else {
+        n.close();
+        await self.clients.openWindow(d.url || '/');         // göndərmək alınmadı: söhbəti aç ki, istifadəçi əl ilə yaza bilsin
+      }
+    })());
+    return;
+  }
+  n.close();
   event.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of wins) {
       if ('focus' in c) {
         await c.focus();
+        if (d.kind === 'listen' && 'navigate' in c && d.url) { try { await c.navigate(d.url); return; } catch (_) { /* aşağıdakı mesaja düşür */ } }
         try { c.postMessage({ type: 'mu-open', url: d.url, uid: d.uid, kind: d.kind }); } catch (_) {}
         return;
       }

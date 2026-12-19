@@ -801,6 +801,8 @@
     // { fresh:true } → keşi keçib Wrapped kartı ilə eyni anda yenidən hesablayır
     async total(o) { const d = await allData(o && o.fresh); return { ms: d.durationMs, minutes: toMin(d.durationMs), plays: d.total }; },
     async range(fromMs, toMs, o) { const d = await allData(o && o.fresh); return sumRange(d.events, Number(fromMs) || 0, toMs == null ? Infinity : Number(toMs)); },
+    // Birləşmiş dinləmə hadisələri (yalnız oxumaq üçün surət): ağıllı playlistlər, Mini Wrapped və viktorina üçün
+    async events(o) { const d = await allData(o && o.fresh); return d.events.map(e => ({ ts: e.ts, videoId: e.videoId, title: e.title, artist: e.artist, ms: e.ms })); },
     // Göstərilən dinləmə sayına uyğun dəqiqə (eyni orta müddətlə). Say lokal qeydlərin sayına bərabərdirsə nəticə Wrapped ilə eynidir.
     async forPlays(plays) {
       plays = Math.max(0, Number(plays) || 0);

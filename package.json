@@ -16,11 +16,13 @@
     "test:nav": "node scripts/test-playback-nav.js",
     "test:legal": "node scripts/test-legal.js",
     "test:i18n": "node scripts/test-i18n-dom.js",
-    "test": "npm run test:radio && npm run test:nav && npm run test:friends && npm run test:chat && npm run test:lyrics && npm run test:push && npm run test:legal && npm run test:i18n",
+    "test": "npm run test:radio && npm run test:nav && npm run test:friends && npm run test:chat && npm run test:lyrics && npm run test:push && npm run test:chess && npm run test:features && npm run test:legal && npm run test:i18n",
     "test:friends": "node scripts/test-friends.js",
     "test:chat": "node scripts/test-chat.js",
     "test:lyrics": "node scripts/test-lyrics-fs.js",
-    "test:push": "node scripts/test-push.js"
+    "test:push": "node scripts/test-push.js",
+    "test:chess": "node scripts/test-chess.js",
+    "test:features": "node scripts/test-features.js"
   },
   "devDependencies": {
     "acorn": "^8.19.2",

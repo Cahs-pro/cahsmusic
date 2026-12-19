@@ -877,6 +877,10 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span id="n-hist">Tarix</span>
     </button>
+    <button class="pill" data-pg="chess">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h8M9 20c0-3 .5-5 3-7-1.5-1-2-2.3-2-3.5a2 2 0 1 1 4 0c0 1.2-.5 2.5-2 3.500 2.5 2 3 4 3 7"/></svg>
+      <span id="n-chess">Oyunlar</span>
+    </button>
   </div>
 
   <!-- Desktop search -->
@@ -967,6 +971,10 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
     <div class="ham-item" data-pg="history">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span id="hm-hist">Tarix</span>
+    </div>
+    <div class="ham-item" data-pg="chess">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h8M9 20c0-3 .5-5 3-7-1.5-1-2-2.3-2-3.5a2 2 0 1 1 4 0c0 1.2-.5 2.5-2 3.500 2.5 2 3 4 3 7"/></svg>
+      <span id="hm-chess">Oyunlar</span>
     </div>
   </div>
 
@@ -1106,6 +1114,14 @@ body.search-open #main{padding-top:calc(var(--nav) + 52px + 16px)}
       <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" style="margin:0 auto 12px;opacity:.28"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <p id="no-hist-p" style="font-size:.85rem;line-height:1.7">Hələ heç nə dinləməmisiniz.</p>
     </div>
+  </div>
+
+  <!-- OYUNLAR: şahmat (chess.js) + viktorina (quiz.js) -->
+  <div id="page-chess" class="page">
+    <div class="sh"><span class="dot"></span><span id="chess-h">Oyunlar</span></div>
+    <div id="mu-games-tabs"></div>
+    <div id="mu-ch-root"></div>
+    <div id="mu-qz-root" hidden></div>
   </div>
 </main>
 
@@ -1435,6 +1451,9 @@ Object.assign(TX.ru,{"close": "Закрыть", "menu": "Меню", "mainMenu": 
 Object.assign(TX.az,{"giftOk": "🎁 {days} günlük VIP aktiv edildi!", "giftSignIn": "🎁 VIP hədiyyəni almaq üçün Google ilə daxil olun", "giftUsed": "ℹ️ Bu hesab hədiyyə VIP-ni artıq alıb", "giftEnded": "⌛ Bu hədiyyə kampaniyası bitib", "giftInvalid": "❌ Hədiyyə linki etibarsızdır", "giftAlreadyVip": "👑 Siz artıq daimi VIP-siniz"});
 Object.assign(TX.en,{"giftOk": "🎁 {days}-day VIP activated!", "giftSignIn": "🎁 Sign in with Google to claim your VIP gift", "giftUsed": "ℹ️ This account has already claimed a VIP gift", "giftEnded": "⌛ This gift campaign has ended", "giftInvalid": "❌ This gift link is not valid", "giftAlreadyVip": "👑 You already have permanent VIP"});
 Object.assign(TX.ru,{"giftOk": "🎁 VIP на {days} дн. активирован!", "giftSignIn": "🎁 Войдите через Google, чтобы получить VIP в подарок", "giftUsed": "ℹ️ Этот аккаунт уже получал VIP в подарок", "giftEnded": "⌛ Акция с подарком завершена", "giftInvalid": "❌ Ссылка с подарком недействительна", "giftAlreadyVip": "👑 У вас уже постоянный VIP"});
+Object.assign(TX.az,{"api_already_vip":"Siz artıq daimi VIP-siniz","api_invalid_code":"Hədiyyə linki etibarsızdır","api_code_expired":"Bu hədiyyə kampaniyası bitib","api_code_exhausted":"Bu hədiyyə kampaniyası bitib","api_already_used":"Bu hesab hədiyyə VIP-ni artıq alıb"});
+Object.assign(TX.en,{"api_already_vip":"You already have permanent VIP","api_invalid_code":"This gift link is not valid","api_code_expired":"This gift campaign has ended","api_code_exhausted":"This gift campaign has ended","api_already_used":"This account has already claimed a VIP gift"});
+Object.assign(TX.ru,{"api_already_vip":"У вас уже постоянный VIP","api_invalid_code":"Ссылка с подарком недействительна","api_code_expired":"Акция с подарком завершена","api_code_exhausted":"Акция с подарком завершена","api_already_used":"Этот аккаунт уже получал VIP в подарок"});
 
 Object.assign(TX.az,{likedPl:"Bəyənilənlər"});
 Object.assign(TX.en,{likedPl:"Liked Songs"});
@@ -1458,6 +1477,9 @@ Object.assign(TX.ru,{"replyMsg":"Ответить","replyingTo":"Ответ дл
 Object.assign(TX.az,{"pushT":"Push bildirişləri","pushSub":"Yeni mesaj və dostluq istəyi (tətbiq bağlı olsa da)","pushOn":"Aktivdir: bu cihaza bildiriş gələcək","pushDenied":"Brauzer bildirişləri bloklayıb — brauzer ayarlarından icazə verin","pushUnsupported":"Bu brauzer / cihaz push bildirişlərini dəstəkləmir","pushNeedLogin":"Əvvəlcə hesaba daxil olun","pushFailed":"Aktivləşdirmək alınmadı, yenidən cəhd edin","pushTest":"Test bildirişi göndər","pushTesting":"Göndərilir…","pushTestOk":"Test göndərildi — bir neçə saniyəyə bildiriş gəlməlidir","pushTestNone":"Bu hesab üçün serverdə abunə yoxdur: düyməni söndürüb yenidən açın","pushTestFail":"Bildiriş göndərilmədi (push xidməti rədd etdi) — Vercel loglarına baxın"});
 Object.assign(TX.en,{"pushT":"Push notifications","pushSub":"New messages and friend requests (even when the app is closed)","pushOn":"On: this device will get notifications","pushDenied":"Notifications are blocked — allow them in your browser settings","pushUnsupported":"This browser / device doesn’t support push notifications","pushNeedLogin":"Sign in first","pushFailed":"Couldn’t turn on notifications, please try again","pushTest":"Send a test notification","pushTesting":"Sending…","pushTestOk":"Test sent — a notification should arrive in a few seconds","pushTestNone":"The server has no subscription for this account: switch it off and on again","pushTestFail":"The notification wasn’t delivered (the push service rejected it) — check the Vercel logs"});
 Object.assign(TX.ru,{"pushT":"Push-уведомления","pushSub":"Новые сообщения и запросы в друзья (даже когда приложение закрыто)","pushOn":"Включено: это устройство будет получать уведомления","pushDenied":"Уведомления заблокированы — разрешите их в настройках браузера","pushUnsupported":"Этот браузер / устройство не поддерживает push-уведомления","pushNeedLogin":"Сначала войдите в аккаунт","pushFailed":"Не удалось включить уведомления, попробуйте ещё раз","pushTest":"Отправить тестовое уведомление","pushTesting":"Отправка…","pushTestOk":"Тест отправлен — уведомление должно прийти через несколько секунд","pushTestNone":"На сервере нет подписки для этого аккаунта: выключите и включите снова","pushTestFail":"Уведомление не доставлено (push-сервис отклонил его) — проверьте логи Vercel"});
+Object.assign(TX.az,{"pushListenT":"Dostlar dinləyəndə bildir","pushListenSub":"Dostun musiqiyə başlayanda bildiriş gəlsin (onlar “İndi çalınır”ı açıq saxlayanda)"});
+Object.assign(TX.en,{"pushListenT":"Notify when friends listen","pushListenSub":"Get a notification when a friend starts listening (if they share “Now Playing”)"});
+Object.assign(TX.ru,{"pushListenT":"Уведомлять, когда друзья слушают","pushListenSub":"Уведомление, когда друг начинает слушать музыку (если он делится «Сейчас играет»)"});
 /* Server (api/*.js) xəta / bildiriş kodları → istifadəçinin dilində mətn. Server mətni yalnız ehtiyat (fallback) kimi qalır. */
 Object.assign(TX.az,{"api_method_not_allowed":"Yanlış sorğu metodu","api_bad_params":"Yanlış və ya çatışmayan parametrlər","api_forbidden":"Yalnız admin istifadə edə bilər","api_forbidden_origin":"Bu sorğu yalnız Music Universe saytından qəbul olunur","api_session_invalid":"Sessiya etibarsızdır. Yenidən giriş edin.","api_failed":"Əməliyyat alınmadı. Yenidən cəhd edin.","api_bad_id":"Yanlış video ID","api_no_key":"Server konfiqurasiyası tamamlanmayıb","api_not_found":"Tapılmadı və ya gizlidir","api_convert_failed":"Audio linki hazırlanmadı. Yenidən cəhd edin.","api_query_too_short":"Axtarış üçün ən azı 2 simvol daxil edin.","api_unavailable":"YouTube hazırda əlçatan deyil.","api_bad_list":"Pleylist linki düzgün deyil.","api_unsupported_list":"Avtomatik Mix və şəxsi siyahılar idxal edilə bilmir.","api_empty":"Pleylistdə oxunan mahnı tapılmadı (siyahı gizli ola bilər).","api_no_more_pages":"API açarı olmadan əlavə səhifələr mövcud deyil."});
 Object.assign(TX.en,{"api_method_not_allowed":"Unsupported request method","api_bad_params":"Missing or invalid parameters","api_forbidden":"Admin only","api_forbidden_origin":"Requests are only accepted from the Music Universe site","api_session_invalid":"Your session is invalid. Please sign in again.","api_failed":"The operation failed. Please try again.","api_bad_id":"Invalid video ID","api_no_key":"The server is not fully configured","api_not_found":"Not found or private","api_convert_failed":"Couldn’t prepare the audio link. Please try again.","api_query_too_short":"Enter at least 2 characters to search.","api_unavailable":"YouTube is currently unavailable.","api_bad_list":"The playlist link is not valid.","api_unsupported_list":"Auto-generated mixes and private lists can’t be imported.","api_empty":"No readable songs found in the playlist (it may be private).","api_no_more_pages":"More pages are not available without an API key."});
@@ -2044,12 +2066,12 @@ async function playSong(song){
               || await ldb.offline.where("videoId").equals(song.videoId).first().catch(()=>null);
   if(cached && cached.blob){
     playFromBlob(cached, song);
-    if(FB&&S.user&&window.MU_PRIV_ON("nowPlaying")) fbD.ref(`users/${S.user.uid}/nowPlaying`).set({videoId:song.videoId,title:song.title,artist:song.artist,thumb:song.thumb||TH(song.videoId)}).catch(()=>{});else if(FB&&S.user) fbD.ref(`users/${S.user.uid}/nowPlaying`).remove().catch(()=>{});
+    if(FB&&S.user&&window.MU_PRIV_ON("nowPlaying")) fbD.ref(`users/${S.user.uid}/nowPlaying`).set({videoId:song.videoId,title:song.title,artist:song.artist,thumb:song.thumb||TH(song.videoId)}).then(()=>{if(window.MU_PUSH&&MU_PUSH.listen)MU_PUSH.listen(song.videoId)}).catch(()=>{});else if(FB&&S.user) fbD.ref(`users/${S.user.uid}/nowPlaying`).remove().catch(()=>{});
     return;
   }
 
   if(!navigator.onLine){ toast(T("noInternet")); setPUI("pause"); return; }
-  if(FB&&S.user&&window.MU_PRIV_ON("nowPlaying")) fbD.ref(`users/${S.user.uid}/nowPlaying`).set({videoId:song.videoId,title:song.title,artist:song.artist,thumb:song.thumb||TH(song.videoId)}).catch(()=>{});else if(FB&&S.user) fbD.ref(`users/${S.user.uid}/nowPlaying`).remove().catch(()=>{});
+  if(FB&&S.user&&window.MU_PRIV_ON("nowPlaying")) fbD.ref(`users/${S.user.uid}/nowPlaying`).set({videoId:song.videoId,title:song.title,artist:song.artist,thumb:song.thumb||TH(song.videoId)}).then(()=>{if(window.MU_PUSH&&MU_PUSH.listen)MU_PUSH.listen(song.videoId)}).catch(()=>{});else if(FB&&S.user) fbD.ref(`users/${S.user.uid}/nowPlaying`).remove().catch(()=>{});
 
   // Layer 2: YouTube IFrame (Chrome/Edge)
   if(S.ytOk && S.ytp){
@@ -3160,6 +3182,10 @@ function openSettings(){
   <div><div class="settings-lbl">🔔 ${T("pushT")}</div><div class="settings-sub" id="push-sub">${T("pushSub")}</div></div>
   <label class="mu-sw"><input type="checkbox" id="push-toggle" aria-label="${T("pushT")}"/><i></i></label>
 </div>
+<div class="settings-row" id="push-listen-row" style="display:none">
+  <div><div class="settings-lbl">🎧 ${T("pushListenT")}</div><div class="settings-sub">${T("pushListenSub")}</div></div>
+  <label class="mu-sw"><input type="checkbox" id="push-listen" aria-label="${T("pushListenT")}"/><i></i></label>
+</div>
 <div class="settings-row">
   <div><div class="settings-lbl">👑 VIP</div><div class="settings-sub">${isVIP()?T("vipActiveShort"):T("premiumFeatures")}</div></div>
   <button onclick="closeM('m-settings');openVIPModal()" style="padding:6px 13px;border-radius:8px;background:${isVIP()?"var(--vpd)":"var(--g)"};color:${isVIP()?"var(--vip)":"#000"};font-size:.75rem;font-weight:700;border:none;cursor:pointer">${isVIP()?"👑 VIP":T("vipJoin")}</button>
@@ -3441,6 +3467,11 @@ function handleDeepLink(){
 <script src="/music-universe-2026.js"></script>
 <script src="/social-plus.js"></script>
 <script src="/push.js"></script>
+<script src="/chess-engine.js"></script>
+<script src="/chess.js"></script>
+<script src="/smart-playlists.js"></script>
+<script src="/mini-wrapped.js"></script>
+<script src="/quiz.js"></script>
 <script src="/playback-nav.js"></script>
 
 </body>

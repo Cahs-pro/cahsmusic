@@ -53,7 +53,7 @@ function install(win, { user, seed, failGet = [], denyWrite = [] } = {}) {
       off(ev, cb) { for (let i = listeners.length - 1; i >= 0; i--) if (listeners[i].path === path && (!cb || listeners[i].cb === cb)) listeners.splice(i, 1); },
       set: async v => { if (denied(path)) throw deny(path); setAt(path, v); notify(); }, update: async v => { if (denied(path)) throw deny(path); for (const [k, x] of Object.entries(v || {})) setAt(path + '/' + k, x); notify(); },
       remove: async () => { if (denied(path)) throw deny(path); setAt(path, null); notify(); },
-      push(v) { const id = '-fk' + (++pushN); const c = ref(path + '/' + id); const p = v === undefined ? Promise.resolve() : c.set(v); c.then = p.then.bind(p); c.catch = p.catch.bind(p); return c; },
+      push(v) { const id = '-fk' + String(++pushN).padStart(17, '0'); const c = ref(path + '/' + id); const p = v === undefined ? Promise.resolve() : c.set(v); c.then = p.then.bind(p); c.catch = p.catch.bind(p); return c; },
       transaction: async fn => { const nv = fn(getAt(path)); if (nv !== undefined) { setAt(path, nv); notify(); } return { committed: true, snapshot: snap(path, getAt(path)) }; },
       orderByChild: k => ref(path, { ...q, orderBy: k }), orderByKey: () => ref(path, q), limitToLast: n => ref(path, { ...q, last: n }), limitToFirst: n => ref(path, { ...q, first: n }),
       equalTo: v => ref(path, { ...q, equalTo: v }), startAt: () => ref(path, q), endAt: () => ref(path, q),

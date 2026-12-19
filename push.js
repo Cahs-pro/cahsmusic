@@ -67,7 +67,7 @@
     const reg = await registration();
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(key) });
-    await call({ action: "subscribe", subscription: JSON.parse(JSON.stringify(sub)), lang: lang() });
+    await call({ action: "subscribe", subscription: JSON.parse(JSON.stringify(sub)), lang: lang(), listen: ls.get("mu_push_listen") === "1" });
     ls.set("mu_push", "1");
     return "on";
   }
@@ -92,7 +92,7 @@
       if (ls.get("mu_push") !== "1" || !supported() || !hasUser() || Notification.permission !== "granted") return;
       if (!(await publicKey())) return;
       const sub = await (await registration()).pushManager.getSubscription();
-      if (sub) await call({ action: "subscribe", subscription: JSON.parse(JSON.stringify(sub)), lang: lang() });
+      if (sub) await call({ action: "subscribe", subscription: JSON.parse(JSON.stringify(sub)), lang: lang(), listen: ls.get("mu_push_listen") === "1" });
     } catch (_) {}
   }
 
@@ -101,11 +101,30 @@
     try {
       if (!o || !o.to || !hasUser() || !supported()) return;
       if ((await publicKey()) == null) return;
-      const j = await call({ action: "notify", to: o.to, kind: o.kind, text: o.text || "" });
+      const j = await call(Object.assign({ action: "notify", to: o.to, kind: o.kind, text: o.text || "" }, o.kind === "chess" ? { gid: o.gid, ev: o.ev } : {}));
       // Diaqnostika (səssiz uğursuzluq olmasın): konsolda səbəb görünür
       if (j && j.sent === 0) console.info("[push] nobody was notified:", j.reason === "no_subscription" ? "the friend has not turned on Push notifications on any device" : "push service rejected it " + JSON.stringify(j.failed || []));
       else if (j && j.failed && j.failed.length) console.warn("[push] some devices were not reachable:", j.failed);
     } catch (e) { try { console.info("[push] notify not sent:", e && (e.code || e.message)); } catch (_) {} }
+  }
+
+  // Dostun dinləməsi: mahnı ≥ 25 san. çalınıbsa serverə xəbər ver (server özü nowPlaying-i yoxlayır, 30 dəq-də bir dəfə,
+  // yalnız "dostlar dinləyəndə bildir"i yandırmış dostlara). Gizlilikdə "İndi çalınır" söndürülübsə heç nə göndərilmir.
+  let listenTimer = null;
+  function listen(videoId) {
+    try {
+      clearTimeout(listenTimer);
+      if (!videoId || !/^[A-Za-z0-9_-]{11}$/.test(videoId) || !hasUser() || !supported()) return;
+      if (typeof window.MU_PRIV_ON === "function" && !window.MU_PRIV_ON("nowPlaying")) return;
+      const last = +ls.get("mu_listen_ts") || 0; if (Date.now() - last < 30 * 60 * 1000) return;
+      listenTimer = setTimeout(async () => {
+        try {
+          if (!hasUser() || !(await publicKey())) return;
+          ls.set("mu_listen_ts", String(Date.now()));
+          await call({ action: "listen", v: videoId });
+        } catch (_) {}
+      }, 25000);
+    } catch (_) {}
   }
 
   // Zəncirin hamısını yoxla: serverdən öz cihazlarına test bildirişi (dost / mesaj lazım deyil). → "sent" | "none" | "failed" | "login"
@@ -128,17 +147,22 @@
   /* ── Ayarlar pəncərəsindəki sətir (index.html openSettings → #push-row) ── */
   async function bindRow() {
     const row = $("push-row"); if (!row) return;
-    const inp = $("push-toggle"), sub = $("push-sub"), tbtn = $("push-test");
+    const inp = $("push-toggle"), sub = $("push-sub"), tbtn = $("push-test"), lrow = $("push-listen-row"), linp = $("push-listen");
     const st = await status();
     if (!$("push-row")) return;                              // arada pəncərə yenilənib
-    if (st === "unconfigured") { row.style.display = "none"; return; }
+    if (st === "unconfigured") { row.style.display = "none"; if (lrow) lrow.style.display = "none"; return; }
     row.style.display = "";
     const paint = s => {
       inp.checked = s === "on";
       inp.disabled = s === "unsupported" || s === "denied";
       sub.textContent = s === "unsupported" ? t("pushUnsupported") : s === "denied" ? t("pushDenied") : s === "on" ? t("pushOn") : t("pushSub");
       if (tbtn) tbtn.style.display = s === "on" ? "" : "none";
+      if (lrow) lrow.style.display = s === "on" ? "" : "none";
     };
+    if (linp) {
+      linp.checked = ls.get("mu_push_listen") === "1";
+      linp.addEventListener("change", () => { ls.set("mu_push_listen", linp.checked ? "1" : "0"); resync(); });
+    }
     if (tbtn) tbtn.addEventListener("click", async () => {
       tbtn.disabled = true; sub.textContent = "⏳ " + t("pushTesting");
       const r = await test();
@@ -182,5 +206,5 @@
   window.addEventListener("mu:languagechange", () => { resync(); });
   setTimeout(resync, 4000);
 
-  window.MU_PUSH = { supported, status, enable, disable, notify, test, purge, bindRow, openChat, _resync: resync };
+  window.MU_PUSH = { supported, status, enable, disable, notify, listen, test, purge, bindRow, openChat, _resync: resync };
 })();

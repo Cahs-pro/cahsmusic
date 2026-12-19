@@ -9,11 +9,19 @@
  *      { action: "unsubscribe", idToken, endpoint }
  *      { action: "purge",       idToken }                              (hesab silinəndə)
  *      { action: "notify",      idToken, to: uid, kind: "dm" | "friend", text }
+ *      { action: "notify",      idToken, to: uid, kind: "chess", gid, ev: "invite"|"accept"|"move"|"end"|"draw", text }
+ *      { action: "listen",      idToken, v: videoId }                  (dost dinləməyə başlayanda: yalnız "dostlar dinləyəndə bildir" seçənlərə)
+ *      { action: "reply",       rt: { f, t, e, s }, text }             (bildirişdən cavab: idToken YOXDUR, server imzalı rt tokeni ilə yoxlayır)
  *      { action: "test",        idToken }                              (bildirişi öz cihazlarına göndərir; yoxlama üçün)
  *
  * Təhlükəsizlik:
  *   • hər əməliyyat Firebase ID token ilə təsdiqlənir (admin.auth().verifyIdToken)
- *   • "notify" yalnız qarşılıqlı DOST olanlara (kind=dm) və ya yeni göndərilmiş dostluq istəyinə (kind=friend) icazə verir
+ *   • "notify" yalnız qarşılıqlı DOST olanlara (kind=dm) və ya yeni göndərilmiş dostluq istəyinə (kind=friend) icazə verir;
+ *     kind=chess yalnız serverdə chess/{gid} oyununun HƏQİQƏTƏN həmin vəziyyətdə olduğu və hər iki tərəfin oyunçu olduğu halda
+ *   • "reply": push yükündəki rt tokeni HMAC-SHA256 ilə imzalanıb (açar VAPID_PRIVATE_KEY-dən törəyir, yeni env lazım deyil);
+ *     token yalnız (cavab verən → ilk göndərən) cütü üçün 24 saat keçərlidir, dostluq yenidən yoxlanılır, mətn 500 simvola kəsilir
+ *   • "listen": mahnı adı müştəridən yox, users/{uid}/nowPlaying-dən oxunur (gizlilik söndürülübsə orada yoxdur → heç kimə getmir);
+ *     30 dəqiqədə bir dəfə, ən çox 40 dosta
  *   • göndərənin adı serverdə users/{uid}/name-dən oxunur (müştəriyə inanılmır), mətn 120 simvola kəsilir
  *   • eyni göndərən → eyni alıcı cütü üçün 4 saniyədən tez push göndərilmir (pushRate/…)
  *   • abunələr yalnız admin SDK ilə pushSubs/{uid}/{hash} altında saxlanır; Firebase qaydalarında bu yol yoxdur,
@@ -37,9 +45,9 @@ const MAX_SUBS = 8;
 const RATE_MS = 4000;
 
 const TEXTS = {
-  az: { friend: "sənə dostluq istəyi göndərdi", dm: "Yeni mesaj", test: "Push bildirişləri işləyir ✓" },
-  en: { friend: "sent you a friend request", dm: "New message", test: "Push notifications are working ✓" },
-  ru: { friend: "отправил(а) вам запрос в друзья", dm: "Новое сообщение", test: "Push-уведомления работают ✓" }
+  az: { friend: "sənə dostluq istəyi göndərdi", dm: "Yeni mesaj", test: "Push bildirişləri işləyir ✓", reply: "Cavab ver", replyPh: "Mesaj yaz…", replySent: "Cavab göndərildi ✓", listen: "indi dinləyir 🎧", chessInvite: "səni şahmata dəvət etdi ♟", chessAccept: "şahmat dəvətini qəbul etdi ♟", chessMove: "Sənin növbəndir ♟", chessEnd: "Şahmat oyunu bitdi ♟", chessDraw: "bərabərlik təklif etdi ½" },
+  en: { friend: "sent you a friend request", dm: "New message", test: "Push notifications are working ✓", reply: "Reply", replyPh: "Type a message…", replySent: "Reply sent ✓", listen: "is listening now 🎧", chessInvite: "invited you to a chess game ♟", chessAccept: "accepted your chess invitation ♟", chessMove: "It's your move ♟", chessEnd: "The chess game is over ♟", chessDraw: "offered a draw ½" },
+  ru: { friend: "отправил(а) вам запрос в друзья", dm: "Новое сообщение", test: "Push-уведомления работают ✓", reply: "Ответить", replyPh: "Сообщение…", replySent: "Ответ отправлен ✓", listen: "слушает прямо сейчас 🎧", chessInvite: "пригласил(а) вас сыграть в шахматы ♟", chessAccept: "принял(а) приглашение в шахматы ♟", chessMove: "Ваш ход ♟", chessEnd: "Партия окончена ♟", chessDraw: "предложил(а) ничью ½" }
 };
 
 // FIREBASE_SERVICE_ACCOUNT bir neçə şəkildə yapışdırıla bilər; hamısı qəbul olunur:
@@ -76,11 +84,45 @@ function getAdmin() {
 const subId = endpoint => crypto.createHash("sha256").update(String(endpoint)).digest("hex").slice(0, 40);
 const clean = (s, n) => String(s == null ? "" : s).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 
+const GID_RE = /^[A-Za-z0-9_-]{6,40}$/;
+const VID_RE = /^[A-Za-z0-9_-]{11}$/;
+const REPLY_TTL = 24 * 3600 * 1000;
+const LISTEN_MS = 30 * 60 * 1000;
+const b64url = buf => Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const replyKey = () => crypto.createHash("sha256").update("mu-reply|" + String(process.env.VAPID_PRIVATE_KEY || "")).digest();
+const signReply = (from, to, exp) => b64url(crypto.createHmac("sha256", replyKey()).update(from + "|" + to + "|" + exp).digest());
+function replyTokenOk(rt) {
+  if (!rt || typeof rt !== "object" || typeof rt.f !== "string" || typeof rt.t !== "string" || typeof rt.s !== "string") return false;
+  if (!UID_RE.test(rt.f) || !UID_RE.test(rt.t) || rt.f === rt.t || typeof rt.e !== "number" || !isFinite(rt.e)) return false;
+  const now = Date.now(); if (rt.e < now || rt.e > now + REPLY_TTL + 60000) return false;
+  const a = Buffer.from(signReply(rt.f, rt.t, rt.e)), c = Buffer.from(rt.s);
+  return a.length === c.length && crypto.timingSafeEqual(a, c);
+}
+
 function validSubscription(sub) {
   return !!(sub && typeof sub === "object" && typeof sub.endpoint === "string" &&
     /^https:\/\//.test(sub.endpoint) && sub.endpoint.length <= 700 &&
     sub.keys && typeof sub.keys.p256dh === "string" && typeof sub.keys.auth === "string" &&
     sub.keys.p256dh.length <= 200 && sub.keys.auth.length <= 100);
+}
+
+// Alıcının bütün abunələrinə göndər (ölü abunələri təmizləyir). build(sub, texts) → yük obyekti (və ya null = bu abunəni keç)
+async function deliver(db, to, build, opts) {
+  const snap = await db.ref(`pushSubs/${to}`).get();
+  if (!snap.exists()) return { sent: 0, failed: [], reason: "no_subscription" };
+  webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:alahsukur120@gmail.com", process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+  let sent = 0; const failed = [];
+  for (const [id, sub] of Object.entries(snap.val())) {
+    const t = TEXTS[sub.lang] || TEXTS.az, p = build(sub, t);
+    if (!p) continue;
+    try { await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, JSON.stringify(p), { TTL: (opts && opts.ttl) || 3600, urgency: "high" }); sent++; }
+    catch (e) {
+      failed.push((e && e.statusCode) || "error");
+      console.warn("[push] send failed:", e && e.statusCode, String((e && e.body) || (e && e.message) || "").slice(0, 200));
+      if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.ref(`pushSubs/${to}/${id}`).remove().catch(() => {});
+    }
+  }
+  return { sent, failed };
 }
 
 function setCors(req, res) {
@@ -122,7 +164,32 @@ async function handle(req, res) {
 
   const b = req.body || {};
   const action = b.action;
-  if (!["subscribe", "unsubscribe", "purge", "notify", "test"].includes(action) ||
+
+  // ── reply: bildirişdən cavab (service worker; Firebase sessiyası yoxdur, imzalı token ilə təsdiqlənir) ──
+  if (action === "reply") {
+    const text = String(b.text == null ? "" : b.text).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, 500);
+    if (!text || !replyTokenOk(b.rt)) return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+    try { getAdmin(); } catch (e) { return res.status(503).json({ error: "Server konfiqurasiyası tamamlanmayıb", code: "no_key" }); }
+    const from = b.rt.f, to = b.rt.t, rdb = admin.database();
+    try {
+      const [a, c] = await Promise.all([rdb.ref(`friends/${from}/${to}`).get(), rdb.ref(`friends/${to}/${from}`).get()]);
+      if (!a.exists() || !c.exists()) return res.status(403).json({ error: "Yalnız dostlara göndərilə bilər", code: "not_friends" });
+      const rate = await rdb.ref(`pushRate/${from}_${to}_reply`).transaction(cur => (cur && Date.now() - cur < 1500 ? undefined : Date.now()));
+      if (!rate.committed) return res.status(429).json({ error: "Çox tez-tez sorğu", code: "rate_limited" });
+      const me = await rdb.ref(`users/${from}`).get(), mv = me.exists() ? me.val() : {};
+      const name = clean(mv.name, 60) || "Music Universe";
+      await rdb.ref(`dms/${[from, to].sort().join("_")}`).push({ uid: from, name, photo: typeof mv.photo === "string" && /^https:\/\//.test(mv.photo) ? mv.photo.slice(0, 500) : "", text, ts: Date.now() });
+      // cavabı alan dostun cihazlarına da push
+      const r2 = await rdb.ref(`pushRate/${from}_${to}_dm`).transaction(cur => (cur && Date.now() - cur < RATE_MS ? undefined : Date.now()));
+      if (r2.committed) {
+        const exp = Date.now() + REPLY_TTL;
+        await deliver(rdb, to, (sub, t) => ({ kind: "dm", uid: from, title: name, body: clean(text, 120) || t.dm, tag: "dm-" + from, url: `/?pg=social&dm=${from}`, rt: { f: to, t: from, e: exp, s: signReply(to, from, exp) }, actions: [{ action: "reply", type: "text", title: t.reply, placeholder: t.replyPh }], sentText: t.replySent }));
+      }
+      return res.status(200).json({ ok: true });
+    } catch (e) { console.warn("[push] reply failed:", e && e.message); return res.status(500).json({ error: "Əməliyyat alınmadı. Yenidən cəhd edin.", code: "failed" }); }
+  }
+
+  if (!["subscribe", "unsubscribe", "purge", "notify", "test", "listen"].includes(action) ||
       typeof b.idToken !== "string" || !b.idToken || b.idToken.length > 4096) {
     return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
   }
@@ -146,7 +213,7 @@ async function handle(req, res) {
       const lang = ["az", "en", "ru"].includes(b.lang) ? b.lang : "az";
       const id = subId(b.subscription.endpoint);
       const root = db.ref(`pushSubs/${uid}`);
-      await root.child(id).set({ endpoint: b.subscription.endpoint, keys: { p256dh: b.subscription.keys.p256dh, auth: b.subscription.keys.auth }, lang, ts: Date.now() });
+      await root.child(id).set({ endpoint: b.subscription.endpoint, keys: { p256dh: b.subscription.keys.p256dh, auth: b.subscription.keys.auth }, lang, listen: b.listen === true, ts: Date.now() });
       const snap = await root.get();
       const all = snap.exists() ? Object.entries(snap.val()) : [];
       if (all.length > MAX_SUBS) {                       // ən köhnələri sil
@@ -187,48 +254,77 @@ async function handle(req, res) {
       return res.status(200).json({ ok: true, sent: sentT, failed: failedT });
     }
 
+    // ── listen: dost dinləməyə başladı → "dostlar dinləyəndə bildir" seçmiş dostlara ──
+    if (action === "listen") {
+      if (typeof b.v !== "string" || !VID_RE.test(b.v)) return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+      const np = await db.ref(`users/${uid}/nowPlaying`).get();
+      const n = np.exists() ? np.val() : null;
+      if (!n || n.videoId !== b.v) return res.status(200).json({ ok: true, sent: 0, reason: "not_playing" });     // gizlilik söndürülüb və ya mahnı dəyişib
+      const rl = await db.ref(`pushRate/${uid}_listen`).transaction(cur => (cur && Date.now() - cur < LISTEN_MS ? undefined : Date.now()));
+      if (!rl.committed) return res.status(200).json({ ok: true, sent: 0, reason: "rate_limited" });
+      const fr = await db.ref(`friends/${uid}`).get();
+      const ids = fr.exists() ? Object.keys(fr.val()).filter(k => UID_RE.test(k)).slice(0, 40) : [];
+      const nameSnap = await db.ref(`users/${uid}/name`).get();
+      const from = clean(nameSnap.exists() ? nameSnap.val() : "", 60) || "Music Universe";
+      const song = clean(n.artist ? `${n.title} — ${n.artist}` : n.title, 120);
+      let sent = 0;
+      await Promise.all(ids.map(async f => {
+        try {
+          const back = await db.ref(`friends/${f}/${uid}`).get();               // qarşılıqlı dostluq
+          if (!back.exists()) return;
+          const r = await deliver(db, f, (sub, t) => (sub.listen === true ? { kind: "listen", uid, title: from, body: `${t.listen} ${song}`.trim(), tag: "listen-" + uid, url: `/s/${b.v}` } : null), { ttl: 600 });
+          sent += r.sent || 0;
+        } catch (_) { /* bir dostun xətası digərlərinə mane olmasın */ }
+      }));
+      return res.status(200).json({ ok: true, sent });
+    }
+
     // ── notify ──
     const to = b.to, kind = b.kind;
-    if (typeof to !== "string" || !UID_RE.test(to) || to === uid || !["dm", "friend"].includes(kind)) {
+    if (typeof to !== "string" || !UID_RE.test(to) || to === uid || !["dm", "friend", "chess"].includes(kind)) {
       return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
     }
+    let chess = null;
     if (kind === "dm") {
       const [a, c] = await Promise.all([db.ref(`friends/${uid}/${to}`).get(), db.ref(`friends/${to}/${uid}`).get()]);
       if (!a.exists() || !c.exists()) return res.status(403).json({ error: "Yalnız dostlara göndərilə bilər", code: "not_friends" });
-    } else {
+    } else if (kind === "friend") {
       const r = await db.ref(`friendRequests/${to}/${uid}`).get();
       if (!r.exists()) return res.status(403).json({ error: "Yalnız dostlara göndərilə bilər", code: "not_friends" });
+    } else {
+      // chess: oyun serverdə mövcud olmalı, hər iki tərəf oyunçu olmalı və hadisə oyunun real vəziyyətinə uyğun olmalıdır
+      const gid = b.gid, ev = b.ev;
+      if (typeof gid !== "string" || !GID_RE.test(gid) || !["invite", "accept", "move", "end", "draw"].includes(ev)) return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+      const gs = await db.ref(`chess/${gid}`).get();
+      const g = gs.exists() ? gs.val() : null;
+      if (!g || !g.w || !g.b || g.w === g.b || ![g.w, g.b].includes(uid) || ![g.w, g.b].includes(to)) return res.status(403).json({ error: "Yalnız dostlara göndərilə bilər", code: "not_friends" });
+      const nextUid = (g.n || 0) % 2 === 0 ? g.w : g.b;
+      const fits = ev === "invite" ? (g.st === "invite" && g.by === uid)
+        : ev === "accept" ? (g.st === "play" && g.by === to && !g.n)
+        : ev === "move" ? (g.st === "play" && nextUid === to)
+        : ev === "end" ? g.st === "end"
+        : (g.st === "play" && g.dr === uid);
+      if (!fits) return res.status(400).json({ error: "Yanlış və ya çatışmayan parametrlər", code: "bad_params" });
+      chess = { gid, ev };
     }
 
     const rate = await db.ref(`pushRate/${uid}_${to}_${kind}`).transaction(cur => (cur && Date.now() - cur < RATE_MS ? undefined : Date.now()));
     if (!rate.committed) return res.status(429).json({ error: "Çox tez-tez sorğu", code: "rate_limited" });
 
-    const subsSnap = await db.ref(`pushSubs/${to}`).get();
-    if (!subsSnap.exists()) return res.status(200).json({ ok: true, sent: 0, failed: [], reason: "no_subscription" });
     const nameSnap = await db.ref(`users/${uid}/name`).get();
     const from = clean(nameSnap.exists() ? nameSnap.val() : "", 60) || "Music Universe";
     const text = clean(b.text, 120);
-
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT || "mailto:alahsukur120@gmail.com", pub, priv);
-    let sent = 0; const failed = [];
-    for (const [id, sub] of Object.entries(subsSnap.val())) {
-      const t = TEXTS[sub.lang] || TEXTS.az;
-      const payload = JSON.stringify({
-        kind, uid, title: from,
-        body: kind === "friend" ? t.friend : (text || t.dm),
-        tag: (kind === "dm" ? "dm-" : "fr-") + uid,
-        url: kind === "dm" ? `/?pg=social&dm=${uid}` : "/?pg=social"
-      });
-      try {
-        await webpush.sendNotification({ endpoint: sub.endpoint, keys: sub.keys }, payload, { TTL: 3600, urgency: "high" });
-        sent++;
-      } catch (e) {
-        failed.push((e && e.statusCode) || "error");
-        console.warn("[push] send failed:", e && e.statusCode, String((e && e.body) || (e && e.message) || "").slice(0, 200));
-        if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.ref(`pushSubs/${to}/${id}`).remove().catch(() => {});
+    const exp = Date.now() + REPLY_TTL;
+    const r = await deliver(db, to, (sub, t) => {
+      if (kind === "chess") {
+        const bodies = { invite: t.chessInvite, accept: t.chessAccept, move: (text ? text + " · " : "") + t.chessMove, end: t.chessEnd, draw: t.chessDraw };
+        return { kind: "chess", uid, title: from, body: bodies[chess.ev], tag: "chess-" + chess.gid, url: `/?pg=chess&g=${chess.gid}` };
       }
-    }
-    return res.status(200).json({ ok: true, sent, failed });
+      const p = { kind, uid, title: from, body: kind === "friend" ? t.friend : (text || t.dm), tag: (kind === "dm" ? "dm-" : "fr-") + uid, url: kind === "dm" ? `/?pg=social&dm=${uid}` : "/?pg=social" };
+      if (kind === "dm") { p.rt = { f: to, t: uid, e: exp, s: signReply(to, uid, exp) }; p.actions = [{ action: "reply", type: "text", title: t.reply, placeholder: t.replyPh }]; p.sentText = t.replySent; }
+      return p;
+    });
+    return res.status(200).json(r.reason ? { ok: true, sent: 0, failed: [], reason: r.reason } : { ok: true, sent: r.sent, failed: r.failed });
   } catch (e) {
     console.warn("[push]", e && e.message);
     return res.status(500).json({ error: "Əməliyyat alınmadı. Yenidən cəhd edin.", code: "failed" });
